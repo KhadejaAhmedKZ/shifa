@@ -37,7 +37,7 @@
 h1, h2, h3, .display, .card-title { letter-spacing: -0.01em; }
 
 body { font-size: 16px; }
-.content { padding: 28px 32px 48px; max-width: 1120px; }
+.content { padding: 28px 32px 112px; max-width: 1120px; } /* bottom room so the floating Face Control button never covers content */
 
 /* Flat, quiet surfaces */
 .card, .stat-card { box-shadow: none; }
@@ -112,10 +112,15 @@ body { font-size: 16px; }
 .book-done-title { font-size: 1.25rem; font-weight: 800; margin: 0; color: var(--text); }
 .book-done p.muted { margin: 0 0 10px; }
 
+/* Sidebar labels: one line, never spill over (long translations). */
+.nav-item span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
 @media (max-width: 680px) {
-  .content { padding: 18px 16px 40px; }
+  .content { padding: 18px 16px 104px; }
   .home-hero { padding: 20px; }
-  .home-hero-actions .btn { flex: 1; }
+  .home-hero-actions .btn { flex: 1 1 100%; }
+  /* Keep the phone top bar to the essentials; these live on the Accessibility page and in the sidebar. */
+  .topbar .a11y-bar, .topbar .btn.gradient { display: none; }
 }
 
 /* Older pages that still use the hero banner: calm solid tone, no rainbow gradient. */

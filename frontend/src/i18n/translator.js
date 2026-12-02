@@ -78,7 +78,10 @@ function doAttrs(el) {
     const cur = el.getAttribute(a);
     const st = states[a];
     const orig = st && cur === st.shown ? st.orig : cur;
-    const out = dict && !skipped(el) ? lookup(orig) : null;
+    // Inputs: never touch what's typed, but do translate their placeholder/title/label.
+    const isField = el.tagName === "INPUT" || el.tagName === "TEXTAREA";
+    const blocked = isField ? el.getAttribute("translate") === "no" || skipped(el.parentElement) : skipped(el);
+    const out = dict && !blocked ? lookup(orig) : null;
     if (out == null) {
       if (st && cur === st.shown) el.setAttribute(a, orig);
       delete states[a];

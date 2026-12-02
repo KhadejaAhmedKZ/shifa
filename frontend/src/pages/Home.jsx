@@ -2,7 +2,7 @@ import { appLocale } from "../i18n/translator.js";
 import { useEffect, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ScanFace, Dumbbell, Heart, Moon, Footprints, GlassWater, Scale, Activity, Droplet, TrendingUp, CheckCircle2, CalendarDays } from "lucide-react";
+import { ScanFace, Dumbbell, Heart, Moon, Footprints, GlassWater, Scale, Activity, Droplet, TrendingUp, CheckCircle2 } from "lucide-react";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useLocalStorage } from "../hooks/useLocalStorage.js";
 import { api } from "../api/client.js";
@@ -124,7 +124,6 @@ export default function Home() {
     { icon: Droplet, label: "Blood glucose", value: loggedGlucose || "—", accent: "#7c3aed", raw: true },
     { icon: TrendingUp, label: "Recovery", value: rehab ? Math.min(rehab.level * 20, 100) : 0, suffix: "%", accent: "#22c55e" },
     { icon: CheckCircle2, label: "Adherence", value: dash ? Math.round(dash.adherence_rate * 100) : 0, suffix: "%", accent: "#0e7490" },
-    { icon: CalendarDays, label: "Appointments", value: dash?.appointments?.length ?? 0, accent: "#0e7490" },
   ];
 
   const nextVisit = dash?.appointments?.[0];
@@ -166,7 +165,7 @@ export default function Home() {
               {meds.length ? (
                 <>
                   <span className="today-value">{meds[0].name}</span>
-                  <span className="muted">{meds[0].schedule || "as needed"}{meds.length > 1 ? ` · +${meds.length - 1} more` : ""}</span>
+                  <span className="muted">{(meds[0].schedule || "as needed").replace(/\s*,\s*/g, ", ")}{meds.length > 1 ? ` · +${meds.length - 1} more` : ""}</span>
                 </>
               ) : (
                 <span className="today-value muted">None on file</span>

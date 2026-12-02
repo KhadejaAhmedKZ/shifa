@@ -35,6 +35,28 @@
 
 The longevity checks are the first section on the patient dashboard.
 
+### Two AI models working together
+- **Claude** (`claude-opus-5-5`) answers text and reasoning: AI chat, care coordinator,
+  check-in explanations, AI Coach, doctor summaries. **Gemini** analyses photos (meals, images).
+- Each backs up the other: no key, rate limit, error or a declined request → the other provider
+  answers, so the app keeps working. Code: `backend/ai/llm.py`; `/health` shows which is active.
+- Keys: `ANTHROPIC_API_KEY` and `GEMINI_API_KEY` in `.env` (and in Render's Environment tab).
+
+### Design
+- Patient sidebar: Home, Daily Check-in, Exercise, Ask AI, Visits, Medicines, My Health,
+  plus a short "More" group. Related pages are tabs inside a section (e.g. Visits →
+  My appointments · Find a doctor · Home care), defined once in `frontend/src/nav.js`.
+- Actions happen where you are: booking from Find a doctor or Body Map opens a dialog on
+  the same page.
+- Calm cyan/green palette, Figtree + Noto Sans, AA contrast in light and dark mode
+  (`frontend/src/styles/minimal.css`).
+
+### Tests
+```bash
+cd frontend && npm test                                         # incl. "every link goes to a real page"
+cd .. && .venv/bin/python -m unittest discover -s backend/tests -t .   # Claude/Gemini fallback
+```
+
 ### Languages: English · العربية · اردو
 - The language menu in the top bar switches the **whole website** (every page, menu, button and
   label) between English, Arabic and Urdu, with a right-to-left layout for Arabic and Urdu.
