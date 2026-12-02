@@ -64,7 +64,7 @@ async function translateBatch(langKey, keys) {
 const placeholders = (s) => (s.match(/\{[^}]*\}/g) || []).sort().join("|");
 
 fs.mkdirSync(OUT_DIR, { recursive: true });
-const BATCH = 120;
+const BATCH = Number(process.env.I18N_BATCH) || 120;
 // Optional: node translate.mjs ar   → only Arabic (lets you run languages in parallel)
 const only = process.argv.slice(2).filter((a) => LANGS[a]);
 for (const lang of only.length ? only : Object.keys(LANGS)) {

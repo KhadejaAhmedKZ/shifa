@@ -412,7 +412,11 @@
 .bm-spine { stroke: var(--border); stroke-width: 2.5; stroke-dasharray: 3 5; stroke-linecap: round; }
 .bm-hotspot { cursor: pointer; transition: transform .18s cubic-bezier(.34, 1.56, .64, 1); transform-box: fill-box; transform-origin: center; }
 .bm-hotspot:hover { transform: scale(1.22); }
-.bm-hotspot:hover circle:last-child { opacity: 1; stroke: var(--accent); stroke-width: 2; }
+.bm-hotspot:hover .bm-dot, .bm-hotspot:focus-visible .bm-dot { opacity: 1; stroke-width: 2.2; }
+.bm-hotspot:focus-visible { outline: none; }
+.bm-hotspot:focus-visible .bm-dot { stroke: var(--color-ring); }
+.bm-ground { fill: var(--color-foreground); opacity: .08; }
+.bm-dot { filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / .25)); }
 .bm-pulse { animation: bm-pulse 1.6s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
 @keyframes bm-pulse { 0%,100% { opacity: .15; } 50% { opacity: .45; } }
 /* pulsing halo around the currently selected region */

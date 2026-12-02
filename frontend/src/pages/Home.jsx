@@ -132,7 +132,7 @@ export default function Home() {
 
   return (
     <div className="home">
-      <motion.section className="home-hero" {...fadeUp()}>
+      <motion.section className="home-hero has-art" {...fadeUp()}>
         <div>
           <p className="eyebrow">{today}</p>
           <h1>Hello, {firstName}</h1>

@@ -7,7 +7,6 @@ import UAEPassLogo from "../components/UAEPassLogo.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { ErrorNote } from "../components/ui.jsx";
 
-const AGENTS = ["🧠 Orchestrator", "👨‍⚕️ Clinical", "📅 Operations", "💬 Engagement", "♿ Accessibility", "📊 Analytics", "🛡️ Safety", "🥽 Rehab / VR"];
 
 export default function Login() {
   const { login } = useAuth();
@@ -66,22 +65,14 @@ export default function Login() {
             medication, rehabilitation and safety — for patients, families and providers.
           </p>
 
-          <motion.div
-            className="hero-glass-card"
+          <motion.img
+            className="auth-art"
+            src={`${import.meta.env.BASE_URL}art/login-hero.webp`}
+            alt="A grandmother and her granddaughter looking at a health app together at home"
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.35, duration: 0.5 }}
-          >
-            <div className="bubble user">
-              <span className="who">Sara</span>
-              I have knee pain, can you book me a checkup?
-            </div>
-            <div className="bubble">
-              <span className="who">Sanadi AI · Clinical + Operations</span>
-              Booked for Monday 10am 📅 — and I've logged your knee pain so
-              Dr. Hassan sees the trend before your visit.
-            </div>
-          </motion.div>
+            transition={{ delay: 0.3, duration: 0.5 }}
+          />
 
           <div className="auth-trust">
             <div><strong>8</strong><span>AI specialists</span></div>
@@ -89,18 +80,6 @@ export default function Login() {
             <div><strong>WCAG</strong><span>accessible by design</span></div>
           </div>
 
-          <div className="agents">
-            {AGENTS.map((a, i) => (
-              <motion.span
-                key={a}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.5 + i * 0.05 }}
-              >
-                {a}
-              </motion.span>
-            ))}
-          </div>
         </motion.div>
       </div>
 
