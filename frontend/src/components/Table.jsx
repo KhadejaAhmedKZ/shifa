@@ -33,7 +33,13 @@ export default function Table({ columns, rows, rowKey = "id", onRowClick }) {
         </thead>
         <tbody>
           {sorted.map((row) => (
-            <tr key={row[rowKey]} onClick={() => onRowClick?.(row)} className={onRowClick ? "clickable" : ""}>
+            <tr
+              key={row[rowKey]}
+              onClick={() => onRowClick?.(row)}
+              className={onRowClick ? "clickable" : ""}
+              tabIndex={onRowClick ? 0 : undefined}
+              onKeyDown={onRowClick ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onRowClick(row); } } : undefined}
+            >
               {columns.map((c) => (
                 <td key={c.key}>{c.render ? c.render(row) : row[c.key]}</td>
               ))}

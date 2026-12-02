@@ -39,7 +39,7 @@ export default function Labs() {
   return (
     <div className="grid" style={{ gap: 22 }}>
       <div className="page-head">
-        <h1>🧪 Lab Results</h1>
+        <h1>Lab Results</h1>
         <p>Results added by your care team — with a plain-language AI explanation when you want one.</p>
       </div>
 

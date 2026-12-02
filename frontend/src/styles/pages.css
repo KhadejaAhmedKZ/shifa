@@ -313,7 +313,7 @@
 .role-segment {
   border: 1.5px solid var(--border); border-radius: 14px; background: var(--surface);
   padding: 12px 6px 10px; display: flex; flex-direction: column; align-items: center; gap: 6px;
-  color: var(--muted); font-weight: 700; font-size: .78rem; transition: all .15s ease; min-height: 64px;
+  color: var(--muted); font-weight: 700; font-size: .78rem; transition: background-color .15s ease, border-color .15s ease, color .15s ease; min-height: 64px;
 }
 .role-segment:hover { border-color: var(--primary); color: var(--primary); }
 .role-segment.active {
@@ -325,7 +325,7 @@
 .demo-chip {
   display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
   border: 1.5px solid var(--border); background: var(--surface); border-radius: 14px;
-  padding: 9px 12px; transition: all .15s ease; min-height: 54px;
+  padding: 9px 12px; transition: background-color .15s ease, border-color .15s ease, color .15s ease; min-height: 54px;
 }
 .demo-chip:hover { border-color: var(--primary); background: var(--primary-100); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
 .demo-chip .avatar-sm {

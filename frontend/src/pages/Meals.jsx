@@ -71,7 +71,7 @@ export default function Meals() {
   return (
     <div className="grid" style={{ gap: 22 }}>
       <div className="page-head">
-        <h1>🍎 What I Ate</h1>
+        <h1>What I Ate</h1>
         <p>Log a meal by typing it or snapping a photo — the AI gives friendly nutrition feedback tuned to your health.</p>
       </div>
 

@@ -7,6 +7,18 @@
       "runtimeArgs": ["run", "dev"],
       "port": 5173,
       "cwd": "frontend"
+    },
+    {
+      "name": "sanadi-api",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": ["-c", "cd '/Users/5ddoua/Desktop/Coding Projects/shifa' && .venv/bin/python -m uvicorn backend.main:app --port 8012"],
+      "port": 8012
+    },
+    {
+      "name": "sanadi-web",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": ["-c", "cd '/Users/5ddoua/Desktop/Coding Projects/shifa/frontend' && SANADI_API=http://localhost:8012 npx vite --port 5183 --strictPort"],
+      "port": 5183
     }
   ]
 }

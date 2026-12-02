@@ -198,7 +198,7 @@ export default function DoctorDashboard() {
   if (section === "queue") {
     return (
       <div className="grid" style={{ gap: 22 }}>
-        <div className="page-head"><h1>📅 Appointment Queue</h1><p>Upcoming visits across your panel — next 14 days.</p></div>
+        <div className="page-head"><h1>Appointment Queue</h1><p>Upcoming visits across your panel — next 14 days.</p></div>
         <ErrorNote message={error} />
         <div className="card">
           {queue.length === 0 ? (
@@ -224,7 +224,7 @@ export default function DoctorDashboard() {
   if (section === "escalations") {
     return (
       <div className="grid" style={{ gap: 22 }}>
-        <div className="page-head"><h1>🚨 Urgent Reviews</h1><p>Reviews requested by Primary Carers — acknowledge or mark reviewed.</p></div>
+        <div className="page-head"><h1>Urgent Reviews</h1><p>Reviews requested by Primary Carers — acknowledge or mark reviewed.</p></div>
         <ErrorNote message={error} />
         <div className="card">
           {openEscalations.length === 0 ? (
@@ -281,7 +281,7 @@ export default function DoctorDashboard() {
     );
     return (
       <div className="grid" style={{ gap: 22 }}>
-        <div className="page-head"><h1>📊 Population Analytics</h1><p>Panel-wide adherence and risk. Synthetic demo data.</p></div>
+        <div className="page-head"><h1>Population Analytics</h1><p>Panel-wide adherence and risk. Synthetic demo data.</p></div>
         <ErrorNote message={error} />
         {population && (
           <div className="kpi-strip">
@@ -433,8 +433,10 @@ export default function DoctorDashboard() {
         )}
 
         <input
+          type="search"
+          aria-label="Search patients"
           className="clinical-search"
-          placeholder="🔍 Search patients (ranked by risk)…"
+          placeholder="Search patients (ranked by risk)…"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
@@ -477,7 +479,7 @@ export default function DoctorDashboard() {
           {!selectedPatient ? (
             <motion.div key="welcome" className="grid" style={{ gap: 20 }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
               <div className="page-head" style={{ marginBottom: 0 }}>
-                <h1>👨‍⚕️ Clinical Workspace</h1>
+                <h1>Clinical Workspace</h1>
                 <p>Select a patient on the left for their AI summary, trends, labs, body map and notes. The appointment queue, urgent reviews and population analytics now live in the sidebar.</p>
               </div>
               <div className="card center" style={{ padding: 40 }}>

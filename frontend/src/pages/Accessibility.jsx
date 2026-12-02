@@ -27,7 +27,7 @@ export default function Accessibility() {
   return (
     <div className="grid" style={{ gap: 22 }}>
       <div className="page-head">
-        <h1>♿ Accessibility</h1>
+        <h1>Accessibility</h1>
         <p>Adapt Sanadi AI to your needs — powered by the Accessibility agent.</p>
       </div>
 

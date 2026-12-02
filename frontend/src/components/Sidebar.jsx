@@ -1,18 +1,23 @@
-import { NavLink, useNavigate } from "react-router-dom";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { HeartPulse, ChevronsLeft, ChevronsRight, LogOut } from "lucide-react";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useNotifications } from "../hooks/useNotifications.js";
 import { Lock } from "lucide-react";
-import { NAV, AccessibilityIcon } from "../nav.js";
+import { NAV, AccessibilityIcon, isItemActive } from "../nav.js";
 
-function Item({ to, icon: Icon, label, end, onNavigate, collapsed }) {
+function Item({ onNavigate, collapsed, ...item }) {
+  const { to, icon: Icon, label, end } = item;
+  const { pathname } = useLocation();
+  // A section stays highlighted on every one of its tabs (e.g. "Visits" on Find a doctor).
+  const active = isItemActive(item, pathname);
   return (
     <NavLink
       to={to}
       end={end}
       onClick={onNavigate}
-      className={({ isActive }) => "nav-item" + (isActive ? " active" : "")}
+      aria-current={active ? "page" : undefined}
+      className={() => "nav-item" + (active ? " active" : "")}
       title={collapsed ? label : undefined}
     >
       <span className="ico"><Icon size={19} strokeWidth={2.1} aria-hidden="true" /></span>

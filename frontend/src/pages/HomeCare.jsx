@@ -76,7 +76,7 @@ export default function HomeCare() {
   return (
     <div className="grid" style={{ gap: 22 }}>
       <div className="page-head">
-        <h1>🏠 Home &amp; Outside Care</h1>
+        <h1>Home &amp; Outside Care</h1>
         <p>
           Book physiotherapy, rehab, home nursing or specialist visits outside the hospital.
           Every booking syncs to the care plan &amp; appointment history.
@@ -87,7 +87,7 @@ export default function HomeCare() {
       {isCarer && (
         <div className="row" style={{ gap: 8, alignItems: "center" }}>
           <span className="muted" style={{ fontSize: ".85rem" }}>Patient</span>
-          <input type="number" min="1" value={patientId} onChange={(e) => setPatientId(Number(e.target.value) || 1)} style={{ ...field, width: 90 }} />
+          <input type="number" min="1" aria-label="Patient ID" value={patientId} onChange={(e) => setPatientId(Number(e.target.value) || 1)} style={{ ...field, width: 90 }} />
           <span className="muted" style={{ fontSize: ".8rem" }}>(demo IDs 1–3)</span>
         </div>
       )}

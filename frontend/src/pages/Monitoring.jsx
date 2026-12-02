@@ -314,7 +314,7 @@ export default function Monitoring() {
   return (
     <div className="grid" style={{ gap: 22 }}>
       <div className="page-head">
-        <h1>🛡️ AI Vision Emergency Monitoring</h1>
+        <h1>AI Vision Emergency Monitoring</h1>
         <p>
           On-device pose AI watches for falls and shows you exactly what it sees.
           <span className="badge gray" style={{ marginLeft: 8 }}>privacy-first · off by default</span>

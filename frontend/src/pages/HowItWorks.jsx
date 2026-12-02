@@ -68,7 +68,7 @@ export default function HowItWorks() {
     <div className="grid checkin" style={{ gap: 20 }} dir={lang === "en" ? "ltr" : "rtl"} lang={lang}>
       <div className="page-head row between" style={{ flexWrap: "wrap", gap: 12, alignItems: "flex-start" }}>
         <div>
-          <h1>ℹ️ {c.title}</h1>
+          <h1>{c.title}</h1>
           <p>{c.sub}</p>
         </div>
           <LangSwitch />

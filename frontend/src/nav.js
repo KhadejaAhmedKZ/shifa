@@ -1,37 +1,84 @@
-// Single source of truth for role-based navigation — used by the Sidebar
-// (grouped links) and the TopBar quick-search (flat, searchable list).
+// Single source of truth for navigation — used by the Sidebar, the section tabs
+// at the top of each page, and the TopBar quick-search.
 //
-// Icons are Lucide components (vector, token-colorable) instead of emojis,
-// per the "no emoji as structural icons" UX guideline — emojis stay in
-// friendly content, but chrome iconography must be consistent.
+// Design rule: the sidebar shows a few clear destinations. Pages that belong
+// together (e.g. "My appointments" and "Find a doctor") are tabs inside one
+// section instead of separate sidebar entries, so every click lands where you
+// expect and nothing sends you somewhere unrelated.
 import {
   Home,
   MessageCircleMore,
-  PersonStanding,
   ShieldAlert,
   Lock,
   ClipboardList,
   CalendarDays,
   Pill,
-  Apple,
-  FlaskConical,
-  MapPin,
   GraduationCap,
   BarChart3,
   HeartPulse,
-  Glasses,
   Users,
   Stethoscope,
   Accessibility,
-  Sparkles,
   Bell,
   BookOpen,
   Truck,
   HeartHandshake,
   ScanFace,
   Dumbbell,
-  Info,
 } from "lucide-react";
+
+// Sections: one sidebar entry each; `tabs` are the pages inside the section.
+export const SECTIONS = {
+  checkin: {
+    to: "/check-in", icon: ScanFace, label: "Daily Check-in",
+    tabs: [
+      { to: "/check-in", label: "Check-in" },
+      { to: "/check-in/about", label: "How it works" },
+    ],
+  },
+  exercise: {
+    to: "/exercise", icon: Dumbbell, label: "Exercise",
+    tabs: [
+      { to: "/exercise", label: "Camera coach" },
+      { to: "/care/rehabilitation", label: "VR rehab" },
+    ],
+  },
+  ask: {
+    to: "/chat", icon: MessageCircleMore, label: "Ask AI",
+    tabs: [
+      { to: "/chat", label: "AI assistant" },
+      { to: "/coordinator", label: "Care coordinator" },
+    ],
+  },
+  visits: {
+    to: "/appointments", icon: CalendarDays, label: "Visits",
+    tabs: [
+      { to: "/appointments", label: "My appointments" },
+      { to: "/find-care", label: "Find a doctor" },
+      { to: "/home-care", label: "Home care" },
+    ],
+  },
+  medicines: {
+    to: "/medications", icon: Pill, label: "Medicines",
+    tabs: [
+      { to: "/medications", label: "My medicines" },
+      { to: "/deliveries", label: "Delivery" },
+    ],
+  },
+  health: {
+    to: "/dashboard", icon: ClipboardList, label: "My Health",
+    tabs: [
+      { to: "/dashboard", label: "Overview" },
+      { to: "/labs", label: "Lab results" },
+      { to: "/meals", label: "Meals" },
+      { to: "/body-map", label: "Body map" },
+      { to: "/analytics", label: "Trends" },
+    ],
+  },
+};
+
+const S = SECTIONS;
+const section = (s) => ({ to: s.to, icon: s.icon, label: s.label, match: s.tabs.map((t) => t.to) });
 
 export const NAV = {
   patient: [
@@ -39,28 +86,19 @@ export const NAV = {
       label: "Main",
       items: [
         { to: "/", icon: Home, label: "Home", end: true },
-        { to: "/check-in", icon: ScanFace, label: "Daily Check-in", end: true },
-        { to: "/exercise", icon: Dumbbell, label: "Exercise" },
-        { to: "/coordinator", icon: Sparkles, label: "Care Coordinator" },
-        { to: "/chat", icon: MessageCircleMore, label: "AI Assistant" },
-        { to: "/body-map", icon: PersonStanding, label: "Body Map" },
-        { to: "/monitoring", icon: ShieldAlert, label: "Safety Monitor" },
-        { to: "/dashboard", icon: ClipboardList, label: "My Health" },
-        { to: "/appointments", icon: CalendarDays, label: "Appointments" },
-        { to: "/medications", icon: Pill, label: "Medications" },
-        { to: "/labs", icon: FlaskConical, label: "Lab Results" },
-        { to: "/meals", icon: Apple, label: "What I Ate" },
-        { to: "/find-care", icon: MapPin, label: "Find Care" },
-        { to: "/analytics", icon: BarChart3, label: "Analytics" },
+        section(S.checkin),
+        section(S.exercise),
+        section(S.ask),
+        section(S.visits),
+        section(S.medicines),
+        section(S.health),
       ],
     },
     {
-      label: "Care Modules",
+      label: "More",
       items: [
-        { to: "/care", icon: HeartPulse, label: "Specialized Care" },
-        { to: "/home-care", icon: HeartHandshake, label: "Home & Outside Care" },
-        { to: "/deliveries", icon: Truck, label: "Medication Delivery" },
-        { to: "/care/rehabilitation", icon: Glasses, label: "VR Rehab" },
+        { to: "/monitoring", icon: ShieldAlert, label: "Safety Monitor" },
+        { to: "/care", icon: HeartPulse, label: "Specialized Care", matchPrefix: "/care/", exclude: ["/care/rehabilitation"] },
         { to: "/learn", icon: GraduationCap, label: "Learning Hub" },
       ],
     },
@@ -69,20 +107,19 @@ export const NAV = {
     {
       label: "Main",
       items: [
-        { to: "/", icon: Home, label: "Home", end: true },
-        { to: "/caregiver", icon: Users, label: "Primary Carer Portal", end: true },
-        { to: "/chat", icon: MessageCircleMore, label: "AI Assistant" },
-        { to: "/learn", icon: GraduationCap, label: "Learning Hub" },
-      ],
-    },
-    {
-      label: "This Patient",
-      items: [
+        { to: "/caregiver", icon: Users, label: "Overview", end: true },
         { to: "/caregiver/alerts", icon: Bell, label: "Safety Alerts" },
         { to: "/caregiver/understand", icon: BookOpen, label: "Understand" },
         { to: "/caregiver/calendar", icon: CalendarDays, label: "Calendar & Routine" },
+        { to: "/chat", icon: MessageCircleMore, label: "Ask AI" },
+      ],
+    },
+    {
+      label: "Services",
+      items: [
         { to: "/home-care", icon: HeartHandshake, label: "Book Home Care" },
         { to: "/deliveries", icon: Truck, label: "Medication Delivery" },
+        { to: "/learn", icon: GraduationCap, label: "Learning Hub" },
       ],
     },
   ],
@@ -90,18 +127,12 @@ export const NAV = {
     {
       label: "Main",
       items: [
-        { to: "/", icon: Home, label: "Home", end: true },
-        { to: "/provider", icon: Stethoscope, label: "Clinical Workspace", end: true },
-        { to: "/chat", icon: MessageCircleMore, label: "Clinical Copilot" },
-        { to: "/learn", icon: GraduationCap, label: "Learning Hub" },
-      ],
-    },
-    {
-      label: "Clinical",
-      items: [
+        { to: "/provider", icon: Stethoscope, label: "Patients", end: true },
         { to: "/provider/queue", icon: CalendarDays, label: "Appointment Queue" },
         { to: "/provider/escalations", icon: ShieldAlert, label: "Urgent Reviews" },
         { to: "/provider/analytics", icon: BarChart3, label: "Population Analytics" },
+        { to: "/chat", icon: MessageCircleMore, label: "Clinical Copilot" },
+        { to: "/learn", icon: GraduationCap, label: "Learning Hub" },
       ],
     },
   ],
@@ -109,11 +140,29 @@ export const NAV = {
 
 export { Accessibility as AccessibilityIcon };
 
+/** Is this sidebar item the one the user is currently inside? */
+export function isItemActive(item, pathname) {
+  if (item.end) return pathname === item.to;
+  if (item.match?.includes(pathname)) return true;
+  if (item.matchPrefix && pathname.startsWith(item.matchPrefix) && !item.exclude?.includes(pathname)) return true;
+  return pathname === item.to;
+}
+
+/** Tabs to show at the top of the current page (patients only), or null. */
+export function sectionFor(pathname) {
+  return Object.values(SECTIONS).find((s) => s.tabs.some((t) => t.to === pathname)) || null;
+}
+
+/** Flat list for the top-bar search: every reachable page, including tabs. */
 export function flatNav(role) {
   const groups = NAV[role] || NAV.patient;
-  const items = groups.flatMap((g) => g.items);
+  const items = groups.flatMap((g) => g.items.map(({ to, icon, label }) => ({ to, icon, label })));
+  if (role === "patient" || !role) {
+    for (const s of Object.values(SECTIONS)) {
+      for (const t of s.tabs) if (!items.some((i) => i.to === t.to)) items.push({ to: t.to, icon: s.icon, label: `${s.label} · ${t.label}` });
+    }
+  }
   items.push({ to: "/accessibility", icon: Accessibility, label: "Accessibility" });
-  items.push({ to: "/check-in/about", icon: Info, label: "Check-in: how it works" });
   items.push({ to: "/privacy", icon: Lock, label: "Security & Privacy" });
   return items;
 }

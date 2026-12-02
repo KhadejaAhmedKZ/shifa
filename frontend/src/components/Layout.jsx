@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import Sidebar from "./Sidebar.jsx";
 import TopBar from "./TopBar.jsx";
 import ErrorBoundary from "./ErrorBoundary.jsx";
+import SectionTabs from "./SectionTabs.jsx";
 import { useLang } from "../context/LanguageContext.jsx";
 
 const SELF_LANG_PAGES = new Set(["/check-in", "/check-in/about", "/exercise"]);
@@ -33,6 +34,7 @@ export default function Layout() {
       <div className="main">
         <TopBar onMenu={() => setOpen((o) => !o)} />
         <div className="content" id="main-content" tabIndex={-1}>
+          <SectionTabs />
           <AnimatePresence mode="wait">
             <motion.div
               key={location.pathname}

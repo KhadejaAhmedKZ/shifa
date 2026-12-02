@@ -9,6 +9,7 @@ import { api } from "../api/client.js";
 import BodyFigure, { intensityColor } from "../components/BodyFigure.jsx";
 import Markdown from "../components/Markdown.jsx";
 import { ErrorNote } from "../components/ui.jsx";
+import BookVisitDialog from "../components/BookVisitDialog.jsx";
 
 const PAIN_TYPES = ["sharp", "dull", "burning", "throbbing"];
 const LEGEND = [
@@ -28,6 +29,7 @@ export default function BodyMap() {
   const { user } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
+  const [booking, setBooking] = useState(null); // book in a dialog — stay on the body map
 
   const [side, setSide] = useState("front");
   const [sex, setSex] = useLocalStorage(`shifa_bodysex_${user?.id ?? "anon"}`, "female");
@@ -96,7 +98,7 @@ export default function BodyMap() {
   return (
     <div className="grid" style={{ gap: 22 }}>
       <div className="page-head">
-        <h1>🧍 Body Map</h1>
+        <h1>Body Map</h1>
         <p>Tap where it hurts — the AI collects the details, checks for warning signs, and points you to the right specialist.</p>
       </div>
 
@@ -272,7 +274,7 @@ export default function BodyMap() {
                       </button>
                       <button
                         className="btn secondary sm"
-                        onClick={() => navigate("/appointments", { state: { department: result.specialist, place: `${selected} assessment` } })}
+                        onClick={() => setBooking({ department: result.specialist, place: `${selected} assessment` })}
                       >
                         📅 Book appointment
                       </button>
@@ -284,6 +286,7 @@ export default function BodyMap() {
           </AnimatePresence>
         </div>
       </div>
+      <BookVisitDialog booking={booking} onClose={() => setBooking(null)} />
     </div>
   );
 }

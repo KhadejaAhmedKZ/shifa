@@ -75,7 +75,7 @@ export default function Deliveries() {
   return (
     <div className="grid" style={{ gap: 22 }}>
       <div className="page-head">
-        <h1>🚚 Medication Delivery</h1>
+        <h1>Medication Delivery</h1>
         <p>
           Request home delivery of prescribed medications and track them to your door.
           <span className="badge gray" style={{ marginLeft: 8 }}>prototype · synthetic pharmacies</span>
@@ -85,7 +85,7 @@ export default function Deliveries() {
       {isCarer && (
         <div className="row" style={{ gap: 8, alignItems: "center" }}>
           <span className="muted" style={{ fontSize: ".85rem" }}>Patient</span>
-          <input type="number" min="1" value={patientId} onChange={(e) => setPatientId(Number(e.target.value) || 1)} style={{ ...field, width: 90 }} />
+          <input type="number" min="1" aria-label="Patient ID" value={patientId} onChange={(e) => setPatientId(Number(e.target.value) || 1)} style={{ ...field, width: 90 }} />
           <span className="muted" style={{ fontSize: ".8rem" }}>(demo IDs 1–3)</span>
         </div>
       )}

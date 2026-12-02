@@ -2,7 +2,7 @@
    Sanadi AI — Design system
    Modern healthcare palette with light/dark mode support.
    ============================================================ */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lexend:wght@500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800&family=Noto+Sans:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap');
 
 :root {
   /* ---- Brand palette ---- */
@@ -55,8 +55,8 @@
   --sidebar-w-collapsed: 84px;
   --topbar-h: 68px;
 
-  --font: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-display: 'Lexend', 'Inter', system-ui, sans-serif;
+  --font: 'Noto Sans', 'Noto Naskh Arabic', system-ui, -apple-system, sans-serif;
+  --font-display: 'Figtree', 'Noto Sans', 'Noto Naskh Arabic', system-ui, sans-serif;
 
   --gradient-primary: linear-gradient(135deg, #2563eb 0%, #06b6d4 100%);
   --gradient-secondary: linear-gradient(135deg, #14b8a6 0%, #22c55e 100%);

@@ -172,7 +172,7 @@ export default function Learning() {
   return (
     <div className="grid" style={{ gap: 22 }}>
       <div className="page-head">
-        <h1>🎓 Learning Hub</h1>
+        <h1>Learning Hub</h1>
         <p>
           Short courses with certificates — training for clinicians and Primary Carers,
           plain-language health education for patients.{" "}

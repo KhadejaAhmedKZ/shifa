@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import { HOSPITALS, DOCTORS, SPECIALTIES } from "../data/directory.js";
 import { EmptyState } from "../components/ui.jsx";
+import BookVisitDialog from "../components/BookVisitDialog.jsx";
 
 function Stars({ rating }) {
   return (
@@ -15,7 +16,6 @@ function Stars({ rating }) {
 }
 
 export default function FindCare() {
-  const navigate = useNavigate();
   const location = useLocation();
   const preset = location.state?.specialty;
   const [tab, setTab] = useState(preset ? "doctors" : "hospitals");
@@ -46,14 +46,16 @@ export default function FindCare() {
     [specialty, query]
   );
 
-  function bookAt(department, place) {
-    navigate("/appointments", { state: { department, place } });
+  // Booking opens a dialog right here — you stay on Find a doctor.
+  const [booking, setBooking] = useState(null);
+  function bookAt(department, place, doctor) {
+    setBooking({ department, place, doctor });
   }
 
   return (
     <div className="grid" style={{ gap: 22 }}>
       <div className="page-head">
-        <h1>🏥 Find Care</h1>
+        <h1>Find a doctor</h1>
         <p>
           Top-rated hospitals and doctors near you.{" "}
           <span className="badge gray">demo directory — fictional data</span>
@@ -66,17 +68,19 @@ export default function FindCare() {
           <button className={"tab" + (tab === "doctors" ? " active" : "")} onClick={() => setTab("doctors")}>👨‍⚕️ Doctors</button>
         </div>
         <input
+          type="search"
+          aria-label="Search doctors and hospitals by name"
           className="clinical-search"
           style={{ maxWidth: 240 }}
-          placeholder="🔍 Search by name…"
+          placeholder="Search by name…"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
-        <select value={specialty} onChange={(e) => setSpecialty(e.target.value)} style={{ maxWidth: 180 }}>
+        <select aria-label="Specialty" value={specialty} onChange={(e) => setSpecialty(e.target.value)} style={{ maxWidth: 180 }}>
           {SPECIALTIES.map((s) => <option key={s}>{s}</option>)}
         </select>
         {tab === "hospitals" && (
-          <select value={sort} onChange={(e) => setSort(e.target.value)} style={{ maxWidth: 180 }}>
+          <select aria-label="Sort hospitals by" value={sort} onChange={(e) => setSort(e.target.value)} style={{ maxWidth: 180 }}>
             <option value="rating">Best rated</option>
             <option value="distance">Nearest</option>
             <option value="wait">Shortest wait</option>
@@ -155,7 +159,7 @@ export default function FindCare() {
                   <span className="badge gray">🗣 {d.languages.join(", ")}</span>
                   <span className="badge gray">{d.reviews} reviews</span>
                 </div>
-                <button className="btn sm" onClick={() => bookAt(d.specialty, d.name)}>
+                <button className="btn sm" onClick={() => bookAt(d.specialty, d.hospital, d.name)}>
                   📅 Book with {d.name.split(" ")[0]} {d.name.split(" ").slice(-1)[0]}
                 </button>
               </motion.div>
@@ -163,6 +167,7 @@ export default function FindCare() {
           </div>
         )
       )}
+      <BookVisitDialog booking={booking} onClose={() => setBooking(null)} />
     </div>
   );
 }

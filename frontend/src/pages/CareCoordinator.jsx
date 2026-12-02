@@ -96,7 +96,7 @@ export default function CareCoordinator() {
   return (
     <div className="grid" style={{ gap: 22 }}>
       <div className="page-head">
-        <h1 className="card-title" style={{ fontSize: 26 }}>🧭 AI Care Coordinator</h1>
+        <h1 className="card-title" style={{ fontSize: 26 }}>AI Care Coordinator</h1>
         <p className="muted">
           Tell it what's going on in one sentence. It reviews your record, decides what needs to
           happen, and does the safe steps for you — asking first before anything that can't be undone.

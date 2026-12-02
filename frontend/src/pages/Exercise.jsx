@@ -72,7 +72,7 @@ export default function Exercise() {
     <div className="grid checkin" style={{ gap: 20 }} dir={lang === "en" ? "ltr" : "rtl"} lang={lang}>
       <div className="page-head row between" style={{ flexWrap: "wrap", gap: 12, alignItems: "flex-start" }}>
         <div>
-          <h1>🏃 {t("title")}</h1>
+          <h1>{t("title")}</h1>
           <p>{t("subtitle")}</p>
         </div>
           <LangSwitch />

@@ -25,7 +25,7 @@ export default function Privacy() {
   return (
     <div className="grid" style={{ gap: 22 }}>
       <div className="page-head">
-        <h1>🔐 Security & Privacy</h1>
+        <h1>Security & Privacy</h1>
         <p>How Sanadi AI protects your health data — in plain language.</p>
       </div>
 
