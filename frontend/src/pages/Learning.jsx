@@ -21,7 +21,7 @@ function Certificate({ course, userName, onClose }) {
       .foot{margin-top:26px;color:#64748b;font-size:.85rem}
       .demo{margin-top:14px;color:#94a3b8;font-size:.72rem}
     </style></head><body><div class="cert">
-      <div class="brand">Shifa' · Learning Hub</div>
+      <div class="brand">Sanadi AI · Learning Hub</div>
       <h1>Certificate of Completion</h1>
       <div>this certifies that</div>
       <div class="name">${userName}</div>
@@ -41,7 +41,7 @@ function Certificate({ course, userName, onClose }) {
         animate={{ opacity: 1, scale: 1 }}
       >
         <div className="cert-inner">
-          <div className="cert-brand">SHIFA' · LEARNING HUB</div>
+          <div className="cert-brand">SANADI AI · LEARNING HUB</div>
           <h2 style={{ margin: "10px 0 2px" }}>Certificate of Completion</h2>
           <p className="muted" style={{ margin: 0 }}>this certifies that</p>
           <div className="cert-name">{userName}</div>

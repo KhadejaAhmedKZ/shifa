@@ -1,4 +1,4 @@
-"""Orchestrator Agent — the brain of Shifa'.
+"""Orchestrator Agent — the brain of Sanadi AI.
 
 Flow for each patient message:
 
@@ -27,12 +27,12 @@ from backend.agents.operations_agent import OperationsAgent, _parse_dt
 from backend.agents.rehab_agent import RehabAgent
 from backend.agents.safety_agent import SafetyAgent, _looks_critical
 from backend.ai import memory
-from backend.ai.gemini_client import gemini
+from backend.ai.llm import ai
 from backend.ai.prompts import COMBINED_ORCHESTRATOR, ORCHESTRATOR_ROUTER, SYNTHESIS
 from backend.config import settings
 from backend.services import appointment_service, notification_service, patient_service
 
-logger = logging.getLogger("shifa.orchestrator")
+logger = logging.getLogger("sanadi.orchestrator")
 
 # Registry of routable specialist agents (safety is handled separately).
 SPECIALISTS = {
@@ -101,7 +101,7 @@ class Orchestrator:
             f"Recent conversation:\n{ctx.history_text}\n\n"
             f"User message: {message}"
         )
-        result = await gemini.generate_json(
+        result = await ai.generate_json(
             prompt, system_instruction=COMBINED_ORCHESTRATOR, temperature=0.4
         )
 
@@ -208,7 +208,7 @@ class Orchestrator:
             f"Recent conversation:\n{ctx.history_text}\n\n"
             f"User message: {ctx.message}"
         )
-        result = await gemini.generate_json(
+        result = await ai.generate_json(
             prompt, system_instruction=ORCHESTRATOR_ROUTER, temperature=0.0
         )
         agents = result.get("agents") if isinstance(result, dict) else None
@@ -237,7 +237,7 @@ class Orchestrator:
             f"Specialist contributions:\n{blocks}\n\n"
             "Write the single final reply to the user."
         )
-        return await gemini.generate(prompt, system_instruction=SYNTHESIS, temperature=0.3)
+        return await ai.generate(prompt, system_instruction=SYNTHESIS, temperature=0.3)
 
     @staticmethod
     def _emergency_reply(safety: AgentResult) -> str:

@@ -1,4 +1,4 @@
-"""SQLAlchemy engine, session, and Base for Shifa'."""
+"""SQLAlchemy engine, session, and Base for Sanadi AI."""
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 

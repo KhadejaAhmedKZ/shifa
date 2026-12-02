@@ -63,7 +63,7 @@ export default function TopBar({ onMenu }) {
   useOutsideClose(notifRef, () => setNotifOpen(false));
   useOutsideClose(profileRef, () => setProfileOpen(false));
 
-  const title = TITLES[pathname] || "Shifa'";
+  const title = TITLES[pathname] || "Sanadi AI";
   const initials = (user?.name || "U").split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
 
   const results = query.trim()
@@ -110,7 +110,7 @@ export default function TopBar({ onMenu }) {
           </AnimatePresence>
         </div>
 
-        <button className="btn gradient sm" onClick={() => navigate("/chat")} title="Ask Shifa'">
+        <button className="btn gradient sm" onClick={() => navigate("/chat")} title="Ask Sanadi AI">
           <Sparkles size={15} aria-hidden="true" /> Ask AI
         </button>
 

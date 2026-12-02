@@ -4,7 +4,7 @@ from __future__ import annotations
 from sqlalchemy import select
 
 from backend.agents.base import AgentContext, AgentResult, BaseAgent
-from backend.ai.gemini_client import gemini
+from backend.ai.llm import ai
 from backend.ai.prompts import REHAB_AGENT
 from backend.models import RehabSession
 
@@ -38,7 +38,7 @@ class RehabAgent(BaseAgent):
             f"Recent conversation:\n{ctx.history_text}\n\n"
             f"Message: {ctx.message}"
         )
-        content = await gemini.generate(
+        content = await ai.generate(
             prompt, system_instruction=self.system_prompt, temperature=self.temperature
         )
         return AgentResult(agent=self.name, content=content)

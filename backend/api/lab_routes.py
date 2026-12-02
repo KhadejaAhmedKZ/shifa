@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from backend.ai.gemini_client import gemini
+from backend.ai.llm import ai
 from backend.database import get_db
 from backend.models import LabResult, User, UserRole
 from backend.services import patient_service
@@ -107,5 +107,5 @@ async def explain_labs(patient_id: int, db: Session = Depends(get_db)):
         "result means in everyday terms and what typically helps, and close with "
         "what to discuss with the doctor. Do not diagnose. Under 200 words."
     )
-    explanation = await gemini.generate(prompt, temperature=0.4)
+    explanation = await ai.generate(prompt, temperature=0.4)
     return {"patient_id": patient_id, "explanation": explanation}

@@ -9,7 +9,7 @@ from __future__ import annotations
 from datetime import datetime
 
 from backend.agents.base import AgentContext, AgentResult, BaseAgent
-from backend.ai.gemini_client import gemini
+from backend.ai.llm import ai
 from backend.ai.prompts import OPERATIONS_AGENT
 from backend.services import appointment_service
 
@@ -50,7 +50,7 @@ class OperationsAgent(BaseAgent):
             f"Recent conversation:\n{ctx.history_text}\n\n"
             f"Message: {ctx.message}{booking_note}"
         )
-        content = await gemini.generate(
+        content = await ai.generate(
             prompt, system_instruction=self.system_prompt, temperature=self.temperature
         )
         return AgentResult(agent=self.name, content=content, data=data or None)
@@ -63,7 +63,7 @@ class OperationsAgent(BaseAgent):
             '"datetime": "ISO 8601 like 2026-07-05T14:00 or null"}. '
             "Only set action=book if a specific date AND time are present."
         )
-        return await gemini.generate_json(
+        return await ai.generate_json(
             f"Now is {datetime.utcnow().isoformat()}. Message: {message}",
             system_instruction=instruction,
             temperature=0.0,

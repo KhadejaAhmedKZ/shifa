@@ -64,7 +64,7 @@ PROVIDERS: dict[str, list[dict]] = {
     ],
 }
 
-PHARMACIES = ["Shifa' Partner Pharmacy", "LifePlus Pharmacy", "Aster Pharmacy", "BinSina Pharmacy"]
+PHARMACIES = ["Sanadi AI Partner Pharmacy", "LifePlus Pharmacy", "Aster Pharmacy", "BinSina Pharmacy"]
 
 # Delivery lifecycle, in order.
 _DELIVERY_FLOW = [

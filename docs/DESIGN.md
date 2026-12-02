@@ -1,4 +1,4 @@
-# Shifa' — UML Design Documentation
+# Sanadi AI — UML Design Documentation
 
 UML views of the system: the use case model and the sequence diagrams for the
 four workflows that define the product. All diagrams are Mermaid — GitHub
@@ -19,7 +19,7 @@ flowchart LR
     D(["👨‍⚕️ Provider"])
     G(["🤖 Gemini AI<br/>(secondary actor)"])
 
-    subgraph S["Shifa' Platform"]
+    subgraph S["Sanadi AI Platform"]
         direction LR
         subgraph AUTH["Authentication"]
             UC0([Sign in — UAE PASS*/email])
@@ -283,7 +283,7 @@ flowchart LR
     U[["🇦🇪 UAE PASS<br/>(simulated)"]]
     B[["🎥 Browser device APIs<br/>MediaPipe · Web Speech"]]
 
-    S{{"**Shifa' Platform**<br/>React SPA · FastAPI · SQLite<br/>GitHub Pages + Render"}}
+    S{{"**Sanadi AI Platform**<br/>React SPA · FastAPI · SQLite<br/>GitHub Pages + Render"}}
 
     P -- "messages · photos · bookings · dose logs" --> S
     S -- "replies · reminders · rehab levels · alerts" --> P

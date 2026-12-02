@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 
 from sqlalchemy.orm import Session
 
-from backend.ai.gemini_client import gemini
+from backend.ai.llm import ai
 from backend.models import User
 
 
@@ -52,7 +52,7 @@ class BaseAgent:
 
     async def run(self, ctx: AgentContext) -> AgentResult:
         prompt = self.build_prompt(ctx)
-        content = await gemini.generate(
+        content = await ai.generate(
             prompt,
             system_instruction=self.system_prompt,
             temperature=self.temperature,

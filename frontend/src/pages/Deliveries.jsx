@@ -6,7 +6,7 @@ import { EmptyState, ErrorNote } from "../components/ui.jsx";
 
 const FLOW = ["requested", "confirmed", "dispatched", "out_for_delivery", "delivered"];
 const STEP_LABEL = { requested: "Requested", confirmed: "Confirmed", dispatched: "Dispatched", out_for_delivery: "Out for delivery", delivered: "Delivered" };
-const PHARMACIES = ["Shifa' Partner Pharmacy", "LifePlus Pharmacy", "Aster Pharmacy", "BinSina Pharmacy"];
+const PHARMACIES = ["Sanadi AI Partner Pharmacy", "LifePlus Pharmacy", "Aster Pharmacy", "BinSina Pharmacy"];
 
 function Tracker({ status }) {
   if (status === "cancelled") return <span className="badge red">Cancelled</span>;

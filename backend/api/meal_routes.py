@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from backend.ai.gemini_client import gemini
+from backend.ai.llm import ai
 from backend.ai.prompts import GLOBAL_GUARDRAILS
 from backend.database import get_db
 from backend.models import Meal
@@ -63,7 +63,7 @@ async def log_meal(payload: MealText, db: Session = Depends(get_db)):
         f"Patient conditions: {patient.conditions or 'none recorded'}.\n"
         f"They ate: {payload.description.strip()}"
     )
-    raw = await gemini.generate(prompt, system_instruction=NUTRITION_SYSTEM, temperature=0.4)
+    raw = await ai.generate(prompt, system_instruction=NUTRITION_SYSTEM, temperature=0.4)
     note, flagged = _parse_flag(raw)
     meal = Meal(patient_id=patient.id, kind="text", description=payload.description.strip()[:500], ai_note=note, flagged=flagged)
     db.add(meal)
@@ -96,7 +96,7 @@ async def log_meal_image(
         f"{('Their note: ' + note.strip()) if note.strip() else ''}\n"
         "First name the main foods you see, then give the nutrition feedback."
     )
-    raw = await gemini.analyze_image(data, image.content_type, prompt, system_instruction=NUTRITION_SYSTEM, temperature=0.4)
+    raw = await ai.analyze_image(data, image.content_type, prompt, system_instruction=NUTRITION_SYSTEM, temperature=0.4)
     note_text, flagged = _parse_flag(raw)
     desc = note.strip()[:500] if note.strip() else "Meal photo"
     meal = Meal(patient_id=patient.id, kind="photo", description=desc, ai_note=note_text, flagged=flagged)

@@ -6,7 +6,7 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from backend.ai.gemini_client import gemini
+from backend.ai.llm import ai
 from backend.ai.prompts import CLINICAL_AGENT
 from backend.database import get_db
 from backend.models import (
@@ -114,7 +114,7 @@ async def ai_summary(patient_id: int, db: Session = Depends(get_db)):
         "data. Include: recent concerns, current treatment, and suggested "
         "discussion points. Keep it brief and factual.\n\n" + data
     )
-    summary = await gemini.generate(
+    summary = await ai.generate(
         prompt, system_instruction=CLINICAL_AGENT, temperature=0.2
     )
     return {"patient_id": patient_id, "summary": summary, "data": data}
@@ -209,7 +209,7 @@ async def case_insights(patient_id: int, db: Session = Depends(get_db)):
         "Ground every claim in the data shown (adherence %, rehab sessions, pain "
         "trajectory). Under 220 words. No diagnosis, no medication changes."
     )
-    insights = await gemini.generate(
+    insights = await ai.generate(
         prompt, system_instruction=CLINICAL_AGENT, temperature=0.3
     )
     return {

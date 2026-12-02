@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from backend.ai.gemini_client import gemini
+from backend.ai.llm import ai
 from backend.ai.prompts import CLINICAL_AGENT
 from backend.database import get_db
 from backend.models import BodyAssessment
@@ -243,5 +243,5 @@ async def analyze_assessment(assessment_id: int, db: Session = Depends(get_db)):
         "steps, and when to seek care. State clearly this is not a diagnosis. "
         "Do not name medications."
     )
-    text = await gemini.generate(prompt, system_instruction=CLINICAL_AGENT, temperature=0.3)
+    text = await ai.generate(prompt, system_instruction=CLINICAL_AGENT, temperature=0.3)
     return {"assessment": text, "emergency": False}

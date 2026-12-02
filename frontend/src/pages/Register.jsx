@@ -84,7 +84,7 @@ export default function Register() {
           <div className="auth-brand">
             <div className="logo-box"><HeartPulse size={28} strokeWidth={2.3} aria-hidden="true" /></div>
             <div>
-              <div className="name">Shifa'</div>
+              <div className="name">Sanadi AI</div>
               <div className="tag">Your healthy-ageing companion</div>
             </div>
           </div>

@@ -17,13 +17,13 @@ const LANGS = {
   ur: "Urdu (Pakistan), written in Urdu script",
 };
 
-const SYSTEM = (lang) => `You translate the user interface of "Shifa'", a healthcare companion web app for older adults,
+const SYSTEM = (lang) => `You translate the user interface of "Sanadi AI", a healthcare companion web app for older adults,
 their family carers and doctors in Abu Dhabi. Translate into ${lang}.
 Rules:
 - Return ONLY a JSON object mapping each input key to its translation.
 - Keep placeholders like {0}, {1}, {n}, {name} exactly as they are.
 - Keep emojis, arrows (→ ←), bullets, punctuation marks like "·" and "—" where sensible.
-- The app name "Shifa'" becomes "شفاء". Keep these as-is: VitalLens, Gemini, UAE PASS, Jitsi, MediaPipe, CBC, HbA1c, AI (you may use the local word for AI).
+- The app name "Sanadi AI" becomes "سندي". Keep these as-is: VitalLens, Gemini, UAE PASS, Jitsi, MediaPipe, CBC, HbA1c, AI (you may use the local word for AI).
 - Short UI labels stay short (buttons, tabs, menu items). Use warm, simple, respectful language for older adults.
 - Medical terms: use the common everyday term, not rare jargon.
 - If a key is not natural language (a code, unit or name), return it unchanged.`;

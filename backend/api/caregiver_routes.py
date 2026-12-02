@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from backend.ai.gemini_client import gemini
+from backend.ai.llm import ai
 from backend.database import get_db
 from backend.schemas import CareLinkCreate, NotificationOut
 from backend.services import (
@@ -114,5 +114,5 @@ async def education(caregiver_id: int, patient_id: int, db: Session = Depends(ge
         "## How you can help today\n(2-3 practical things)\n\n"
         "Keep it under 250 words total. Do not diagnose. Be kind and specific."
     )
-    guide = await gemini.generate(prompt, temperature=0.4)
+    guide = await ai.generate(prompt, temperature=0.4)
     return {"patient_id": patient_id, "guide": guide}

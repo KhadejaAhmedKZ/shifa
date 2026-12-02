@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from backend.ai.gemini_client import gemini
+from backend.ai.llm import ai
 from backend.database import get_db
 from backend.models import ExerciseSession
 from backend.services import checkin_service, patient_service
@@ -89,7 +89,7 @@ def list_sessions(patient_id: int, db: Session = Depends(get_db)):
 
 
 COACH_SYSTEM = """\
-You are the AI Coach inside Shifa' (شفاء), a healthy-ageing companion for adults in Abu Dhabi.
+You are the AI Coach inside Sanadi AI (سندي), a healthy-ageing companion for adults in Abu Dhabi.
 You coach gentle strength and mobility exercise: squats, bicep curls, lunges, chair
 sit-to-stands, shoulder rolls, walking.
 Rules:
@@ -161,7 +161,7 @@ async def coach(payload: CoachRequest, db: Session = Depends(get_db)):
     ar = lang == "ar"
     sessions = _recent(db, payload.patient_id, limit=8)
     fallback = {"reply": _offline_reply(payload.message, sessions, ar), "source": "offline"}
-    if not gemini.online:
+    if not ai.online:
         return fallback
 
     analysis = checkin_service.analyse(checkin_service.list_checkins(db, payload.patient_id))
@@ -179,7 +179,7 @@ async def coach(payload: CoachRequest, db: Session = Depends(get_db)):
         f"What you know about this person:\n{context}\n\n"
         f"Conversation so far:\n{convo or '(none)'}\n\nPerson: {payload.message}\nCoach:"
     )
-    text = await gemini.generate(prompt, system_instruction=COACH_SYSTEM, temperature=0.5)
+    text = await ai.generate(prompt, system_instruction=COACH_SYSTEM, temperature=0.5)
     if not text or text.startswith("[offline]") or text.startswith("I'm having trouble"):
         return fallback
     return {"reply": text, "source": "gemini"}

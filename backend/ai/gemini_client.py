@@ -17,7 +17,7 @@ import logging
 from backend.config import settings
 from backend.utils.language import instruction as lang_instruction
 
-logger = logging.getLogger("shifa.gemini")
+logger = logging.getLogger("sanadi.gemini")
 
 
 class GeminiClient:

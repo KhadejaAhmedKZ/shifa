@@ -14,7 +14,7 @@ import AgentStatusBoard from "../components/AgentStatusBoard.jsx";
 const ROLE_CHAT = {
   patient: {
     welcome: (name) =>
-      `Hi ${name}! I'm Shifa', your AI healthcare companion. My specialist agents can help with medical questions, appointments, medications, rehabilitation and more. You can also attach a photo — like a rash, wound, or medication label — for the Clinical agent to review. What can I do for you?`,
+      `Hi ${name}! I'm Sanadi AI, your AI healthcare companion. My specialist agents can help with medical questions, appointments, medications, rehabilitation and more. You can also attach a photo — like a rash, wound, or medication label — for the Clinical agent to review. What can I do for you?`,
     agents: ["orchestrator"],
     suggestions: [
       "What does my medication do?",
@@ -239,7 +239,7 @@ export default function Chat() {
           <motion.div className="msg bot" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
             <div className="typing-indicator">
               <span /><span /><span />
-              <span style={{ marginLeft: 8 }}>{analyzingImage ? "Analyzing your photo…" : "Shifa' is thinking…"}</span>
+              <span style={{ marginLeft: 8 }}>{analyzingImage ? "Analyzing your photo…" : "Sanadi AI is thinking…"}</span>
             </div>
             {isPatient && (
               <div style={{ marginTop: 10 }}>

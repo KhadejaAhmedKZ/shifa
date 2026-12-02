@@ -34,7 +34,7 @@ export default function Sidebar({ open, onNavigate, collapsed, onToggleCollapse 
       <div className="sidebar-top">
         <div className="brand">
           <span className="logo"><HeartPulse size={22} strokeWidth={2.4} aria-hidden="true" /></span>
-          {!collapsed && <span>Shifa'</span>}
+          {!collapsed && <span>Sanadi AI</span>}
         </div>
         <button className="collapse-btn" onClick={onToggleCollapse} aria-label="Toggle sidebar">
           {collapsed ? <ChevronsRight size={17} aria-hidden="true" /> : <ChevronsLeft size={17} aria-hidden="true" />}

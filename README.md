@@ -1,10 +1,10 @@
-# Shifa' (شفاء) — Multi-Agent Healthcare Companion
+# Sanadi AI (سندي) — Multi-Agent Healthcare Companion
 
-> **Shifa' (شفاء) — HealthX Hackathon, theme: Longevity.** Helping people in Abu Dhabi
-> prevent, detect early and manage the health risks of ageing. Shifa' is built on the
+> **Sanadi AI (سندي) — HealthX Hackathon, theme: Longevity.** Helping people in Abu Dhabi
+> prevent, detect early and manage the health risks of ageing. Sanadi AI is built on the
 > Sanadi AI platform (described below) and adds the three things in this section.
 
-## 🆕 What Shifa' adds
+## 🆕 What Sanadi AI adds
 
 ### 1. Daily Check-in (`/check-in`)
 - **Camera vitals** — a 30-second face scan with the [VitalLens API](https://www.rouast.com/api/)
@@ -68,9 +68,9 @@ cd frontend && npm install && npm run dev            # http://localhost:5173
 npm test                                             # unit tests for the check-in + exercise logic
 ```
 If port 8000 is taken, run the backend on another port and start the frontend with
-`SHIFA_API=http://localhost:8010 npm run dev`.
+`SANADI_API=http://localhost:8010 npm run dev`.
 
-> **Limits.** Wellness estimates only — Shifa' is not a medical device and does not diagnose.
+> **Limits.** Wellness estimates only — Sanadi AI is not a medical device and does not diagnose.
 > The demo API has no per-user auth on the check-in endpoints or the VitalLens proxy; do not
 > expose a backend holding a real key to the open internet without adding that.
 
@@ -78,7 +78,7 @@ If port 8000 is taken, run the backend on another port and start the frontend wi
 
 > Your AI-powered healthcare support, always by your side.
 
-Shifa' is a full-stack, **deployed** healthcare platform: a FastAPI + Gemini
+Sanadi AI is a full-stack, **deployed** healthcare platform: a FastAPI + Gemini
 multi-agent backend, and a premium, animated React frontend with role-based
 portals for patients, Primary Carers, and providers.
 
@@ -205,7 +205,7 @@ sixth dimension.*
 Healthcare today is fragmented across separate tools for medical questions,
 appointments, medication tracking, rehabilitation, and Primary Carer coordination
 — and patients with mobility, vision, or cognitive limitations are often
-locked out of all of them. Shifa' addresses this directly:
+locked out of all of them. Sanadi AI addresses this directly:
 
 - **One coordinated care team, not one chatbot.** The Orchestrator routes
   each message to the right specialist(s) — Clinical, Operations, Engagement,
@@ -418,7 +418,7 @@ Orchestrator ──► Safety screen ──(emergency?)──► stop + emergenc
   scheduled/completed/cancelled visits. Any appointment can be a **📹 video
   visit**: both patient and doctor get a Join button that opens the same
   in-app Jitsi Meet room (open source, peer-to-peer — video never touches
-  Shifa's servers).
+  Sanadi AI's servers).
 - **🧪 Lab Results** — results added by the care team, shown with reference
   ranges and normal/high/low badges, plus an **"Explain my results"** AI
   card that translates them to plain language without diagnosing.

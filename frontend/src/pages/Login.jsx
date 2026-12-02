@@ -55,7 +55,7 @@ export default function Login() {
           <div className="auth-brand">
             <div className="logo-box"><HeartPulse size={28} strokeWidth={2.3} aria-hidden="true" /></div>
             <div>
-              <div className="name">Shifa'</div>
+              <div className="name">Sanadi AI</div>
               <div className="tag">Your healthy-ageing companion</div>
             </div>
           </div>
@@ -76,7 +76,7 @@ export default function Login() {
               I have knee pain, can you book me a checkup?
             </div>
             <div className="bubble">
-              <span className="who">Shifa' · Clinical + Operations</span>
+              <span className="who">Sanadi AI · Clinical + Operations</span>
               Booked for Monday 10am 📅 — and I've logged your knee pain so
               Dr. Hassan sees the trend before your visit.
             </div>

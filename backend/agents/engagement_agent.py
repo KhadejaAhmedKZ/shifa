@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 
 from backend.agents.base import AgentContext, AgentResult, BaseAgent
-from backend.ai.gemini_client import gemini
+from backend.ai.llm import ai
 from backend.ai.prompts import ENGAGEMENT_AGENT
 from backend.services import medication_service, patient_service
 
@@ -58,7 +58,7 @@ class EngagementAgent(BaseAgent):
         if data.get("symptom_logged"):
             prompt += "\n\n(Note: this symptom has been recorded for tracking.)"
 
-        content = await gemini.generate(
+        content = await ai.generate(
             prompt, system_instruction=self.system_prompt, temperature=self.temperature
         )
         return AgentResult(agent=self.name, content=content, data=data or None)
@@ -70,7 +70,7 @@ class EngagementAgent(BaseAgent):
             '"description": "short text", "pain_level": 0-10 or null}. '
             "pain_level should be an integer only if the user gives or implies a scale."
         )
-        result = await gemini.generate_json(
+        result = await ai.generate_json(
             f"Message: {message}", system_instruction=instruction, temperature=0.0
         )
         if not result:

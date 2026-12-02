@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from backend.agents.base import AgentContext, AgentResult, BaseAgent
-from backend.ai.gemini_client import gemini
+from backend.ai.llm import ai
 from backend.ai.prompts import ANALYTICS_AGENT
 from backend.services import appointment_service, medication_service, patient_service
 
@@ -20,7 +20,7 @@ class AnalyticsAgent(BaseAgent):
             f"Message: {ctx.message}\n\n"
             "Give a short, encouraging insight grounded ONLY in the numbers above."
         )
-        content = await gemini.generate(
+        content = await ai.generate(
             prompt, system_instruction=self.system_prompt, temperature=self.temperature
         )
         return AgentResult(agent=self.name, content=content, data=stats)

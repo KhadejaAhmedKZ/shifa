@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 // name is derived from the appointment id, so the doctor and the patient
 // pressing "Join" on the same appointment land in the same call.
 export default function VideoVisit({ appointment, onClose }) {
-  const room = `Shifa-visit-${appointment.id}`;
+  const room = `SanadiAI-visit-${appointment.id}`;
   const url = `https://meet.jit.si/${room}`;
 
   useEffect(() => {
@@ -44,7 +44,7 @@ export default function VideoVisit({ appointment, onClose }) {
           allow="camera; microphone; fullscreen; display-capture; autoplay"
         />
         <div className="video-foot muted">
-          Powered by Jitsi Meet (open source) — video streams peer-to-peer, not through Shifa' servers.
+          Powered by Jitsi Meet (open source) — video streams peer-to-peer, not through Sanadi AI servers.
         </div>
       </motion.div>
     </div>

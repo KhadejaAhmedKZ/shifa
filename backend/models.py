@@ -1,4 +1,4 @@
-"""Database models for Shifa'.
+"""Database models for Sanadi AI.
 
 The schema is intentionally small but covers the core entities the agents and
 dashboards need: users (patient / caregiver / provider), care links, medications

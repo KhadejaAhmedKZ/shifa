@@ -1,4 +1,4 @@
-"""Shifa' — FastAPI application entry point.
+"""Sanadi AI — FastAPI application entry point.
 
 Run with:  uvicorn backend.main:app --reload
 Docs at:   http://localhost:8000/docs
@@ -8,7 +8,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from backend.ai.gemini_client import gemini
+from backend.ai.llm import ai
 from backend.api import (
     body_routes,
     care_market_routes,
@@ -32,7 +32,7 @@ from backend.database import init_db
 from backend.utils import language
 from backend.utils.logger import configure_logging, get_logger
 
-logger = get_logger("shifa.main")
+logger = get_logger("sanadi.main")
 
 
 @asynccontextmanager
@@ -42,11 +42,11 @@ async def lifespan(app: FastAPI):
     if settings.seed_on_start:
         _maybe_seed()
     logger.info(
-        "Shifa' starting — Gemini %s",
-        "online" if gemini.online else "OFFLINE (no API key)",
+        "Sanadi AI starting — AI providers: %s",
+        ai.status(),
     )
     yield
-    logger.info("Shifa' shutting down.")
+    logger.info("Sanadi AI shutting down.")
 
 
 def _maybe_seed() -> None:
@@ -123,11 +123,11 @@ def root():
     return {
         "app": settings.app_name,
         "tagline": "Your AI-powered healthcare support, always by your side.",
-        "gemini": "online" if gemini.online else "offline",
+        "ai": ai.status(),
         "docs": "/docs",
     }
 
 
 @app.get("/health", tags=["meta"])
 def health():
-    return {"status": "ok", "gemini_online": gemini.online}
+    return {"status": "ok", "ai_online": ai.online, **ai.status()}

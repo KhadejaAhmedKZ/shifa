@@ -26,7 +26,7 @@ export default function Privacy() {
     <div className="grid" style={{ gap: 22 }}>
       <div className="page-head">
         <h1>🔐 Security & Privacy</h1>
-        <p>How Shifa' protects your health data — in plain language.</p>
+        <p>How Sanadi AI protects your health data — in plain language.</p>
       </div>
 
       <div className="card" style={{ background: "var(--secondary-100)", borderColor: "var(--secondary)" }}>

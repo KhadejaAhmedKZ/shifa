@@ -5,7 +5,7 @@ multimodal call rather than the routed multi-agent pipeline.
 """
 from __future__ import annotations
 
-from backend.ai.gemini_client import gemini
+from backend.ai.llm import ai
 from backend.ai.prompts import VISION_AGENT
 
 ALLOWED_MIME_TYPES = {"image/jpeg", "image/png", "image/webp", "image/heic"}
@@ -23,7 +23,7 @@ class VisionAgent:
             f"Patient's message about the photo: {message or '(no additional message provided)'}\n\n"
             "Analyze the attached image."
         )
-        return await gemini.analyze_image(
+        return await ai.analyze_image(
             image_bytes, mime_type, prompt, system_instruction=VISION_AGENT
         )
 

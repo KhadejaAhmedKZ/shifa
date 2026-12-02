@@ -1,4 +1,4 @@
-// Central API client for the Shifa' backend.
+// Central API client for the Sanadi AI backend.
 // Uses the Vite dev proxy (/api -> :8000) by default.
 
 const BASE = import.meta.env.VITE_API_URL || "/api";

@@ -11,7 +11,7 @@ from backend.agents.orchestrator import orchestrator
 from backend.agents.safety_agent import _looks_critical
 from backend.agents.vision_agent import ALLOWED_MIME_TYPES, MAX_IMAGE_BYTES, vision_agent
 from backend.ai import memory
-from backend.ai.gemini_client import gemini
+from backend.ai.llm import ai
 from backend.ai.prompts import CAREGIVER_ASSISTANT, PROVIDER_ASSISTANT
 from backend.database import get_db
 from backend.models import CareLink, Escalation, EscalationStatus, User, UserRole
@@ -221,5 +221,5 @@ async def role_assistant(req: AssistantRequest, db: Session = Depends(get_db)):
         + (f"CONVERSATION SO FAR:\n{transcript}\n\n" if transcript else "")
         + f"User: {req.message.strip()}"
     )
-    reply = await gemini.generate(prompt, system_instruction=system, temperature=0.4)
+    reply = await ai.generate(prompt, system_instruction=system, temperature=0.4)
     return ChatResponse(reply=reply, emergency=False, agents_used=[], contributions=[])

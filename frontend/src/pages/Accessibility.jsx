@@ -28,7 +28,7 @@ export default function Accessibility() {
     <div className="grid" style={{ gap: 22 }}>
       <div className="page-head">
         <h1>♿ Accessibility</h1>
-        <p>Adapt Shifa' to your needs — powered by the Accessibility agent.</p>
+        <p>Adapt Sanadi AI to your needs — powered by the Accessibility agent.</p>
       </div>
 
       <div className="grid cols-2">
@@ -45,7 +45,7 @@ export default function Accessibility() {
           <Toggle on={settings.voiceEnabled} onClick={() => toggle("voiceEnabled")} icon="🔊" title="Read replies aloud" desc="Text-to-speech for AI responses" />
 
           <div className="mt-lg">
-            <button className="btn secondary" onClick={() => speak("Hello! This is Shifa' reading text aloud for you.")}>
+            <button className="btn secondary" onClick={() => speak("Hello! This is Sanadi AI reading text aloud for you.")}>
               ▶ Test text-to-speech
             </button>{" "}
             <button className="btn ghost" onClick={stopSpeaking}>Stop</button>
@@ -56,7 +56,7 @@ export default function Accessibility() {
       <div className="card">
         <h3 className="card-title">📢 Screen Reader Mode</h3>
         <p className="card-sub">
-          For blind and low-vision users — Shifa' speaks the interface aloud so you
+          For blind and low-vision users — Sanadi AI speaks the interface aloud so you
           can use it without seeing the screen.
         </p>
         <Toggle
@@ -125,7 +125,7 @@ export default function Accessibility() {
       </div>
 
       <div className="card center" style={{ background: "var(--mint)" }}>
-        💡 Tip: These settings are saved on this device and apply everywhere in Shifa'.
+        💡 Tip: These settings are saved on this device and apply everywhere in Sanadi AI.
       </div>
     </div>
   );

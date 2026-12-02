@@ -23,7 +23,7 @@ def format_history(messages: list[Message]) -> str:
         return "(no prior conversation)"
     lines = []
     for m in messages:
-        who = "Patient" if m.role == "user" else "Shifa'"
+        who = "Patient" if m.role == "user" else "Sanadi AI"
         lines.append(f"{who}: {m.content}")
     return "\n".join(lines)
 

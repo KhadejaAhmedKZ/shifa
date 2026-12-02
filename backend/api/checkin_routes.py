@@ -16,7 +16,7 @@ from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from backend.ai.gemini_client import gemini
+from backend.ai.llm import ai
 from backend.config import settings
 from backend.database import get_db
 from backend.models import CheckIn
@@ -162,7 +162,7 @@ def drift(db: Session = Depends(get_db)):
 
 # ---------- Companion explanation ----------
 EXPLAIN_SYSTEM = """\
-You are Shifa' (شفاء), a warm wellness companion for older adults in Abu Dhabi.
+You are Sanadi AI (سندي), a warm wellness companion for older adults in Abu Dhabi.
 You explain a camera-based Daily Check-in in very plain language.
 Rules:
 - These are wellness ESTIMATES from a camera, not medical measurements. Never diagnose,
@@ -259,7 +259,7 @@ async def explain(checkin_id: int, payload: ExplainRequest, db: Session = Depend
     analysis = checkin_service.analyse(checkin_service.list_checkins(db, c.patient_id))
     fallback = _offline_explanation(c, analysis, ar)
 
-    if not gemini.online:
+    if not ai.online:
         return fallback
 
     facts = {
@@ -284,7 +284,7 @@ async def explain(checkin_id: int, payload: ExplainRequest, db: Session = Depend
         f"Reply in {language.NAMES.get(lang, 'plain English')}.\n"
         f"Check-in facts (null means not measured):\n{facts}"
     )
-    data = await gemini.generate_json(prompt, system_instruction=EXPLAIN_SYSTEM, temperature=0.4)
+    data = await ai.generate_json(prompt, system_instruction=EXPLAIN_SYSTEM, temperature=0.4)
     if isinstance(data, dict) and data.get("explanation") and data.get("habit"):
         return {"explanation": str(data["explanation"]), "habit": str(data["habit"]), "source": "gemini"}
     return fallback

@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from backend.agents.base import AgentContext, AgentResult, BaseAgent
-from backend.ai.gemini_client import gemini
+from backend.ai.llm import ai
 from backend.ai.prompts import SAFETY_AGENT
 from backend.services import notification_service
 
@@ -18,7 +18,7 @@ class SafetyAgent(BaseAgent):
             f"Patient profile: {ctx.patient_summary or 'unknown'}\n"
             f"Message to screen: {ctx.message}"
         )
-        result = await gemini.generate_json(
+        result = await ai.generate_json(
             prompt, system_instruction=self.system_prompt, temperature=0.0
         )
 

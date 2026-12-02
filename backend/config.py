@@ -8,7 +8,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     # App
-    app_name: str = "Shifa'"
+    app_name: str = "Sanadi AI"
     debug: bool = True
     database_url: str = "sqlite:///./shifa.db"
     # Comma-separated list of allowed CORS origins, or "*" for any.
@@ -16,7 +16,11 @@ class Settings(BaseSettings):
     # Seed demo patients automatically on startup if the DB is empty.
     seed_on_start: bool = True
 
-    # Gemini
+    # Claude (Anthropic) — main model for text and reasoning
+    anthropic_api_key: str = ""
+    claude_model: str = "claude-opus-5-5"
+
+    # Gemini (Google) — photo analysis, and backup for text
     gemini_api_key: str = ""
     gemini_model: str = "gemini-2.5-flash"
     # Single-call mode collapses the whole multi-agent pipeline into ONE Gemini

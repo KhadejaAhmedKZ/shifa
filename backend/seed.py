@@ -195,7 +195,7 @@ def _seed_market(db, patient: User) -> None:
     med_name = (med.name + (f" ({med.dosage})" if med.dosage else "")) if med else "Ibuprofen 400mg"
     db.add(MedicationDelivery(
         patient_id=patient.id, medication_id=(med.id if med else None), medication_name=med_name,
-        pharmacy="Shifa' Partner Pharmacy", address="Villa 12, Jumeirah 1, Dubai",
+        pharmacy="Sanadi AI Partner Pharmacy", address="Villa 12, Jumeirah 1, Dubai",
         status=DeliveryStatus.out_for_delivery,
         eta=(datetime.utcnow() + timedelta(minutes=20)).strftime("Today, %H:%M"),
         tracking_code="SND-4471209", created_by="patient",

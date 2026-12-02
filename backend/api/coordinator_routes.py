@@ -18,7 +18,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from backend.ai.gemini_client import gemini
+from backend.ai.llm import ai
 from backend.database import get_db
 from backend.services import (
     appointment_service,
@@ -127,7 +127,7 @@ async def run(req: RunRequest, db: Session = Depends(get_db)):
     sent = notification_service.notify_caregivers(
         db,
         patient_id=req.patient_id,
-        title="Shifa' flagged something worth a check-in",
+        title="Sanadi AI flagged something worth a check-in",
         body=(f"{patient.name} reported: “{msg}”. The AI Care Coordinator logged it, "
               f"reviewed medications & trends, and prepared a doctor briefing."),
         scope="symptoms",
@@ -161,7 +161,7 @@ async def run(req: RunRequest, db: Session = Depends(get_db)):
     # Optional warm summary from Gemini, with a deterministic fallback so the
     # demo never depends on the network / free-tier limit.
     summary = _fallback_summary(patient.name, msg, dept, bool(sent))
-    if gemini.online:
+    if ai.online:
         try:
             prompt = (
                 f"Patient {patient.name} said: '{msg}'. Facts — {med_detail}. "
@@ -170,9 +170,9 @@ async def run(req: RunRequest, db: Session = Depends(get_db)):
                 f"trends, logged it, alerted their carer, prepared a doctor briefing — and that you "
                 f"suggest a {dept} follow-up pending their approval. No diagnosis; supportive tone."
             )
-            out = await gemini.generate(
+            out = await ai.generate(
                 prompt,
-                system_instruction="You are Shifa's AI Care Coordinator. Be brief, warm and non-diagnostic.",
+                system_instruction="You are Sanadi AI's AI Care Coordinator. Be brief, warm and non-diagnostic.",
                 temperature=0.4,
             )
             if out and not out.startswith("[offline]") and "trouble reaching" not in out:
@@ -187,7 +187,7 @@ async def run(req: RunRequest, db: Session = Depends(get_db)):
         "risk": risk,
         "summary": summary,
         "steps": steps,
-        "ai_online": gemini.online,
+        "ai_online": ai.online,
     }
 
 
