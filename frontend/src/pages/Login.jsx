@@ -165,7 +165,7 @@ export default function Login() {
             >
               {uaeState === "connecting"
                 ? <Loader2 size={17} className="spin" aria-hidden="true" />
-                : <UAEPassLogo size={24} />}
+                : <UAEPassLogo size={30} />}
               {uaeState === "connecting" ? "Connecting…" : "UAE PASS"}
             </button>
             <button type="button" className="btn secondary block" style={{ flex: 1 }} disabled title="Face ID — coming soon">

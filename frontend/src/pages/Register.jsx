@@ -110,7 +110,7 @@ export default function Register() {
           <button type="button" className="btn-uaepass" onClick={uaePass} disabled={uaeState === "connecting"} style={{ marginBottom: 6 }}>
             {uaeState === "connecting"
               ? <Loader2 size={17} className="spin" aria-hidden="true" />
-              : <UAEPassLogo size={24} />}
+              : <UAEPassLogo size={30} />}
             {uaeState === "connecting" ? "Connecting to UAE PASS…" : "Continue with UAE PASS"}
           </button>
           <AnimatePresence>
