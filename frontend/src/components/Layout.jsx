@@ -5,6 +5,7 @@ import Sidebar from "./Sidebar.jsx";
 import TopBar from "./TopBar.jsx";
 import ErrorBoundary from "./ErrorBoundary.jsx";
 import SectionTabs from "./SectionTabs.jsx";
+import AssistantWidget from "./assistant/AssistantWidget.jsx";
 import { useLang } from "../context/LanguageContext.jsx";
 
 const SELF_LANG_PAGES = new Set(["/check-in", "/check-in/about", "/exercise"]);
@@ -53,6 +54,7 @@ export default function Layout() {
           </AnimatePresence>
         </div>
       </div>
+      <AssistantWidget />
     </div>
   );
 }

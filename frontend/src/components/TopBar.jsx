@@ -7,6 +7,7 @@ import { useTheme } from "../context/ThemeContext.jsx";
 import { useNotifications } from "../hooks/useNotifications.js";
 import { flatNav } from "../nav.js";
 import { useLang, LANGUAGES } from "../context/LanguageContext.jsx";
+import { openAssistant } from "./assistant/AssistantWidget.jsx";
 import AccessibilityBar from "./AccessibilityBar.jsx";
 
 const TITLES = {
@@ -111,7 +112,7 @@ export default function TopBar({ onMenu }) {
           </AnimatePresence>
         </div>
 
-        <button className="btn gradient sm" onClick={() => navigate("/chat")} title="Ask Sanadi AI">
+        <button className="btn gradient sm" onClick={openAssistant} title="Ask Sanad, your AI helper">
           <Sparkles size={15} aria-hidden="true" /> Ask AI
         </button>
 

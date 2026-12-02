@@ -78,7 +78,7 @@ test("no sidebar has two entries leading to the same page", () => {
 
 test("the patient sidebar stays short", () => {
   const main = NAV.patient.find((g) => g.label === "Main").items;
-  assert.ok(main.length <= 7, `patient main nav has ${main.length} items`);
+  assert.ok(main.length <= 8, `patient main nav has ${main.length} items`);
 });
 
 test("a section stays highlighted on all of its tabs", () => {
@@ -116,4 +116,15 @@ test("Find a doctor and Body Map book in place instead of jumping to Appointment
     assert.ok(!/navigate\(\s*["']\/appointments/.test(code), `${f} still navigates to /appointments`);
     assert.ok(code.includes("<BookVisitDialog"), `${f} should use BookVisitDialog`);
   }
+});
+
+test("Care Coordinator is a main section; AI chat lives in the floating assistant", () => {
+  const main = NAV.patient.find((g) => g.label === "Main").items;
+  assert.equal(main[1].to, "/coordinator", "Care Coordinator should come right after Home");
+  assert.ok(!main.some((i) => i.to === "/chat"), "Ask AI should not be a sidebar section");
+  assert.ok(!Object.values(SECTIONS).some((s) => s.tabs.some((t) => t.to === "/chat")), "/chat is not a section tab");
+  assert.ok(!NAV.caregiver.flatMap((g) => g.items).some((i) => i.to === "/chat"), "carers chat via the assistant");
+  const layout = read("components/Layout.jsx");
+  assert.ok(layout.includes("<AssistantWidget"), "the assistant is mounted on every page");
+  assert.ok(!/navigate\("\/chat"\)/.test(read("components/TopBar.jsx")), "Ask AI opens the assistant, not a page");
 });

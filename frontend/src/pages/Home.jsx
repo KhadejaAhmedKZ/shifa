@@ -140,7 +140,7 @@ export default function Home() {
         </div>
         <div className="home-hero-actions">
           <Link to="/check-in" className="btn lg">Start today's check-in</Link>
-          <Link to="/chat" className="btn secondary lg">Ask AI</Link>
+          <Link to="/coordinator" className="btn secondary lg">Care Coordinator</Link>
         </div>
       </motion.section>
 

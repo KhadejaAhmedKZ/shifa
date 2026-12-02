@@ -25,6 +25,8 @@ import {
   HeartHandshake,
   ScanFace,
   Dumbbell,
+  Sparkles,
+  PersonStanding,
 } from "lucide-react";
 
 // Sections: one sidebar entry each; `tabs` are the pages inside the section.
@@ -41,13 +43,6 @@ export const SECTIONS = {
     tabs: [
       { to: "/exercise", label: "Camera coach" },
       { to: "/care/rehabilitation", label: "VR rehab" },
-    ],
-  },
-  ask: {
-    to: "/chat", icon: MessageCircleMore, label: "Ask AI",
-    tabs: [
-      { to: "/chat", label: "AI assistant" },
-      { to: "/coordinator", label: "Care coordinator" },
     ],
   },
   visits: {
@@ -71,7 +66,6 @@ export const SECTIONS = {
       { to: "/dashboard", label: "Overview" },
       { to: "/labs", label: "Lab results" },
       { to: "/meals", label: "Meals" },
-      { to: "/body-map", label: "Body map" },
       { to: "/analytics", label: "Trends" },
     ],
   },
@@ -86,9 +80,10 @@ export const NAV = {
       label: "Main",
       items: [
         { to: "/", icon: Home, label: "Home", end: true },
+        { to: "/coordinator", icon: Sparkles, label: "Care Coordinator" },
+        { to: "/body-map", icon: PersonStanding, label: "Body Map" },
         section(S.checkin),
         section(S.exercise),
-        section(S.ask),
         section(S.visits),
         section(S.medicines),
         section(S.health),
@@ -111,7 +106,6 @@ export const NAV = {
         { to: "/caregiver/alerts", icon: Bell, label: "Safety Alerts" },
         { to: "/caregiver/understand", icon: BookOpen, label: "Understand" },
         { to: "/caregiver/calendar", icon: CalendarDays, label: "Calendar & Routine" },
-        { to: "/chat", icon: MessageCircleMore, label: "Ask AI" },
       ],
     },
     {
@@ -163,6 +157,7 @@ export function flatNav(role) {
     }
   }
   items.push({ to: "/accessibility", icon: Accessibility, label: "Accessibility" });
+  if (!items.some((i) => i.to === "/chat")) items.push({ to: "/chat", icon: MessageCircleMore, label: "AI chat (full screen)" });
   items.push({ to: "/privacy", icon: Lock, label: "Security & Privacy" });
   items.push({ to: "/design-system", icon: Accessibility, label: "Design system (style guide)" });
   return items;

@@ -141,3 +141,74 @@ label.field span { color: var(--input-label-fg); }
 .ds-type { display: grid; grid-template-columns: 160px 1fr; gap: 16px; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--color-border); }
 @media (max-width: 680px) { .ds-type { grid-template-columns: 1fr; gap: 2px; } }
 code { font-size: .88em; background: var(--color-surface-muted); padding: 1px 6px; border-radius: 6px; }
+
+/* ---------- Sanad, the floating AI helper ---------- */
+.assistant { position: fixed; inset-inline-end: 20px; bottom: 20px; z-index: 950; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+.assistant-launcher {
+  width: 76px; height: 76px; border-radius: 50%; border: 1px solid var(--color-border);
+  background: var(--color-surface); box-shadow: var(--elevation-raised); display: grid; place-items: center;
+  cursor: pointer; color: var(--color-foreground); transition: transform var(--motion-fast) ease, border-color var(--motion-fast) ease;
+}
+.assistant-launcher:hover { transform: translateY(-2px); border-color: var(--color-primary); }
+.assistant-launcher:focus-visible { outline: 3px solid var(--color-ring); outline-offset: 3px; }
+.assistant-bubble {
+  position: relative; max-width: 240px; padding: 12px 30px 12px 14px; border-radius: 16px 16px 4px 16px;
+  background: var(--color-surface); border: 1px solid var(--color-border); box-shadow: var(--elevation-raised);
+  font-size: .92rem; line-height: 1.45; color: var(--color-foreground);
+}
+[dir="rtl"] .assistant-bubble { border-radius: 16px 16px 16px 4px; padding: 12px 14px 12px 30px; }
+.assistant-bubble-close { position: absolute; top: 4px; inset-inline-end: 6px; border: 0; background: none; font-size: 1.1rem; color: var(--color-muted-foreground); cursor: pointer; width: 24px; height: 24px; }
+.assistant-panel {
+  width: min(400px, calc(100vw - 32px)); height: min(600px, calc(100vh - 140px));
+  display: flex; flex-direction: column; overflow: hidden;
+  background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 20px; box-shadow: var(--elevation-overlay);
+}
+.assistant-panel[hidden] { display: none; }
+.assistant-head { display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 14px; border-bottom: 1px solid var(--color-border); }
+.assistant-title { flex: 1; display: grid; line-height: 1.25; min-width: 0; }
+.assistant-title .muted { font-size: .8rem; }
+.assistant-panel .chat-window.compact { height: auto; flex: 1; min-height: 0; padding: 10px 12px 12px; }
+.chat-window.compact .suggestions { margin-bottom: 8px; }
+.chat-window.compact .suggestions button { font-size: .8rem; padding: 6px 11px; }
+.chat-window.compact .msg { font-size: .93rem; max-width: 92%; }
+.chat-window.compact .chat-input-bar { gap: 6px; padding-top: 10px; }
+.chat-window.compact .chat-input-bar textarea { height: 44px; }
+.chat-window.compact .chat-input-bar .btn { padding: 0 14px; }
+
+/* Sanad's motion: gentle bob, blink, wave arm; all off for reduced motion. */
+.sanad .sanad-body { transform-origin: 60px 108px; animation: sanad-bob 3.2s ease-in-out infinite; }
+.sanad .sanad-eyes { transform-box: fill-box; transform-origin: center; animation: sanad-blink 5s infinite; }
+.sanad .sanad-arm-right { transform-box: fill-box; transform-origin: 0% 100%; animation: sanad-wave 5s ease-in-out infinite; }
+.sanad .sanad-heart { transform-box: fill-box; transform-origin: center; animation: sanad-beat 2.4s ease-in-out infinite; }
+.sanad-thinking .sanad-dots circle { animation: sanad-dot 1.2s ease-in-out infinite; }
+.sanad-thinking .sanad-dots circle:nth-child(2) { animation-delay: .2s; }
+.sanad-thinking .sanad-dots circle:nth-child(3) { animation-delay: .4s; }
+@keyframes sanad-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
+@keyframes sanad-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+@keyframes sanad-wave { 0%, 70%, 100% { transform: rotate(0); } 78% { transform: rotate(-14deg); } 86% { transform: rotate(8deg); } }
+@keyframes sanad-beat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.12); } 30% { transform: scale(1); } }
+@keyframes sanad-dot { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .sanad .sanad-body, .sanad .sanad-eyes, .sanad .sanad-arm-right, .sanad .sanad-heart, .sanad-thinking .sanad-dots circle { animation: none; }
+}
+
+/* Face Control moves up so it never sits on top of Sanad. */
+.fc-launcher { bottom: 112px; }
+.fc-panel { bottom: 112px; }
+.fc-video { bottom: 330px; }
+
+@media (max-width: 680px) {
+  .assistant { inset-inline-end: 12px; bottom: 12px; }
+  .assistant-launcher { width: 64px; height: 64px; }
+  .assistant-panel { height: calc(100vh - 110px); }
+}
+
+/* Phone top bar: avatar only (name/role made the page wider than the screen). */
+@media (max-width: 680px) {
+  .topbar .user-chip > :not(.avatar) { display: none; }
+  .topbar .user-chip { padding: 0; }
+  .topbar > .row, .topbar .row { min-width: 0; }
+  label.lang-select select { min-width: 0; max-width: 92px; }
+}
+textarea { font: inherit; }
+body.assistant-open .fc-launcher { display: none; }
