@@ -45,3 +45,23 @@ test("body map figures exist for both sexes and sides", () => {
     assert.ok(fs.existsSync(path.join(PUBLIC, "body", `${f}.webp`)), f);
   }
 });
+
+test("every body map region has a measured spot on every figure", async () => {
+  const hotspots = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, "../src/data/bodyHotspots.json"), "utf8"));
+  const src = fs.readFileSync(path.resolve(import.meta.dirname, "../src/components/BodyFigure.jsx"), "utf8");
+  const names = (list) => [...src.split(`export const ${list} = [`)[1].split("];")[0].matchAll(/region: "([^"]+)"/g)].map((m) => m[1]);
+  for (const sex of ["female", "male"]) for (const side of ["front", "back"]) {
+    const spots = hotspots[`${sex}-${side}`];
+    for (const r of names(side === "front" ? "FRONT_REGIONS" : "BACK_REGIONS")) {
+      assert.ok(spots[r], `${sex}-${side} missing ${r}`);
+      const [x, y] = spots[r];
+      assert.ok(x > 20 && x < 200 && y > 12 && y < 412, `${sex}-${side} ${r} off the figure`);
+    }
+    // no two dots on top of each other
+    const pts = Object.entries(spots);
+    for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+      const d = Math.hypot(pts[i][1][0] - pts[j][1][0], pts[i][1][1] - pts[j][1][1]);
+      assert.ok(d >= 5, `${sex}-${side}: ${pts[i][0]} overlaps ${pts[j][0]}`);
+    }
+  }
+});

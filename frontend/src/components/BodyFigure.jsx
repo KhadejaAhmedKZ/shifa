@@ -1,3 +1,5 @@
+import HOTSPOTS from "../data/bodyHotspots.json";
+
 // Interactive figure for the Body Map — illustrated male and female figures
 // (front/back) with clickable region hotspots, color-coded by the latest
 // reported intensity.
@@ -161,7 +163,9 @@ export default function BodyFigure({ side = "front", sex = "female", latest = {}
       />
 
       {regions.map(({ region, cx: rx, cy: ry }) => {
-        const { x: cx, y: cy } = placeOnFigure(rx, ry, side);
+        // Measured positions keep every dot inside the figure (scripts/body-hotspots.py).
+        const fixed = HOTSPOTS[key]?.[region];
+        const { x: cx, y: cy } = fixed ? { x: fixed[0], y: fixed[1] } : placeOnFigure(rx, ry, side);
         const entry = latest[region];
         const color = entry ? intensityColor(entry.intensity) : null;
         const isSel = selected === region;

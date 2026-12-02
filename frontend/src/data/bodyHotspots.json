@@ -1,0 +1,746 @@
+{
+ "female-front": {
+  "Head": [
+   109.3,
+   23.4
+  ],
+  "Right Eye": [
+   101.2,
+   44.8
+  ],
+  "Left Eye": [
+   117.4,
+   44.8
+  ],
+  "Nose": [
+   109.3,
+   53.9
+  ],
+  "Mouth": [
+   109.3,
+   61.0
+  ],
+  "Throat": [
+   109.3,
+   85.2
+  ],
+  "Neck": [
+   109.3,
+   79.0
+  ],
+  "Right Shoulder": [
+   79.2,
+   94.9
+  ],
+  "Left Shoulder": [
+   139.9,
+   94.9
+  ],
+  "Chest": [
+   101.0,
+   106.8
+  ],
+  "Heart": [
+   122.0,
+   116.8
+  ],
+  "Right Arm": [
+   66.3,
+   124.6
+  ],
+  "Left Arm": [
+   153.2,
+   125.0
+  ],
+  "Right Ribs": [
+   99.0,
+   131.6
+  ],
+  "Left Ribs": [
+   121.0,
+   131.6
+  ],
+  "Stomach": [
+   110.0,
+   142.5
+  ],
+  "Abdomen": [
+   110.0,
+   160.3
+  ],
+  "Right Elbow": [
+   60.5,
+   157.4
+  ],
+  "Left Elbow": [
+   159.5,
+   157.4
+  ],
+  "Lower Abdomen": [
+   110.0,
+   180.2
+  ],
+  "Right Forearm": [
+   54.8,
+   187.6
+  ],
+  "Left Forearm": [
+   164.8,
+   188.0
+  ],
+  "Right Hip": [
+   92.0,
+   206.9
+  ],
+  "Left Hip": [
+   128.0,
+   206.9
+  ],
+  "Pelvis": [
+   110.0,
+   202.0
+  ],
+  "Groin": [
+   116.0,
+   223.9
+  ],
+  "Right Wrist": [
+   44.6,
+   222.6
+  ],
+  "Left Wrist": [
+   174.9,
+   222.6
+  ],
+  "Right Hand": [
+   42.8,
+   234.6
+  ],
+  "Left Hand": [
+   177.2,
+   234.1
+  ],
+  "Right Fingers": [
+   45.5,
+   241.2
+  ],
+  "Left Fingers": [
+   173.2,
+   243.0
+  ],
+  "Right Thigh": [
+   97.0,
+   266.4
+  ],
+  "Left Thigh": [
+   123.0,
+   266.4
+  ],
+  "Right Knee": [
+   92.9,
+   310.8
+  ],
+  "Left Knee": [
+   125.7,
+   310.8
+  ],
+  "Right Shin": [
+   87.6,
+   347.2
+  ],
+  "Left Shin": [
+   131.1,
+   348.0
+  ],
+  "Right Ankle": [
+   82.4,
+   384.1
+  ],
+  "Left Ankle": [
+   135.9,
+   384.1
+  ],
+  "Right Foot": [
+   80.7,
+   396.1
+  ],
+  "Left Foot": [
+   137.8,
+   396.1
+  ],
+  "Right Toes": [
+   77.6,
+   405.1
+  ],
+  "Left Toes": [
+   140.5,
+   405.1
+  ],
+  "Chin": [
+   109.3,
+   68.8
+  ],
+  "Right Ear": [
+   87.7,
+   46.7
+  ],
+  "Left Ear": [
+   131.0,
+   46.7
+  ],
+  "Right Collarbone": [
+   96.0,
+   88.3
+  ],
+  "Left Collarbone": [
+   124.0,
+   88.7
+  ],
+  "Sternum": [
+   110.0,
+   95.9
+  ],
+  "Navel": [
+   110.0,
+   152.4
+  ]
+ },
+ "female-back": {
+  "Head": [
+   109.8,
+   33.2
+  ],
+  "Neck": [
+   109.8,
+   79.2
+  ],
+  "Left Shoulder": [
+   79.0,
+   94.0
+  ],
+  "Right Shoulder": [
+   140.1,
+   94.0
+  ],
+  "Upper Back": [
+   110.0,
+   102.9
+  ],
+  "Left Shoulder Blade": [
+   96.0,
+   108.8
+  ],
+  "Right Shoulder Blade": [
+   124.0,
+   108.8
+  ],
+  "Left Arm": [
+   65.9,
+   124.7
+  ],
+  "Right Arm": [
+   153.9,
+   125.0
+  ],
+  "Mid Back": [
+   110.0,
+   142.5
+  ],
+  "Spine": [
+   110.0,
+   164.3
+  ],
+  "Left Elbow": [
+   61.4,
+   157.4
+  ],
+  "Right Elbow": [
+   158.6,
+   157.4
+  ],
+  "Lower Back": [
+   110.0,
+   186.1
+  ],
+  "Left Forearm": [
+   55.0,
+   187.1
+  ],
+  "Right Forearm": [
+   164.5,
+   187.6
+  ],
+  "Left Wrist": [
+   43.5,
+   226.6
+  ],
+  "Right Wrist": [
+   176.1,
+   226.1
+  ],
+  "Left Hip": [
+   92.0,
+   211.9
+  ],
+  "Right Hip": [
+   128.0,
+   211.9
+  ],
+  "Sacrum": [
+   110.0,
+   203.9
+  ],
+  "Left Glute": [
+   99.0,
+   233.7
+  ],
+  "Right Glute": [
+   121.0,
+   233.7
+  ],
+  "Left Hand": [
+   44.8,
+   238.5
+  ],
+  "Right Hand": [
+   175.2,
+   238.1
+  ],
+  "Left Thigh": [
+   96.3,
+   273.1
+  ],
+  "Right Thigh": [
+   123.3,
+   273.1
+  ],
+  "Left Calf": [
+   88.3,
+   339.2
+  ],
+  "Right Calf": [
+   131.3,
+   342.7
+  ],
+  "Left Ankle": [
+   80.0,
+   390.1
+  ],
+  "Right Ankle": [
+   138.4,
+   390.1
+  ],
+  "Left Heel": [
+   74.6,
+   405.1
+  ],
+  "Right Heel": [
+   139.9,
+   405.1
+  ],
+  "Base of Skull": [
+   109.8,
+   60.0
+  ],
+  "Left Flank": [
+   95.0,
+   152.4
+  ],
+  "Right Flank": [
+   125.0,
+   152.4
+  ],
+  "Coccyx": [
+   110.0,
+   214.6
+  ],
+  "Left Hamstring": [
+   90.9,
+   302.8
+  ],
+  "Right Hamstring": [
+   128.6,
+   302.8
+  ],
+  "Left Knee": [
+   90.9,
+   318.8
+  ],
+  "Right Knee": [
+   128.2,
+   318.8
+  ]
+ },
+ "male-front": {
+  "Head": [
+   109.8,
+   22.4
+  ],
+  "Right Eye": [
+   102.0,
+   41.7
+  ],
+  "Left Eye": [
+   117.6,
+   41.7
+  ],
+  "Nose": [
+   109.8,
+   49.9
+  ],
+  "Mouth": [
+   109.8,
+   56.3
+  ],
+  "Throat": [
+   109.8,
+   84.2
+  ],
+  "Neck": [
+   109.8,
+   74.0
+  ],
+  "Right Shoulder": [
+   79.4,
+   94.5
+  ],
+  "Left Shoulder": [
+   141.0,
+   94.9
+  ],
+  "Chest": [
+   101.0,
+   106.8
+  ],
+  "Heart": [
+   122.0,
+   116.8
+  ],
+  "Right Arm": [
+   65.9,
+   124.7
+  ],
+  "Left Arm": [
+   154.1,
+   124.7
+  ],
+  "Right Ribs": [
+   99.0,
+   131.6
+  ],
+  "Left Ribs": [
+   121.0,
+   131.6
+  ],
+  "Stomach": [
+   110.0,
+   142.5
+  ],
+  "Abdomen": [
+   110.0,
+   160.3
+  ],
+  "Right Elbow": [
+   60.5,
+   157.4
+  ],
+  "Left Elbow": [
+   159.5,
+   157.4
+  ],
+  "Lower Abdomen": [
+   110.0,
+   180.2
+  ],
+  "Right Forearm": [
+   53.7,
+   187.1
+  ],
+  "Left Forearm": [
+   165.9,
+   187.1
+  ],
+  "Right Hip": [
+   92.0,
+   206.9
+  ],
+  "Left Hip": [
+   128.0,
+   206.9
+  ],
+  "Pelvis": [
+   110.0,
+   202.0
+  ],
+  "Groin": [
+   110.0,
+   223.8
+  ],
+  "Right Wrist": [
+   43.7,
+   230.5
+  ],
+  "Left Wrist": [
+   176.1,
+   230.6
+  ],
+  "Right Hand": [
+   41.3,
+   241.5
+  ],
+  "Left Hand": [
+   178.2,
+   241.5
+  ],
+  "Right Fingers": [
+   46.1,
+   250.5
+  ],
+  "Left Fingers": [
+   173.5,
+   250.5
+  ],
+  "Right Thigh": [
+   97.0,
+   266.4
+  ],
+  "Left Thigh": [
+   123.0,
+   266.4
+  ],
+  "Right Knee": [
+   93.2,
+   310.8
+  ],
+  "Left Knee": [
+   126.4,
+   310.8
+  ],
+  "Right Shin": [
+   89.2,
+   350.7
+  ],
+  "Left Shin": [
+   130.4,
+   350.7
+  ],
+  "Right Ankle": [
+   77.9,
+   384.1
+  ],
+  "Left Ankle": [
+   141.8,
+   384.1
+  ],
+  "Right Foot": [
+   74.7,
+   396.1
+  ],
+  "Left Foot": [
+   144.9,
+   396.1
+  ],
+  "Right Toes": [
+   70.5,
+   405.1
+  ],
+  "Left Toes": [
+   146.9,
+   405.1
+  ],
+  "Chin": [
+   109.8,
+   63.4
+  ],
+  "Right Ear": [
+   89.0,
+   43.5
+  ],
+  "Left Ear": [
+   130.5,
+   43.5
+  ],
+  "Right Collarbone": [
+   96.3,
+   86.5
+  ],
+  "Left Collarbone": [
+   124.2,
+   86.9
+  ],
+  "Sternum": [
+   110.0,
+   95.9
+  ],
+  "Navel": [
+   110.0,
+   152.4
+  ]
+ },
+ "male-back": {
+  "Head": [
+   109.8,
+   31.7
+  ],
+  "Neck": [
+   109.8,
+   76.0
+  ],
+  "Left Shoulder": [
+   77.9,
+   90.5
+  ],
+  "Right Shoulder": [
+   142.1,
+   90.5
+  ],
+  "Upper Back": [
+   110.0,
+   102.9
+  ],
+  "Left Shoulder Blade": [
+   96.0,
+   108.8
+  ],
+  "Right Shoulder Blade": [
+   124.0,
+   108.8
+  ],
+  "Left Arm": [
+   65.9,
+   124.7
+  ],
+  "Right Arm": [
+   154.1,
+   124.7
+  ],
+  "Mid Back": [
+   110.0,
+   142.5
+  ],
+  "Spine": [
+   110.0,
+   164.3
+  ],
+  "Left Elbow": [
+   61.4,
+   157.4
+  ],
+  "Right Elbow": [
+   158.6,
+   157.4
+  ],
+  "Lower Back": [
+   110.0,
+   186.1
+  ],
+  "Left Forearm": [
+   54.4,
+   187.1
+  ],
+  "Right Forearm": [
+   165.2,
+   187.1
+  ],
+  "Left Wrist": [
+   47.3,
+   228.3
+  ],
+  "Right Wrist": [
+   172.3,
+   228.3
+  ],
+  "Left Hip": [
+   92.0,
+   211.9
+  ],
+  "Right Hip": [
+   128.0,
+   211.9
+  ],
+  "Sacrum": [
+   110.0,
+   203.9
+  ],
+  "Left Glute": [
+   99.0,
+   233.7
+  ],
+  "Right Glute": [
+   121.0,
+   233.7
+  ],
+  "Left Hand": [
+   48.3,
+   240.7
+  ],
+  "Right Hand": [
+   171.3,
+   240.7
+  ],
+  "Left Thigh": [
+   97.0,
+   273.3
+  ],
+  "Right Thigh": [
+   123.0,
+   273.3
+  ],
+  "Left Calf": [
+   91.2,
+   342.3
+  ],
+  "Right Calf": [
+   128.4,
+   342.3
+  ],
+  "Left Ankle": [
+   78.2,
+   390.1
+  ],
+  "Right Ankle": [
+   141.3,
+   390.1
+  ],
+  "Left Heel": [
+   73.1,
+   405.1
+  ],
+  "Right Heel": [
+   145.9,
+   405.1
+  ],
+  "Base of Skull": [
+   109.8,
+   56.4
+  ],
+  "Left Flank": [
+   95.0,
+   152.4
+  ],
+  "Right Flank": [
+   125.0,
+   152.4
+  ],
+  "Coccyx": [
+   110.0,
+   217.8
+  ],
+  "Left Hamstring": [
+   94.3,
+   301.9
+  ],
+  "Right Hamstring": [
+   125.3,
+   301.1
+  ],
+  "Left Knee": [
+   92.9,
+   318.8
+  ],
+  "Right Knee": [
+   126.6,
+   318.8
+  ]
+ }
+}
