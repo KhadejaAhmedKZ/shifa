@@ -1,3 +1,4 @@
+import { color } from "../../styles/tokens.js";
 import { appLocale } from "../../i18n/translator.js";
 import { useEffect, useState } from "react";
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine, Legend } from "recharts";
@@ -57,15 +58,15 @@ export function TrendChart({ checkins, analysis, t, lang = "en", height = 240 })
         <LineChart data={data} margin={{ top: 8, right: -18, left: -18, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
           <XAxis dataKey="when" tick={{ fontSize: 11 }} minTickGap={18} />
-          <YAxis yAxisId="hr" tick={{ fontSize: 11, fill: "#ef4444" }} domain={["dataMin - 6", "dataMax + 6"]} allowDecimals={false} />
-          <YAxis yAxisId="rr" orientation="right" tick={{ fontSize: 11, fill: "#2563eb" }} domain={["dataMin - 6", "dataMax + 6"]} allowDecimals={false} />
+          <YAxis yAxisId="hr" tick={{ fontSize: 11, fill: color["danger"] }} domain={["dataMin - 6", "dataMax + 6"]} allowDecimals={false} />
+          <YAxis yAxisId="rr" orientation="right" tick={{ fontSize: 11, fill: color["primary"] }} domain={["dataMin - 6", "dataMax + 6"]} allowDecimals={false} />
           <Tooltip />
           <Legend wrapperStyle={{ fontSize: 12 }} />
           {base != null && (
-            <ReferenceLine yAxisId="hr" y={base} stroke="#64748b" strokeDasharray="5 4" label={{ value: `${t("baseline")} ${Math.round(base)}`, fontSize: 11, fill: "#64748b", position: "insideTopLeft" }} />
+            <ReferenceLine yAxisId="hr" y={base} stroke={color["muted-foreground"]} strokeDasharray="5 4" label={{ value: `${t("baseline")} ${Math.round(base)}`, fontSize: 11, fill: color["muted-foreground"], position: "insideTopLeft" }} />
           )}
-          <Line yAxisId="hr" type="monotone" dataKey="hr" name={`${t("heartRate")} (${t("bpm")})`} stroke="#ef4444" strokeWidth={2.5} dot={{ r: 3 }} connectNulls isAnimationActive={false} />
-          <Line yAxisId="rr" type="monotone" dataKey="rr" name={`${t("breathing")} (${t("brpm")})`} stroke="#2563eb" strokeWidth={2} dot={{ r: 2 }} connectNulls isAnimationActive={false} />
+          <Line yAxisId="hr" type="monotone" dataKey="hr" name={`${t("heartRate")} (${t("bpm")})`} stroke={color["danger"]} strokeWidth={2.5} dot={{ r: 3 }} connectNulls isAnimationActive={false} />
+          <Line yAxisId="rr" type="monotone" dataKey="rr" name={`${t("breathing")} (${t("brpm")})`} stroke={color["primary"]} strokeWidth={2} dot={{ r: 2 }} connectNulls isAnimationActive={false} />
         </LineChart>
       </ResponsiveContainer>
     </div>

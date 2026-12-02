@@ -1,3 +1,4 @@
+import { color } from "../styles/tokens.js";
 import { appLocale } from "../i18n/translator.js";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -16,7 +17,7 @@ import BodyFigure, { intensityColor } from "../components/BodyFigure.jsx";
 import { ErrorNote, EmptyState } from "../components/ui.jsx";
 import { SkeletonList } from "../components/Skeleton.jsx";
 
-const RISK_COLORS = ["#22c55e", "#ef4444"];
+const RISK_COLORS = [color["success"], color["danger"]];
 const POLL_MS = 20000;
 
 const RISK_STYLES = {
@@ -161,7 +162,7 @@ export default function DoctorDashboard() {
     }
   }
 
-  const gridColor = isDark ? "#253352" : "#e2e8f0";
+  const gridColor = isDark ? "#253352" : color["border"];
   const adherenceChartData = patients.map((p) => ({ name: p.name.split(" ")[0], adherence: Math.round(p.adherence_rate * 100) }));
   const riskData = population
     ? [
@@ -260,11 +261,11 @@ export default function DoctorDashboard() {
   // ---------- Population Analytics (own page) ----------
   if (section === "analytics") {
     const riskLevelData = [
-      { name: "Stable", value: patients.filter((p) => (p.risk_level || "stable") === "stable").length, fill: "#22c55e" },
-      { name: "Watch", value: patients.filter((p) => p.risk_level === "watch").length, fill: "#f59e0b" },
-      { name: "High", value: patients.filter((p) => p.risk_level === "high").length, fill: "#ef4444" },
+      { name: "Stable", value: patients.filter((p) => (p.risk_level || "stable") === "stable").length, fill: color["success"] },
+      { name: "Watch", value: patients.filter((p) => p.risk_level === "watch").length, fill: color["warning"] },
+      { name: "High", value: patients.filter((p) => p.risk_level === "high").length, fill: color["danger"] },
     ];
-    const LEVEL_FILL = { high: "#ef4444", watch: "#f59e0b", stable: "#22c55e" };
+    const LEVEL_FILL = { high: color["danger"], watch: color["warning"], stable: color["success"] };
     const scatterData = patients.map((p) => ({
       adherence: Math.round((p.adherence_rate ?? 0) * 100),
       risk: p.risk_score ?? 0,
@@ -301,7 +302,7 @@ export default function DoctorDashboard() {
                   <XAxis dataKey="name" tick={{ fontSize: 11 }} stroke={gridColor} />
                   <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} stroke={gridColor} />
                   <Tooltip formatter={(v) => [`${v}%`, "Adherence"]} contentStyle={{ borderRadius: 12, border: "none" }} />
-                  <Bar dataKey="adherence" fill="#2563eb" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="adherence" fill={color["primary"]} radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             )}
@@ -367,8 +368,8 @@ export default function DoctorDashboard() {
                   <YAxis allowDecimals={false} tick={{ fontSize: 11 }} stroke={gridColor} />
                   <Tooltip contentStyle={{ borderRadius: 12, border: "none" }} />
                   <Legend />
-                  <Bar dataKey="video" stackId="a" fill="#2563eb" name="Video" radius={[0, 0, 0, 0]} />
-                  <Bar dataKey="in-person" stackId="a" fill="#14b8a6" name="In-person" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="video" stackId="a" fill={color["primary"]} name="Video" radius={[0, 0, 0, 0]} />
+                  <Bar dataKey="in-person" stackId="a" fill={color["secondary"]} name="In-person" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             )}
@@ -540,7 +541,7 @@ export default function DoctorDashboard() {
                           <XAxis dataKey="date" tick={{ fontSize: 11 }} stroke={gridColor} />
                           <YAxis domain={[0, 10]} tick={{ fontSize: 11 }} stroke={gridColor} />
                           <Tooltip formatter={(v) => [`${v}/10`, "Pain"]} contentStyle={{ borderRadius: 12, border: "none" }} />
-                          <Line type="monotone" dataKey="pain" stroke="#ef4444" strokeWidth={2.5} dot={{ r: 4 }} />
+                          <Line type="monotone" dataKey="pain" stroke={color["danger"]} strokeWidth={2.5} dot={{ r: 4 }} />
                         </LineChart>
                       </ResponsiveContainer>
                     )}
@@ -563,8 +564,8 @@ export default function DoctorDashboard() {
                           <YAxis allowDecimals={false} tick={{ fontSize: 11 }} stroke={gridColor} />
                           <Tooltip contentStyle={{ borderRadius: 12, border: "none" }} />
                           <Legend />
-                          <Bar dataKey="taken" stackId="d" fill="#22c55e" name="Taken" radius={[0, 0, 0, 0]} />
-                          <Bar dataKey="missed" stackId="d" fill="#ef4444" name="Missed" radius={[4, 4, 0, 0]} />
+                          <Bar dataKey="taken" stackId="d" fill={color["success"]} name="Taken" radius={[0, 0, 0, 0]} />
+                          <Bar dataKey="missed" stackId="d" fill={color["danger"]} name="Missed" radius={[4, 4, 0, 0]} />
                         </BarChart>
                       </ResponsiveContainer>
                     )}
@@ -576,7 +577,7 @@ export default function DoctorDashboard() {
                       <ResponsiveContainer width="100%" height={200}>
                         <RadialBarChart innerRadius="72%" outerRadius="100%" data={[{ name: "Adherence", value: Math.round((analytics?.adherence_rate ?? 0) * 100) }]} startAngle={90} endAngle={-270}>
                           <PolarAngleAxis type="number" domain={[0, 100]} tick={false} />
-                          <RadialBar dataKey="value" cornerRadius={12} background fill={(analytics?.adherence_rate ?? 0) >= 0.85 ? "#22c55e" : (analytics?.adherence_rate ?? 0) >= 0.7 ? "#f59e0b" : "#ef4444"} />
+                          <RadialBar dataKey="value" cornerRadius={12} background fill={(analytics?.adherence_rate ?? 0) >= 0.85 ? color["success"] : (analytics?.adherence_rate ?? 0) >= 0.7 ? color["warning"] : color["danger"]} />
                         </RadialBarChart>
                       </ResponsiveContainer>
                       <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", pointerEvents: "none" }}>

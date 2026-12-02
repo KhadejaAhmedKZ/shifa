@@ -4,96 +4,70 @@
    ============================================================ */
 @import url('https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800&family=Noto+Sans:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap');
 
+/* Values come from the design tokens (tokens.css, generated from
+   design-system/tokens.json). These older names are kept as aliases so
+   existing components keep working; new code should use the token names
+   (--color-*, --button-*, --card-*, …) directly. */
 :root {
-  /* ---- Brand palette ---- */
-  --primary: #2563eb;
-  --primary-600: #1d4ed8;
-  --primary-100: #dbeafe;
-  --secondary: #14b8a6;
-  --secondary-100: #ccfbf1;
-  --accent: #06b6d4;
-  --success: #22c55e;
-  --success-100: #dcfce7;
-  --warning: #f59e0b;
-  --warning-100: #fef3c7;
-  --danger: #ef4444;
-  --danger-100: #fee2e2;
-  --danger-dark: #b91c1c;
+  --primary: var(--color-primary);
+  --primary-600: var(--color-primary-text);
+  --primary-100: var(--color-primary-subtle);
+  --secondary: var(--color-secondary);
+  --secondary-100: var(--color-secondary-subtle);
+  --accent: var(--color-accent);
+  --success: var(--color-success);
+  --success-100: var(--color-success-subtle);
+  --warning: var(--color-warning);
+  --warning-100: var(--color-warning-subtle);
+  --danger: var(--color-danger);
+  --danger-100: var(--color-danger-subtle);
+  --danger-dark: var(--color-danger-strong);
+  --success-strong: var(--color-success-text);
+  --warning-strong: var(--color-warning-text);
+  --danger-strong: var(--color-danger-text);
+  --ring: var(--color-ring);
 
-  /* Readable text-on-tinted-chip colors (flip in dark mode for contrast) */
-  --success-strong: #166534;
-  --warning-strong: #92400e;
-  --danger-strong: #991b1b;
-  --ring: #0891b2;
+  --brand: var(--color-primary);
+  --brand-dark: var(--color-primary-hover);
+  --brand-light: var(--color-accent);
+  --health: var(--color-success);
+  --mint: var(--color-secondary-subtle);
 
-  /* ---- Legacy aliases (kept so existing components keep working) ---- */
-  --brand: var(--primary);
-  --brand-dark: var(--primary-600);
-  --brand-light: var(--accent);
-  --health: var(--success);
-  --mint: var(--secondary-100);
+  --bg: var(--color-background);
+  --bg-alt: var(--color-surface-muted);
+  --surface: var(--color-surface);
+  --surface-2: var(--color-surface-muted);
+  --border: var(--color-border);
+  --text: var(--color-foreground);
+  --muted: var(--color-muted-foreground);
 
-  /* ---- Surfaces (light mode) ---- */
-  --bg: #f8fafc;
-  --bg-alt: #eef2f7;
-  --surface: #ffffff;
-  --surface-2: #f1f5f9;
-  --border: #e2e8f0;
-  --text: #0f172a;
-  --muted: #64748b;
-
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
-  --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
-  --shadow-lg: 0 20px 48px rgba(15, 23, 42, 0.14);
+  --shadow-sm: var(--elevation-flat);
+  --shadow: var(--elevation-raised);
+  --shadow-lg: var(--elevation-overlay);
   --glass-bg: rgba(255, 255, 255, 0.72);
   --glass-border: rgba(255, 255, 255, 0.5);
 
-  --radius: 20px;
-  --radius-sm: 12px;
-  --radius-lg: 28px;
-  --sidebar-w: 264px;
-  --sidebar-w-collapsed: 84px;
-  --topbar-h: 68px;
+  --radius: var(--card-radius);
+  --radius-sm: var(--primitive-radius-md);
+  --radius-lg: var(--primitive-radius-xl);
+  --sidebar-w: var(--sidebar-width);
+  --sidebar-w-collapsed: var(--sidebar-width-collapsed);
+  --topbar-h: var(--topbar-height);
 
-  --font: 'Noto Sans', 'Noto Naskh Arabic', system-ui, -apple-system, sans-serif;
-  --font-display: 'Figtree', 'Noto Sans', 'Noto Naskh Arabic', system-ui, sans-serif;
+  --font: var(--font-body);
+  --font-display: var(--font-heading);
 
-  --gradient-primary: linear-gradient(135deg, #2563eb 0%, #06b6d4 100%);
-  --gradient-secondary: linear-gradient(135deg, #14b8a6 0%, #22c55e 100%);
-  --gradient-hero: linear-gradient(135deg, #1d4ed8 0%, #2563eb 45%, #06b6d4 100%);
-  --gradient-warm: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+  --gradient-primary: var(--color-primary);
+  --gradient-secondary: linear-gradient(90deg, var(--color-primary), var(--color-success));
+  --gradient-hero: linear-gradient(135deg, var(--primitive-color-cyan-800) 0%, var(--color-primary) 100%);
+  --gradient-warm: linear-gradient(135deg, var(--color-warning) 0%, var(--color-danger) 100%);
 
   color-scheme: light;
 }
 
 [data-theme="dark"] {
-  --bg: #0b1120;
-  --bg-alt: #0f1729;
-  --surface: #131c2e;
-  --surface-2: #1a2438;
-  --border: #253352;
-  --text: #eef2fb;
-  --muted: #90a0bf;
-
-  --primary-100: #1e3a6e;
-  --secondary-100: #113b36;
-  --success-100: #14331f;
-  --warning-100: #4a3413;
-  --danger-100: #4a1a1a;
-  --mint: var(--secondary-100);
-
-  /* Chip text must lighten on dark tinted backgrounds (WCAG 4.5:1) */
-  --success-strong: #86efac;
-  --warning-strong: #fcd34d;
-  --danger-strong: #fca5a5;
-  --ring: #22d3ee;
-
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
-  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.55);
   --glass-bg: rgba(19, 28, 46, 0.72);
   --glass-border: rgba(255, 255, 255, 0.08);
-
   color-scheme: dark;
 }
 
@@ -131,7 +105,7 @@ button { font-family: inherit; cursor: pointer; }
 /* ---------- Skip link (visible only when focused) ---------- */
 .skip-link {
   position: absolute; left: -9999px; top: 12px; z-index: 3000;
-  background: var(--primary); color: #fff; padding: 10px 18px;
+  background: var(--primary); color: var(--color-on-dark); padding: 10px 18px;
   border-radius: 10px; font-weight: 700; box-shadow: var(--shadow);
 }
 .skip-link:focus { left: 12px; }
@@ -156,7 +130,7 @@ body.a11y-large-text textarea { font-size: 1.08rem; }
 
 body.a11y-high-contrast {
   --bg: #000000; --surface: #0a0a0a; --surface-2: #151515; --border: #6b7280;
-  --text: #ffffff; --muted: #e5e7eb; --primary: #60a5fa; --primary-600: #93c5fd;
+  --text: var(--color-on-dark); --muted: #e5e7eb; --primary: #60a5fa; --primary-600: #93c5fd;
 }
 body.a11y-high-contrast .card, body.a11y-high-contrast .stat-card { border: 1px solid #6b7280; }
 
@@ -165,7 +139,7 @@ body.a11y-high-contrast .card, body.a11y-high-contrast .stat-card { border: 1px 
   display: inline-flex; align-items: center; gap: 8px; justify-content: center;
   border: none; border-radius: 14px; padding: 11px 20px; font-weight: 600; font-size: 0.95rem;
   min-height: 44px; /* WCAG touch target */
-  background: var(--primary); color: #fff; transition: transform .12s ease, box-shadow .2s ease, background .2s ease, filter .2s;
+  background: var(--primary); color: var(--color-on-dark); transition: transform .12s ease, box-shadow .2s ease, background .2s ease, filter .2s;
   box-shadow: var(--shadow-sm);
 }
 .btn:hover { filter: brightness(1.08); box-shadow: var(--shadow); transform: translateY(-1px); }

@@ -1,3 +1,4 @@
+import { color } from "../styles/tokens.js";
 import { appLocale } from "../i18n/translator.js";
 import { useState } from "react";
 import { motion } from "framer-motion";
@@ -15,19 +16,19 @@ const EXAMPLES = [
 
 // Category → accent, matching the deck / brand palette.
 const CAT = {
-  review: { color: "#2563EB", bg: "#EAF1FF" },
-  insight: { color: "#7C3AED", bg: "#F1EBFD" },
-  action: { color: "#0E9AA0", bg: "#E2F5F4" },
-  notify: { color: "#E08A00", bg: "#FBEFDA" },
-  brief: { color: "#0891B2", bg: "#E1F4F9" },
+  review: { color: "var(--color-primary)", bg: "var(--color-primary-subtle)" },
+  insight: { color: "var(--chart-5)", bg: "var(--color-surface-muted)" },
+  action: { color: "var(--color-secondary)", bg: "var(--color-secondary-subtle)" },
+  notify: { color: "var(--color-warning-text)", bg: "var(--color-warning-subtle)" },
+  brief: { color: "var(--color-accent)", bg: "var(--color-primary-subtle)" },
 };
 
 function StatusChip({ status }) {
   if (status === "proposed")
-    return <span className="badge" style={{ background: "#FBEFDA", color: "#E08A00" }}>Needs your OK</span>;
+    return <span className="badge" style={{ background: "var(--color-warning-subtle)", color: "var(--color-warning-text)" }}>Needs your OK</span>;
   if (status === "skipped")
-    return <span className="badge" style={{ background: "#EEF2F7", color: "#5B7085" }}>Skipped</span>;
-  return <span className="badge" style={{ background: "#E7F7EE", color: "#16A34A" }}>Done ✓</span>;
+    return <span className="badge" style={{ background: "var(--color-surface-muted)", color: "var(--color-muted-foreground)" }}>Skipped</span>;
+  return <span className="badge" style={{ background: "var(--color-success-subtle)", color: "var(--color-success-text)" }}>Done ✓</span>;
 }
 
 export default function CareCoordinator() {
@@ -117,11 +118,11 @@ export default function CareCoordinator() {
             resize: "vertical",
             padding: "12px 14px",
             borderRadius: 12,
-            border: "1px solid #E4EAF3",
+            border: "1px solid var(--input-border)",
             fontFamily: "inherit",
             fontSize: 15,
-            color: "#0F2540",
-            outline: "none",
+            color: "var(--input-fg)",
+            background: "var(--input-bg)",
           }}
         />
         <div className="row wrap" style={{ gap: 8, marginTop: 10 }}>
@@ -155,9 +156,9 @@ export default function CareCoordinator() {
             className="card"
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            style={{ borderLeft: "4px solid #2563EB" }}
+            style={{ borderLeft: "4px solid var(--color-primary)" }}
           >
-            <div className="card-sub" style={{ color: "#2563EB", fontWeight: 700 }}>
+            <div className="card-sub" style={{ color: color["primary"], fontWeight: 700 }}>
               AI Care Coordinator {result.ai_online ? "" : "· offline mode"}
             </div>
             <p className="lead" style={{ marginTop: 6 }}>{result.summary}</p>
@@ -169,8 +170,8 @@ export default function CareCoordinator() {
               <span
                 className="badge"
                 style={{
-                  background: result.risk.level === "high" ? "#FCE9E9" : "#EEF2F7",
-                  color: result.risk.level === "high" ? "#E23B3B" : "#5B7085",
+                  background: result.risk.level === "high" ? "var(--color-danger-subtle)" : "var(--color-surface-muted)",
+                  color: result.risk.level === "high" ? "var(--color-danger-text)" : "var(--color-muted-foreground)",
                 }}
               >
                 risk {result.risk.score}/100 · {result.risk.level}
@@ -192,7 +193,7 @@ export default function CareCoordinator() {
                       gap: 14,
                       alignItems: "start",
                       padding: "12px 0",
-                      borderTop: i ? "1px solid #EEF2F7" : "none",
+                      borderTop: i ? "1px solid var(--color-border)" : "none",
                       opacity: s.status === "skipped" ? 0.6 : 1,
                     }}
                   >
@@ -210,7 +211,7 @@ export default function CareCoordinator() {
                       {s.icon}
                     </div>
                     <div>
-                      <div style={{ fontWeight: 700, color: "#0F2540" }}>{s.title}</div>
+                      <div style={{ fontWeight: 700, color: "var(--color-foreground)" }}>{s.title}</div>
                       <div className="muted" style={{ fontSize: 13, marginTop: 2 }}>{s.detail}</div>
                       {s.status === "proposed" && s.action === "book_appointment" && (
                         <button

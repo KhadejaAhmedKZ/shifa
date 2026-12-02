@@ -1,3 +1,4 @@
+import { color } from "../../styles/tokens.js";
 import { speechLang } from "../../i18n/translator.js";
 import { useEffect, useRef, useState } from "react";
 import { PoseLandmarker, FilesetResolver } from "@mediapipe/tasks-vision";
@@ -101,8 +102,8 @@ export default function MovementCheck({ t, lang, onDone, onSkip }) {
     g.clearRect(0, 0, c.width, c.height);
     if (!lm) return;
     g.lineWidth = 4;
-    g.strokeStyle = tone === "green" ? "#4ade80" : tone === "red" ? "#f87171" : "#fbbf24";
-    g.fillStyle = "#ffffff";
+    g.strokeStyle = tone === "green" ? color["overlay-good"] : tone === "red" ? color["overlay-bad"] : color["overlay-warn"];
+    g.fillStyle = color["on-dark"];
     for (const [a, b] of LINKS) {
       const p = lm[a], q = lm[b];
       if (!p || !q || (p.visibility ?? 1) < 0.5 || (q.visibility ?? 1) < 0.5) continue;

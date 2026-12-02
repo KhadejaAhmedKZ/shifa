@@ -1,3 +1,4 @@
+import { color } from "../../styles/tokens.js";
 import { speechLang } from "../../i18n/translator.js";
 import { useEffect, useRef, useState } from "react";
 import { PoseLandmarker, FilesetResolver } from "@mediapipe/tasks-vision";
@@ -76,13 +77,13 @@ export default function PoseCoach({ exerciseId, t, lang, onFinish }) {
     g.clearRect(0, 0, c.width, c.height);
     if (!lm) return;
     g.lineWidth = 4;
-    g.strokeStyle = tone === "green" ? "#4ade80" : tone === "amber" ? "#fbbf24" : "#94a3b8";
+    g.strokeStyle = tone === "green" ? color["overlay-good"] : tone === "amber" ? color["overlay-warn"] : color["muted-foreground"];
     for (const [a, b] of LINKS) {
       const p = lm[a], q = lm[b];
       if (!p || !q || (p.visibility ?? 1) < 0.5 || (q.visibility ?? 1) < 0.5) continue;
       g.beginPath(); g.moveTo(p.x * c.width, p.y * c.height); g.lineTo(q.x * c.width, q.y * c.height); g.stroke();
     }
-    g.fillStyle = "#ffffff";
+    g.fillStyle = color["on-dark"];
     for (const i of required) {
       const p = lm[i];
       if (!p || (p.visibility ?? 1) < 0.5) continue;

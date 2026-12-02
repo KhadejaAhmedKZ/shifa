@@ -1,3 +1,4 @@
+import { color } from "../styles/tokens.js";
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -149,7 +150,7 @@ export default function CaregiverDashboard() {
     .reverse()
     .map((s, idx) => ({ i: idx + 1, pain: s.pain_level }));
   const adherencePct = Math.round((overview?.adherence_rate ?? 0) * 100);
-  const adherenceFill = adherencePct >= 85 ? "#22c55e" : adherencePct >= 70 ? "#f59e0b" : "#ef4444";
+  const adherenceFill = adherencePct >= 85 ? color["success"] : adherencePct >= 70 ? color["warning"] : color["danger"];
 
   return (
     <div className="grid" style={{ gap: 20 }}>
@@ -277,13 +278,13 @@ export default function CaregiverDashboard() {
               <CheckinTrendCard patientId={patientId} patientName={overview.patient.name} />
               <div className="grid cols-3">
                 {"adherence_rate" in overview && (
-                  <StatCard icon="✅" value={`${Math.round(overview.adherence_rate * 100)}%`} label="Adherence" accent="#14b8a6" />
+                  <StatCard icon="✅" value={`${Math.round(overview.adherence_rate * 100)}%`} label="Adherence" accent={color["secondary"]} />
                 )}
                 {"missed_doses" in overview && (
-                  <StatCard icon="⚠️" value={overview.missed_doses} label="Missed doses" accent="#f59e0b" />
+                  <StatCard icon="⚠️" value={overview.missed_doses} label="Missed doses" accent={color["warning"]} />
                 )}
                 {"upcoming_appointments" in overview && (
-                  <StatCard icon="📅" value={overview.upcoming_appointments.length} label="Upcoming visits" accent="#06b6d4" />
+                  <StatCard icon="📅" value={overview.upcoming_appointments.length} label="Upcoming visits" accent={color["accent"]} />
                 )}
               </div>
               {"adherence_rate" in overview && (
@@ -313,16 +314,16 @@ export default function CaregiverDashboard() {
                         <AreaChart data={painData} margin={{ top: 10, right: 12, left: -24, bottom: 0 }}>
                           <defs>
                             <linearGradient id="painFill" x1="0" y1="0" x2="0" y2="1">
-                              <stop offset="0%" stopColor="#ef4444" stopOpacity={0.35} />
-                              <stop offset="100%" stopColor="#ef4444" stopOpacity={0.02} />
+                              <stop offset="0%" stopColor={color["danger"]} stopOpacity={0.35} />
+                              <stop offset="100%" stopColor={color["danger"]} stopOpacity={0.02} />
                             </linearGradient>
                           </defs>
-                          <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                          <XAxis dataKey="i" tick={{ fontSize: 11 }} stroke="#e2e8f0" />
-                          <YAxis domain={[0, 10]} tick={{ fontSize: 11 }} stroke="#e2e8f0" />
+                          <CartesianGrid strokeDasharray="3 3" stroke={color["border"]} />
+                          <XAxis dataKey="i" tick={{ fontSize: 11 }} stroke={color["border"]} />
+                          <YAxis domain={[0, 10]} tick={{ fontSize: 11 }} stroke={color["border"]} />
                           <Tooltip formatter={(v) => [`${v}/10`, "Pain"]} labelFormatter={(l) => `Check-in ${l}`} contentStyle={{ borderRadius: 12, border: "none" }} />
-                          <ReferenceLine y={7} stroke="#f59e0b" strokeDasharray="4 4" label={{ value: "watch", fontSize: 10, fill: "#f59e0b", position: "insideTopRight" }} />
-                          <Area type="monotone" dataKey="pain" stroke="#ef4444" strokeWidth={2.5} fill="url(#painFill)" dot={{ r: 3 }} />
+                          <ReferenceLine y={7} stroke={color["warning"]} strokeDasharray="4 4" label={{ value: "watch", fontSize: 10, fill: color["warning"], position: "insideTopRight" }} />
+                          <Area type="monotone" dataKey="pain" stroke={color["danger"]} strokeWidth={2.5} fill="url(#painFill)" dot={{ r: 3 }} />
                         </AreaChart>
                       </ResponsiveContainer>
                     )}

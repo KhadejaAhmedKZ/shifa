@@ -1,3 +1,4 @@
+import { color as tokenColor, chart } from "../styles/tokens.js";
 import { appLocale } from "../i18n/translator.js";
 import { useEffect, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
@@ -21,11 +22,11 @@ const LONGEVITY = [
 // User-entered vitals — no simulated numbers. Empty until the patient types
 // their own values (tap a tile to edit).
 const SELF_VITALS = [
-  { key: "heartRate", icon: Heart, label: "Heart rate", suffix: " bpm", accent: "#ef4444" },
-  { key: "sleep", icon: Moon, label: "Sleep", suffix: " h", accent: "#06b6d4" },
-  { key: "steps", icon: Footprints, label: "Steps", suffix: "", accent: "#14b8a6" },
-  { key: "water", icon: GlassWater, label: "Water", suffix: " cups", accent: "#0ea5e9" },
-  { key: "weight", icon: Scale, label: "Weight", suffix: " kg", accent: "#f97316" },
+  { key: "heartRate", icon: Heart, label: "Heart rate", suffix: " bpm", accent: tokenColor["danger"] },
+  { key: "sleep", icon: Moon, label: "Sleep", suffix: " h", accent: tokenColor["accent"] },
+  { key: "steps", icon: Footprints, label: "Steps", suffix: "", accent: tokenColor["secondary"] },
+  { key: "water", icon: GlassWater, label: "Water", suffix: " cups", accent: tokenColor["accent"] },
+  { key: "weight", icon: Scale, label: "Weight", suffix: " kg", accent: chart[5] },
 ];
 
 function fadeUp(delay = 0) {
@@ -120,10 +121,10 @@ export default function Home() {
 
   // Tracked automatically from real app data.
   const stats = [
-    { icon: Activity, label: "Blood pressure", value: loggedBp || "—", accent: "#f59e0b", raw: true },
-    { icon: Droplet, label: "Blood glucose", value: loggedGlucose || "—", accent: "#7c3aed", raw: true },
-    { icon: TrendingUp, label: "Recovery", value: rehab ? Math.min(rehab.level * 20, 100) : 0, suffix: "%", accent: "#22c55e" },
-    { icon: CheckCircle2, label: "Adherence", value: dash ? Math.round(dash.adherence_rate * 100) : 0, suffix: "%", accent: "#0e7490" },
+    { icon: Activity, label: "Blood pressure", value: loggedBp || "—", accent: tokenColor["warning"], raw: true },
+    { icon: Droplet, label: "Blood glucose", value: loggedGlucose || "—", accent: chart[4], raw: true },
+    { icon: TrendingUp, label: "Recovery", value: rehab ? Math.min(rehab.level * 20, 100) : 0, suffix: "%", accent: tokenColor["success"] },
+    { icon: CheckCircle2, label: "Adherence", value: dash ? Math.round(dash.adherence_rate * 100) : 0, suffix: "%", accent: tokenColor["primary"] },
   ];
 
   const nextVisit = dash?.appointments?.[0];

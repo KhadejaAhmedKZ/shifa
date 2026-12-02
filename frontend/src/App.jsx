@@ -22,6 +22,7 @@ import Learning from "./pages/Learning.jsx";
 import Accessibility from "./pages/Accessibility.jsx";
 import CheckIn from "./pages/CheckIn.jsx";
 import Exercise from "./pages/Exercise.jsx";
+import DesignSystem from "./pages/DesignSystem.jsx";
 import HowItWorks from "./pages/HowItWorks.jsx";
 import NotFound from "./pages/NotFound.jsx";
 import { SkeletonStatGrid, SkeletonList } from "./components/Skeleton.jsx";
@@ -113,6 +114,7 @@ export default function App() {
         {/* Open to everyone */}
         <Route path="/care" element={<LazyPage><SpecializedCare /></LazyPage>} />
         <Route path="/care/:moduleId" element={<LazyPage><CareModule /></LazyPage>} />
+        <Route path="/design-system" element={<DesignSystem />} />
         <Route path="/accessibility" element={<Accessibility />} />
         <Route path="*" element={<NotFound />} />
       </Route>

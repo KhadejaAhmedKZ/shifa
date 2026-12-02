@@ -1,3 +1,4 @@
+import { color } from "../styles/tokens.js";
 import { appLocale } from "../i18n/translator.js";
 import { useEffect, useRef, useState } from "react";
 import { motion as fm, AnimatePresence } from "framer-motion";
@@ -153,7 +154,7 @@ export default function Monitoring() {
 
     // Draw skeleton overlay (mirrored to match the flipped video via CSS).
     if (octx) {
-      octx.strokeStyle = "#22d3ee"; octx.lineWidth = 3;
+      octx.strokeStyle = color["accent"]; octx.lineWidth = 3;
       for (const [a, b] of LINKS) {
         const pa = get(a), pb = get(b);
         if ((pa?.visibility ?? 0) > 0.3 && (pb?.visibility ?? 0) > 0.3) {

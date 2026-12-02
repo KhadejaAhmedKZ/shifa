@@ -12,6 +12,7 @@ import AccessibilityBar from "./AccessibilityBar.jsx";
 const TITLES = {
   "/check-in": "Daily Check-in",
   "/exercise": "Exercise",
+  "/design-system": "Design system",
   "/check-in/about": "How the Check-in works",
   "/": "Welcome",
   "/chat": "AI Assistant",

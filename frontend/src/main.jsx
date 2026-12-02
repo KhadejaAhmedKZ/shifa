@@ -10,6 +10,7 @@ import { AccessibilityProvider } from "./context/AccessibilityContext.jsx";
 import { ThemeProvider } from "./context/ThemeContext.jsx";
 import { ToastProvider } from "./context/ToastContext.jsx";
 import { LanguageProvider } from "./context/LanguageContext.jsx";
+import "./styles/tokens.css";
 import "./styles/theme.css";
 import "./styles/layout.css";
 import "./styles/components.css";

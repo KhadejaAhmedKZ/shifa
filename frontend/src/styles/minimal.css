@@ -1,64 +1,70 @@
 /* =====================================================================
-   Sanadi AI — calm, minimal layer (loaded last).
-   Design system (ui-ux-pro-max, "healthcare companion for older adults"):
-   calm cyan + health green, Figtree headings / Noto Sans body, subtle
-   motion only. Primary darkened from #0891B2 to #0E7490 so white text on
-   it meets WCAG AA (5.4:1).
+   Sanadi AI — component styles built on the design tokens (loaded last).
+   Every colour, size and radius here comes from tokens.css; to restyle,
+   edit design-system/tokens.json and run `npm run tokens`.
    Principles: one accent colour, flat surfaces with hairline borders,
    generous spacing, one obvious primary action per area, no motion that
-   isn't feedback. Readable for older adults: 16px+ body, strong contrast.
+   isn't feedback. Readable for older adults: 16px+ body, AA contrast.
    ===================================================================== */
 
-:root { --radius: 16px; --shadow-sm: none; }
-:root:not([data-theme="dark"]) {
-  --primary: #0e7490;        /* cyan-700: white text 5.4:1 */
-  --primary-600: #155e75;    /* text/links on light surfaces 7.3:1 */
-  --primary-100: #e0f4f8;
-  --accent: #0891b2;
-  --success: #059669;
-  --success-strong: #047857;
-  --bg: #f5f9fa;
-  --surface-2: #eef4f6;
-  --border: #dce7ec;
-  --text: #0f2a36;
-  --muted: #4b6370;          /* 6.1:1 on white */
-  --ring: #0e7490;
-  --shadow: 0 6px 20px rgba(15, 42, 54, 0.07);
-  --gradient-primary: #0e7490;
+h1, h2, h3, .display, .card-title { letter-spacing: -0.01em; font-family: var(--font-heading); }
+body { font-size: var(--text-body); line-height: var(--primitive-font-line-height-body); }
+.content {
+  padding: var(--primitive-space-7) var(--page-padding-x) 112px; /* bottom room for the floating Face Control button */
+  max-width: var(--page-max-width);
 }
-[data-theme="dark"] {
-  --primary: #0e7490;
-  --primary-600: #67e8f9;    /* light cyan for text on dark surfaces */
-  --primary-100: rgba(34, 211, 238, 0.14);
-  --accent: #22d3ee;
-  --ring: #22d3ee;
-  --gradient-primary: #0e7490;
+
+/* ---------- Card ---------- */
+.card, .stat-card {
+  background: var(--card-bg); border: 1px solid var(--card-border);
+  border-radius: var(--card-radius); box-shadow: var(--card-shadow);
 }
-h1, h2, h3, .display, .card-title { letter-spacing: -0.01em; }
+.card { padding: var(--card-padding); }
+.card.lift:hover { transform: none; border-color: var(--card-hover-border); }
 
-body { font-size: 16px; }
-.content { padding: 28px 32px 112px; max-width: 1120px; } /* bottom room so the floating Face Control button never covers content */
+/* ---------- Button ---------- */
+.btn {
+  background: var(--button-bg); color: var(--button-fg); border-radius: var(--button-radius);
+  min-height: var(--button-height); padding: 0 var(--button-padding-x); font-weight: var(--button-font-weight);
+  box-shadow: none; transition: background-color var(--motion-fast) ease, color var(--motion-fast) ease, border-color var(--motion-fast) ease;
+}
+.btn:hover { transform: none; box-shadow: none; filter: none; background: var(--button-hover-bg); }
+.btn.gradient { background: var(--button-bg); }
+.btn.lg { min-height: var(--button-height-lg); border-radius: var(--button-radius); font-size: var(--primitive-font-size-md); }
+.btn.sm { min-height: 38px; padding: 0 var(--primitive-space-3); }
+.btn.secondary { background: var(--button-secondary-bg); color: var(--button-secondary-fg); border: 1px solid var(--button-secondary-border); }
+.btn.secondary:hover { background: var(--button-secondary-hover-bg); }
+.btn.ghost { background: transparent; color: var(--color-foreground); }
+.btn.ghost:hover { background: var(--button-secondary-hover-bg); }
+.btn.danger { background: var(--button-danger-bg); }
+.btn.success { background: var(--button-success-bg); }
 
-/* Flat, quiet surfaces */
-.card, .stat-card { box-shadow: none; }
-.card.lift:hover { transform: none; box-shadow: var(--shadow); }
+/* ---------- Input ---------- */
+input, textarea, select {
+  background: var(--input-bg); color: var(--input-fg); border: 1px solid var(--input-border);
+  border-radius: var(--input-radius);
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select { min-height: var(--input-height); }
+input:focus, textarea:focus, select:focus { border-color: var(--input-focus-border); box-shadow: 0 0 0 4px var(--input-focus-ring); }
+label.field span { color: var(--input-label-fg); }
 
-/* Buttons: one solid primary, everything else quiet. No gradients, no hover jump. */
-.btn { box-shadow: none; transition: background-color .15s ease, color .15s ease, filter .15s ease; }
-.btn:hover { transform: none; box-shadow: none; filter: brightness(1.06); }
-.btn.gradient { background: var(--primary); }
-.btn.secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
-.btn.secondary:hover { background: var(--surface-2); filter: none; }
-.btn.ghost { color: var(--text); }
+/* ---------- Badge ---------- */
+.badge { border-radius: var(--badge-radius); background: var(--badge-bg); color: var(--badge-fg); }
 
-/* Page titles: plain, consistent */
-.page-head h1 { font-size: 1.6rem; letter-spacing: -0.01em; }
-.page-head p { font-size: 0.98rem; }
+/* ---------- Page header ---------- */
+.page-head h1 { font-size: var(--text-page-title); }
+.page-head p { font-size: 0.98rem; color: var(--color-muted-foreground); }
 
-/* Sidebar: calmer active state */
-.nav-item { font-weight: 500; }
-.nav-item.active { background: var(--primary-100); color: var(--primary-600); font-weight: 600; }
+/* ---------- Sidebar & top bar ---------- */
+.sidebar { background: var(--sidebar-bg); }
+.topbar { background: var(--topbar-bg); border-bottom-color: var(--topbar-border); }
+.nav-item { font-weight: 500; color: var(--sidebar-item-fg); }
+.nav-item:hover { background: var(--sidebar-item-hover-bg); color: var(--color-foreground); }
+.nav-item.active { background: var(--sidebar-item-active-bg); color: var(--sidebar-item-active-fg); font-weight: 600; }
 .nav-group-label { letter-spacing: .06em; }
+
+/* ---------- Dialog ---------- */
+.modal-panel { background: var(--modal-bg); border-radius: var(--modal-radius); box-shadow: var(--modal-shadow); }
 
 /* ---------- Section tabs (pages inside one sidebar section) ---------- */
 .section-tabs {
@@ -67,12 +73,12 @@ body { font-size: 16px; }
 }
 .section-tabs::-webkit-scrollbar { display: none; }
 .section-tab {
-  flex-shrink: 0; padding: 10px 16px; border-radius: 10px 10px 0 0; color: var(--muted);
+  flex-shrink: 0; padding: 10px 16px; border-radius: 10px 10px 0 0; color: var(--tab-fg);
   font-weight: 600; font-size: .95rem; text-decoration: none; border-bottom: 2px solid transparent;
   margin-bottom: -5px; transition: color .15s ease, border-color .15s ease;
 }
 .section-tab:hover { color: var(--text); }
-.section-tab.active { color: var(--primary-600); border-bottom-color: var(--primary); }
+.section-tab.active { color: var(--tab-active-fg); border-bottom-color: var(--tab-indicator); }
 
 /* ---------- Home ---------- */
 .home { display: grid; gap: 32px; }
@@ -116,12 +122,22 @@ body { font-size: 16px; }
 .nav-item span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 
 @media (max-width: 680px) {
-  .content { padding: 18px 16px 104px; }
+  .content { padding: var(--primitive-space-4) var(--page-padding-x-mobile) 104px; }
   .home-hero { padding: 20px; }
   .home-hero-actions .btn { flex: 1 1 100%; }
   /* Keep the phone top bar to the essentials; these live on the Accessibility page and in the sidebar. */
   .topbar .a11y-bar, .topbar .btn.gradient { display: none; }
 }
 
-/* Older pages that still use the hero banner: calm solid tone, no rainbow gradient. */
-:root { --gradient-hero: linear-gradient(135deg, #155e75 0%, #0e7490 100%); --gradient-secondary: linear-gradient(90deg, #0e7490, #059669); }
+
+/* ---------- Style guide page (/design-system) ---------- */
+.ds-layers { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.ds-layers > div { display: grid; gap: 4px; padding: var(--primitive-space-4); border: 1px solid var(--color-border); border-radius: var(--primitive-radius-md); }
+.ds-swatches { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); margin-top: 10px; }
+.ds-swatch { display: grid; grid-template-columns: 44px 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; }
+.ds-chip { grid-row: span 2; width: 44px; height: 44px; border-radius: var(--primitive-radius-md); border: 1px solid var(--color-border); }
+.ds-name { font-size: var(--text-small); font-weight: 600; overflow-wrap: anywhere; }
+.ds-hex { font-size: var(--text-caption); font-variant-numeric: tabular-nums; }
+.ds-type { display: grid; grid-template-columns: 160px 1fr; gap: 16px; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--color-border); }
+@media (max-width: 680px) { .ds-type { grid-template-columns: 1fr; gap: 2px; } }
+code { font-size: .88em; background: var(--color-surface-muted); padding: 1px 6px; border-radius: 6px; }

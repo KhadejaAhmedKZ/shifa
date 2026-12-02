@@ -1,3 +1,4 @@
+import { color } from "../styles/tokens.js";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -72,8 +73,8 @@ export default function Register() {
     <div className="auth-wrap">
       <div className="auth-hero">
         <div className="blob-field">
-          <div className="blob" style={{ width: 320, height: 320, background: "#14b8a6", top: -60, right: -60 }} />
-          <div className="blob" style={{ width: 260, height: 260, background: "#2563eb", bottom: -40, left: -60, animationDelay: "4s" }} />
+          <div className="blob" style={{ width: 320, height: 320, background: color["secondary"], top: -60, right: -60 }} />
+          <div className="blob" style={{ width: 260, height: 260, background: color["primary"], bottom: -40, left: -60, animationDelay: "4s" }} />
         </div>
         <motion.div
           initial={{ opacity: 0, y: 16 }}

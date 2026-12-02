@@ -1,3 +1,4 @@
+import { color, chart } from "../styles/tokens.js";
 import { appLocale } from "../i18n/translator.js";
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext.jsx";
@@ -47,10 +48,10 @@ export default function PatientDashboard() {
       </div>
 
       <div className="grid cols-4">
-        <StatCard icon="💊" value={dash.medications.length} label="Active medications" accent="#2563eb" />
-        <StatCard icon="✅" value={`${Math.round(dash.adherence_rate * 100)}%`} label="Adherence" accent="#22c55e" />
-        <StatCard icon="📅" value={dash.appointments.length} label="Upcoming visits" accent="#6366f1" />
-        <StatCard icon="🩺" value={dash.recent_symptoms.length} label="Symptom logs" accent="#f59e0b" />
+        <StatCard icon="💊" value={dash.medications.length} label="Active medications" accent={color["primary"]} />
+        <StatCard icon="✅" value={`${Math.round(dash.adherence_rate * 100)}%`} label="Adherence" accent={color["success"]} />
+        <StatCard icon="📅" value={dash.appointments.length} label="Upcoming visits" accent={chart[6]} />
+        <StatCard icon="🩺" value={dash.recent_symptoms.length} label="Symptom logs" accent={color["warning"]} />
       </div>
 
       <div className="grid cols-2">

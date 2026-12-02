@@ -1,3 +1,4 @@
+import { color } from "../styles/tokens.js";
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useToast } from "../context/ToastContext.jsx";
@@ -17,7 +18,7 @@ function Tracker({ status }) {
         const done = i <= at;
         return (
           <div key={s} className="row" style={{ gap: 6, alignItems: "center" }}>
-            <span style={{ width: 18, height: 18, borderRadius: "50%", display: "grid", placeItems: "center", fontSize: 10, fontWeight: 800, color: "#fff", background: done ? "var(--success)" : "var(--border)" }}>
+            <span style={{ width: 18, height: 18, borderRadius: "50%", display: "grid", placeItems: "center", fontSize: 10, fontWeight: 800, color: color["on-dark"], background: done ? "var(--success)" : "var(--border)" }}>
               {done ? "✓" : i + 1}
             </span>
             <span style={{ fontSize: ".74rem", fontWeight: done ? 700 : 400, color: done ? "var(--text)" : "var(--muted)" }}>{STEP_LABEL[s]}</span>

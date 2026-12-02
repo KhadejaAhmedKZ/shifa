@@ -1,3 +1,4 @@
+import { color as tokenColor } from "../styles/tokens.js";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
@@ -23,8 +24,8 @@ export default function Analytics() {
   if (error) return <ErrorNote message={error} />;
 
   const trend = (data?.pain_trend || []).slice().reverse().map((p, i) => ({ name: `#${i + 1}`, pain: p }));
-  const gridColor = isDark ? "#253352" : "#e2e8f0";
-  const lineColor = "#2563eb";
+  const gridColor = isDark ? "#253352" : tokenColor["border"];
+  const lineColor = tokenColor["primary"];
 
   return (
     <div className="grid" style={{ gap: 22 }}>
@@ -35,10 +36,10 @@ export default function Analytics() {
 
       {loading ? <SkeletonStatGrid /> : (
         <div className="grid cols-4">
-          <StatCard icon="✅" value={`${Math.round(data.adherence_rate * 100)}%`} label="Medication adherence" accent="#22c55e" />
-          <StatCard icon="💊" value={data.active_medications} label="Active medications" accent="#2563eb" />
-          <StatCard icon="🩺" value={data.recent_symptom_count} label="Symptom logs" accent="#f59e0b" />
-          <StatCard icon="📈" value={data.avg_recent_pain ?? "—"} label="Avg recent pain" accent="#ef4444" />
+          <StatCard icon="✅" value={`${Math.round(data.adherence_rate * 100)}%`} label="Medication adherence" accent={tokenColor["success"]} />
+          <StatCard icon="💊" value={data.active_medications} label="Active medications" accent={tokenColor["primary"]} />
+          <StatCard icon="🩺" value={data.recent_symptom_count} label="Symptom logs" accent={tokenColor["warning"]} />
+          <StatCard icon="📈" value={data.avg_recent_pain ?? "—"} label="Avg recent pain" accent={tokenColor["danger"]} />
         </div>
       )}
 

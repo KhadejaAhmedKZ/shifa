@@ -1,11 +1,12 @@
+import { color } from "../styles/tokens.js";
 // Holographic skeleton visualization for VR Rehab — replaces the emoji figure.
 // Pure SVG, no extra deps. The highlighted (left) limb animates through the
 // current rep using `bendFactor` (0..1, a smooth sine wave supplied by the
 // parent), matched to the exercise being performed.
 
-const CYAN = "#38bdf8";
+const CYAN = color["accent"];
 const GREEN = "#34d399";
-const AMBER = "#fbbf24";
+const AMBER = color["overlay-warn"];
 
 export default function RehabSkeleton({ exerciseId, bendFactor = 0, running = false }) {
   const neck = { x: 50, y: 20 };
@@ -111,23 +112,23 @@ export default function RehabSkeleton({ exerciseId, bendFactor = 0, running = fa
       <line x1={hipL.x} y1={hipL.y} x2={kneeL.x} y2={kneeL.y} stroke={activeColor} strokeWidth="3.3" strokeLinecap="round" />
       <line x1={kneeL.x} y1={kneeL.y} x2={ankleL.x} y2={ankleL.y} stroke={activeColor} strokeWidth="2.8" strokeLinecap="round" />
 
-      <circle cx={shoulderL.x} cy={shoulderL.y} r="2.6" fill="#020617" stroke={activeColor} strokeWidth="1.2" />
-      <circle cx={elbowL.x} cy={elbowL.y} r="2" fill="#020617" stroke={activeColor} strokeWidth="1" />
+      <circle cx={shoulderL.x} cy={shoulderL.y} r="2.6" fill={color["video-bg"]} stroke={activeColor} strokeWidth="1.2" />
+      <circle cx={elbowL.x} cy={elbowL.y} r="2" fill={color["video-bg"]} stroke={activeColor} strokeWidth="1" />
       <circle
         cx={wristL.x}
         cy={wristL.y}
         r={2 + gripClose * 1.4}
-        fill={gripClose > 0.5 ? activeColor : "#020617"}
+        fill={gripClose > 0.5 ? activeColor : color["video-bg"]}
         stroke={activeColor}
         strokeWidth="1"
       />
-      <circle cx={hipL.x} cy={hipL.y} r="2.4" fill="#020617" stroke={activeColor} strokeWidth="1.2" />
-      <circle cx={kneeL.x} cy={kneeL.y} r="3" fill="#020617" stroke={activeColor} strokeWidth="1.3" />
+      <circle cx={hipL.x} cy={hipL.y} r="2.4" fill={color["video-bg"]} stroke={activeColor} strokeWidth="1.2" />
+      <circle cx={kneeL.x} cy={kneeL.y} r="3" fill={color["video-bg"]} stroke={activeColor} strokeWidth="1.3" />
       <circle
         cx={ankleL.x + (footOrbit?.x || 0)}
         cy={ankleL.y + (footOrbit?.y || 0)}
         r="2.4"
-        fill="#020617"
+        fill={color["video-bg"]}
         stroke={activeColor}
         strokeWidth="1"
       />
@@ -135,7 +136,7 @@ export default function RehabSkeleton({ exerciseId, bendFactor = 0, running = fa
         <ellipse cx={ankleL.x} cy={ankleL.y} rx="4" ry="2" fill="none" stroke="rgba(56,189,248,0.3)" strokeWidth="0.6" strokeDasharray="1.5" />
       )}
 
-      <circle cx="50" cy="12" r="6" fill="#020617" stroke={running ? CYAN : "rgba(148,163,184,0.7)"} strokeWidth="1.2" />
+      <circle cx="50" cy="12" r="6" fill={color["video-bg"]} stroke={running ? CYAN : "rgba(148,163,184,0.7)"} strokeWidth="1.2" />
       <circle cx="50" cy="12" r="1.2" fill={running ? GREEN : CYAN} />
 
       {angleLabel && (

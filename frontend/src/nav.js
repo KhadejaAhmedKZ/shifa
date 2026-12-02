@@ -164,5 +164,6 @@ export function flatNav(role) {
   }
   items.push({ to: "/accessibility", icon: Accessibility, label: "Accessibility" });
   items.push({ to: "/privacy", icon: Lock, label: "Security & Privacy" });
+  items.push({ to: "/design-system", icon: Accessibility, label: "Design system (style guide)" });
   return items;
 }

@@ -1,3 +1,4 @@
+import { color, chart } from "../styles/tokens.js";
 // Small reusable presentational components.
 
 export function StatCard({ icon, value, label, accent }) {
@@ -13,18 +14,18 @@ export function StatCard({ icon, value, label, accent }) {
 }
 
 const AGENT_META = {
-  orchestrator: { icon: "🧠", label: "Orchestrator", color: "#0891b2" },
-  clinical: { icon: "👨‍⚕️", label: "Clinical", color: "#0ea5e9" },
-  operations: { icon: "📅", label: "Operations", color: "#6366f1" },
+  orchestrator: { icon: "🧠", label: "Orchestrator", color: color["accent"] },
+  clinical: { icon: "👨‍⚕️", label: "Clinical", color: color["accent"] },
+  operations: { icon: "📅", label: "Operations", color: chart[6] },
   engagement: { icon: "💬", label: "Engagement", color: "#10b981" },
-  analytics: { icon: "📊", label: "Analytics", color: "#f59e0b" },
-  accessibility: { icon: "♿", label: "Accessibility", color: "#8b5cf6" },
-  rehabilitation: { icon: "🥽", label: "Rehab", color: "#14b8a6" },
-  safety: { icon: "🛡️", label: "Safety", color: "#ef4444" },
+  analytics: { icon: "📊", label: "Analytics", color: color["warning"] },
+  accessibility: { icon: "♿", label: "Accessibility", color: chart[4] },
+  rehabilitation: { icon: "🥽", label: "Rehab", color: color["secondary"] },
+  safety: { icon: "🛡️", label: "Safety", color: color["danger"] },
 };
 
 export function AgentBadge({ name }) {
-  const meta = AGENT_META[name] || { icon: "🤖", label: name, color: "#64748b" };
+  const meta = AGENT_META[name] || { icon: "🤖", label: name, color: color["muted-foreground"] };
   return (
     <span
       className="badge"
@@ -60,7 +61,8 @@ export function ErrorNote({ message }) {
   return (
     <div
       className="card"
-      style={{ background: "#fee2e2", borderColor: "#fecaca", color: "#991b1b", padding: 14 }}
+      role="alert"
+      style={{ background: "var(--color-danger-subtle)", borderColor: "var(--color-danger)", color: "var(--color-danger-text)", padding: 14 }}
     >
       ⚠️ {message}
     </div>

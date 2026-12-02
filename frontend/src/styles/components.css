@@ -52,11 +52,11 @@
   color: var(--muted); position: relative;
 }
 .agent-chip.thinking { background: var(--primary-100); border-color: var(--primary); color: var(--primary-600); }
-.agent-chip.done { background: var(--success-100); border-color: var(--success); color: #166534; }
+.agent-chip.done { background: var(--success-100); border-color: var(--success); color: var(--color-success-text); }
 .agent-chip-icon { font-size: 1rem; }
 .agent-chip-check {
   display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px;
-  border-radius: 50%; background: var(--success); color: #fff; font-size: .65rem; margin-left: 2px;
+  border-radius: 50%; background: var(--success); color: var(--color-on-dark); font-size: .65rem; margin-left: 2px;
 }
 
 /* ---------- Markdown (chat replies) ---------- */
@@ -68,18 +68,18 @@
   border-radius: 6px; font-size: .88em; font-family: "SF Mono", Menlo, Consolas, monospace;
 }
 .md-code-block {
-  background: #0f172a; border-radius: 12px; overflow: hidden; margin: 8px 0; font-size: .85rem;
+  background: var(--color-foreground); border-radius: 12px; overflow: hidden; margin: 8px 0; font-size: .85rem;
 }
 .md-code-head {
   display: flex; justify-content: space-between; align-items: center; padding: 7px 12px;
-  background: rgba(255,255,255,.06); color: #94a3b8; font-family: monospace; font-size: .75rem;
+  background: rgba(255,255,255,.06); color: var(--color-muted-foreground); font-family: monospace; font-size: .75rem;
 }
 .md-code-head button {
-  background: rgba(255,255,255,.08); color: #e2e8f0; border: none; border-radius: 6px;
+  background: rgba(255,255,255,.08); color: var(--color-border); border: none; border-radius: 6px;
   padding: 3px 9px; font-size: .72rem; font-weight: 600;
 }
 .md-code-block pre { margin: 0; padding: 12px 14px; overflow-x: auto; }
-.md-code-block code { background: none; color: #e2e8f0; padding: 0; font-family: "SF Mono", Menlo, Consolas, monospace; }
+.md-code-block code { background: none; color: var(--color-border); padding: 0; font-family: "SF Mono", Menlo, Consolas, monospace; }
 
 /* ---------- Progress ring ---------- */
 .progress-ring { position: relative; display: inline-flex; align-items: center; justify-content: center; }

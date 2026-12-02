@@ -1,3 +1,4 @@
+import { color as tokenColor } from "../styles/tokens.js";
 import { appLocale } from "../i18n/translator.js";
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -113,7 +114,7 @@ export default function Learning() {
           </div>
           <span
             className="badge"
-            style={{ background: AUDIENCE_LABEL[c.audience].color, color: "#fff", whiteSpace: "nowrap" }}
+            style={{ background: AUDIENCE_LABEL[c.audience].color, color: tokenColor["on-dark"], whiteSpace: "nowrap" }}
           >
             {AUDIENCE_LABEL[c.audience].label}
           </span>

@@ -1,3 +1,4 @@
+import { color } from "../styles/tokens.js";
 import { appLocale } from "../i18n/translator.js";
 import { useState } from "react";
 import { useLocalStorage } from "../hooks/useLocalStorage.js";
@@ -109,7 +110,7 @@ export function TriggerLogger({ onLog }) {
             type="button"
             key={t}
             onClick={() => setSelected(t)}
-            style={selected === t ? { background: "var(--brand)", color: "#fff", borderColor: "var(--brand)" } : undefined}
+            style={selected === t ? { background: "var(--brand)", color: color["on-dark"], borderColor: "var(--brand)" } : undefined}
           >
             {t}
           </button>

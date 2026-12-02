@@ -1,3 +1,4 @@
+import { color as tokenColor, chart } from "../styles/tokens.js";
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "../context/AuthContext.jsx";
@@ -200,11 +201,11 @@ export default function Rehab() {
         transition={{ duration: 0.5 }}
       >
         <div className="blob-field">
-          <div className="blob" style={{ width: 260, height: 260, background: "#06b6d4", top: -70, left: -40 }} />
-          <div className="blob" style={{ width: 220, height: 220, background: "#8b5cf6", bottom: -60, right: 0, animationDelay: "3s" }} />
+          <div className="blob" style={{ width: 260, height: 260, background: tokenColor["accent"], top: -70, left: -40 }} />
+          <div className="blob" style={{ width: 220, height: 220, background: chart[4], bottom: -60, right: 0, animationDelay: "3s" }} />
         </div>
         <div style={{ position: "relative", zIndex: 1 }}>
-          <span className="badge" style={{ background: "rgba(255,255,255,.18)", color: "#fff" }}>🥽 VR Control Center</span>
+          <span className="badge" style={{ background: "rgba(255,255,255,.18)", color: tokenColor["on-dark"] }}>🥽 VR Control Center</span>
           <h1 style={{ margin: "10px 0 6px", fontSize: "2rem" }}>Rehabilitation Session</h1>
           <p style={{ margin: 0, opacity: .9, maxWidth: 520 }}>
             A virtual physiotherapist demonstrates each move on one side while the camera tracks
@@ -216,7 +217,7 @@ export default function Rehab() {
               onClick={start}
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
-              style={{ background: "#fff", color: "var(--primary-600)" }}
+              style={{ background: tokenColor["on-dark"], color: "var(--primary-600)" }}
             >
               ▶ Start VR Session
             </motion.button>
@@ -224,7 +225,7 @@ export default function Rehab() {
         </div>
         {progress && (
           <div className="vr-hero-ring">
-            <ProgressRing value={levelPct} size={100} color="#fff" label={`Lv ${progress.level}`} sublabel={`${levelPct}/100 pts`} />
+            <ProgressRing value={levelPct} size={100} color={tokenColor["on-dark"]} label={`Lv ${progress.level}`} sublabel={`${levelPct}/100 pts`} />
           </div>
         )}
       </motion.div>
@@ -233,10 +234,10 @@ export default function Rehab() {
 
       {progress && (
         <div className="grid cols-4">
-          <StatCard icon="⏱️" value={formatDuration(sessionSeconds)} label="Session duration" accent="#0ea5e9" />
-          <StatCard icon="🔥" value={calories} label="Est. calories" accent="#f97316" />
-          <StatCard icon="🦿" value={`${pct}%`} label="Mobility this rep" accent="#22c55e" />
-          <StatCard icon="🩹" value={progress.avg_pain ?? "—"} label="Avg pain" accent="#ef4444" />
+          <StatCard icon="⏱️" value={formatDuration(sessionSeconds)} label="Session duration" accent={tokenColor["accent"]} />
+          <StatCard icon="🔥" value={calories} label="Est. calories" accent={chart[5]} />
+          <StatCard icon="🦿" value={`${pct}%`} label="Mobility this rep" accent={tokenColor["success"]} />
+          <StatCard icon="🩹" value={progress.avg_pain ?? "—"} label="Avg pain" accent={tokenColor["danger"]} />
         </div>
       )}
 
@@ -293,13 +294,13 @@ export default function Rehab() {
             <motion.div className="card mt" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
               <h3 className="card-title">🏁 Session summary — {selected?.name}</h3>
               <div className="grid cols-3" style={{ gap: 10, marginTop: 6 }}>
-                <StatCard icon="✅" value={`${reps}/${selected?.target_reps}`} label="Reps completed" accent="#22c55e" />
-                <StatCard icon="⏱️" value={formatDuration(sessionSeconds)} label="Time exercised" accent="#0ea5e9" />
-                <StatCard icon="🔥" value={calories} label="Est. calories" accent="#f97316" />
+                <StatCard icon="✅" value={`${reps}/${selected?.target_reps}`} label="Reps completed" accent={tokenColor["success"]} />
+                <StatCard icon="⏱️" value={formatDuration(sessionSeconds)} label="Time exercised" accent={tokenColor["accent"]} />
+                <StatCard icon="🔥" value={calories} label="Est. calories" accent={chart[5]} />
                 {coachMode && scores.overall > 0 && <>
-                  <StatCard icon="🎯" value={`${scores.accuracy}%`} label="Accuracy" accent="#16a34a" />
-                  <StatCard icon="🦿" value={`${scores.rom}%`} label="Range of motion" accent="#06b6d4" />
-                  <StatCard icon="🧍" value={`${scores.posture}%`} label="Posture" accent="#8b5cf6" />
+                  <StatCard icon="🎯" value={`${scores.accuracy}%`} label="Accuracy" accent={tokenColor["success"]} />
+                  <StatCard icon="🦿" value={`${scores.rom}%`} label="Range of motion" accent={tokenColor["accent"]} />
+                  <StatCard icon="🧍" value={`${scores.posture}%`} label="Posture" accent={chart[4]} />
                 </>}
               </div>
               <div className="meal-note" style={{ marginTop: 12 }}>

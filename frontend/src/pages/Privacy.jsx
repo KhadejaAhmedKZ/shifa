@@ -1,3 +1,4 @@
+import { color as tokenColor } from "../styles/tokens.js";
 import { motion } from "framer-motion";
 import {
   Lock, KeyRound, ShieldCheck, UserCog, ClipboardCheck,
@@ -69,7 +70,7 @@ export default function Privacy() {
         <div className="grid cols-3">
           {ACCESS.map((a) => (
             <div className="card" key={a.role}>
-              <span className="badge" style={{ background: a.color, color: "#fff" }}>{a.role}</span>
+              <span className="badge" style={{ background: a.color, color: tokenColor["on-dark"] }}>{a.role}</span>
               <p style={{ fontSize: ".88rem", lineHeight: 1.55, marginTop: 10 }}>{a.can}</p>
             </div>
           ))}

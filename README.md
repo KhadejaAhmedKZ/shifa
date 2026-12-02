@@ -48,8 +48,9 @@ The longevity checks are the first section on the patient dashboard.
   My appointments · Find a doctor · Home care), defined once in `frontend/src/nav.js`.
 - Actions happen where you are: booking from Find a doctor or Body Map opens a dialog on
   the same page.
-- Calm cyan/green palette, Figtree + Noto Sans, AA contrast in light and dark mode
-  (`frontend/src/styles/minimal.css`).
+- Full design system in `frontend/design-system/` (tokens → `npm run tokens`), documented in
+  [`frontend/design-system/README.md`](frontend/design-system/README.md) and shown live at `/#/design-system`.
+  Calm cyan/green, Figtree + Noto Sans, AA contrast. **Light theme by default**; dark is opt-in.
 
 ### Tests
 ```bash

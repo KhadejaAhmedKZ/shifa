@@ -1,3 +1,4 @@
+import { color as tokenColor, chart } from "../styles/tokens.js";
 import { appLocale } from "../i18n/translator.js";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -13,11 +14,11 @@ import BookVisitDialog from "../components/BookVisitDialog.jsx";
 
 const PAIN_TYPES = ["sharp", "dull", "burning", "throbbing"];
 const LEGEND = [
-  { label: "No pain (0)", color: "#22c55e" },
-  { label: "Mild (1–3)", color: "#eab308" },
-  { label: "Moderate (4–6)", color: "#f97316" },
-  { label: "Severe (7–8)", color: "#ef4444" },
-  { label: "Very severe / chronic (9–10)", color: "#7c3aed" },
+  { label: "No pain (0)", color: tokenColor["success"] },
+  { label: "Mild (1–3)", color: tokenColor["warning"] },
+  { label: "Moderate (4–6)", color: chart[5] },
+  { label: "Severe (7–8)", color: tokenColor["danger"] },
+  { label: "Very severe / chronic (9–10)", color: chart[4] },
 ];
 
 const EMPTY_FORM = {
@@ -168,7 +169,7 @@ export default function BodyMap() {
             <motion.div className="card" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} key={selected}>
               <div className="row between">
                 <h3 className="card-title" style={{ marginBottom: 0 }}>{selected}</h3>
-                <span className="badge" style={{ background: intensityColor(Number(form.intensity)), color: "#fff" }}>
+                <span className="badge" style={{ background: intensityColor(Number(form.intensity)), color: tokenColor["on-dark"] }}>
                   {form.intensity}/10
                 </span>
               </div>

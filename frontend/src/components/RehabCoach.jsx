@@ -1,3 +1,4 @@
+import { color, chart } from "../styles/tokens.js";
 import { useEffect, useRef, useState } from "react";
 import { PoseLandmarker, FilesetResolver } from "@mediapipe/tasks-vision";
 import { useAccessibility } from "../context/AccessibilityContext.jsx";
@@ -142,7 +143,7 @@ export default function RehabCoach({ exerciseId, running, view, speed, onRep, on
     return [x, y];
   }
   function drawSkeleton(ctx, W, H, getPt, opts) {
-    const { limb = "#38bdf8", joint = "#e2e8f0", highlight = [], hlColor = "#3b82f6" } = opts;
+    const { limb = color["accent"], joint = color["border"], highlight = [], hlColor = color["accent"] } = opts;
     ctx.lineCap = "round"; ctx.lineWidth = 7; ctx.strokeStyle = limb;
     for (const [a, b] of LINKS) {
       const pa = getPt(a), pb = getPt(b);
@@ -159,7 +160,7 @@ export default function RehabCoach({ exerciseId, running, view, speed, onRep, on
 
   function paintBg(ctx, W, H, tint) {
     const g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, tint || "#0b1220"); g.addColorStop(1, "#111a2e");
+    g.addColorStop(0, tint || color["video-bg"]); g.addColorStop(1, "#111a2e");
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     ctx.strokeStyle = "rgba(255,255,255,.05)"; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(0, H * 0.94); ctx.lineTo(W, H * 0.94); ctx.stroke();
@@ -189,7 +190,7 @@ export default function RehabCoach({ exerciseId, running, view, speed, onRep, on
     if (iCtx) {
       const W = 360, H = 420; if (iC.width !== W) { iC.width = W; iC.height = H; }
       paintBg(iCtx, W, H, "#0e1a2e");
-      drawSkeleton(iCtx, W, H, (i) => (instr[i] ? project([instr[i].x, instr[i].y], view) : null), { limb: "#38bdf8", highlight: cfg.highlight, hlColor: "#3b82f6" });
+      drawSkeleton(iCtx, W, H, (i) => (instr[i] ? project([instr[i].x, instr[i].y], view) : null), { limb: color["accent"], highlight: cfg.highlight, hlColor: color["accent"] });
     }
     // instructor target signal (front coords)
     const iLm = Object.fromEntries(Object.entries(instr).map(([k, v]) => [k, { x: v.x, y: v.y, visibility: 1 }]));
@@ -203,7 +204,7 @@ export default function RehabCoach({ exerciseId, running, view, speed, onRep, on
       lm = res?.landmarks?.[0] || null;
     }
     const pC = patRef.current, pCtx = pC?.getContext("2d");
-    if (pCtx) { const W = 360, H = 420; if (pC.width !== W) { pC.width = W; pC.height = H; } paintBg(pCtx, W, H, "#0b1220"); }
+    if (pCtx) { const W = 360, H = 420; if (pC.width !== W) { pC.width = W; pC.height = H; } paintBg(pCtx, W, H, color["video-bg"]); }
 
     if (lm) {
       side = bestSide(lm, cfg);
@@ -247,8 +248,8 @@ export default function RehabCoach({ exerciseId, running, view, speed, onRep, on
       cbRef.current.onScore?.({ ...s });
 
       // draw patient skeleton, joints tinted by match
-      const jc = matchOk ? "#4ade80" : "#f87171";
-      drawSkeleton(pCtx, 360, 420, (i) => (lm[i] && (lm[i].visibility ?? 0) > 0.3 ? [1 - lm[i].x, lm[i].y] : null), { limb: matchOk ? "#22c55e" : "#fb923c", joint: "#e2e8f0", highlight: [side.shoulder === 12 ? 12 : 11], hlColor: jc });
+      const jc = matchOk ? color["overlay-good"] : color["overlay-bad"];
+      drawSkeleton(pCtx, 360, 420, (i) => (lm[i] && (lm[i].visibility ?? 0) > 0.3 ? [1 - lm[i].x, lm[i].y] : null), { limb: matchOk ? color["success"] : chart[5], joint: color["border"], highlight: [side.shoulder === 12 ? 12 : 11], hlColor: jc });
 
       // rep detection + cue
       if (running && conf >= 30 && patientSig != null) {
@@ -287,10 +288,10 @@ export default function RehabCoach({ exerciseId, running, view, speed, onRep, on
   }
 
   const dials = [
-    { label: "Accuracy", icon: "🎯", v: scores.accuracy, c: "#22c55e" },
-    { label: "Range", icon: "🦿", v: scores.rom, c: "#06b6d4" },
-    { label: "Posture", icon: "🧍", v: scores.posture, c: "#8b5cf6" },
-    { label: "Overall", icon: "⭐", v: scores.overall, c: "#2563eb" },
+    { label: "Accuracy", icon: "🎯", v: scores.accuracy, c: color["success"] },
+    { label: "Range", icon: "🦿", v: scores.rom, c: color["accent"] },
+    { label: "Posture", icon: "🧍", v: scores.posture, c: chart[4] },
+    { label: "Overall", icon: "⭐", v: scores.overall, c: color["primary"] },
   ];
 
   return (
@@ -331,7 +332,7 @@ export default function RehabCoach({ exerciseId, running, view, speed, onRep, on
           <div className="rehab-feedback-label">AI feedback</div>
           <div className="rehab-feedback-text">{cue}</div>
         </div>
-        <span className="coach-cue-dot" style={{ width: 12, height: 12, background: scores.accuracy > 70 ? "#4ade80" : "#fbbf24" }} />
+        <span className="coach-cue-dot" style={{ width: 12, height: 12, background: scores.accuracy > 70 ? color["overlay-good"] : color["overlay-warn"] }} />
       </div>
 
       {/* compact supporting stats */}
