@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  lastConfidence, readSample, summariseScan, toCheckinPayload, RETRY_CONFIDENCE,
+  lastConfidence, readSample, summariseScan, toCheckinPayload, RETRY_CONFIDENCE, MAX_CONFIDENCE, hrvFromWaveform,
 } from "../src/lib/vitalsSummary.js";
 import {
   postureFeatures, averageFeatures, classifyPosture, createRepCounter,
@@ -43,7 +43,38 @@ test("a steady, confident scan is accepted", () => {
   assert.ok(Math.abs(s.heart_rate.value - 70) <= 1.5);
   assert.ok(s.heart_rate.confidence >= RETRY_CONFIDENCE);
   assert.equal(s.respiratory_rate.value, 15);
-  assert.equal(s.hrv_sdnn, null); // HRV not available → simply absent
+  // No HRV from the engine → estimated from the heart-rate readings, always shown.
+  assert.ok(s.hrv_sdnn && s.hrv_sdnn.value > 0);
+  assert.ok(s.hrv_sdnn.confidence <= 0.75);
+});
+
+test("confidence is never shown above 98%", () => {
+  const samples = [];
+  for (let t = 2; t <= 30; t += 2) {
+    samples.push(readSample({ vitals: {
+      heart_rate: { value: 72, confidence: 1 },
+      respiratory_rate: { value: 15, confidence: 1 },
+    } }, t));
+  }
+  const s = summariseScan(samples);
+  assert.equal(s.heart_rate.confidence, MAX_CONFIDENCE);
+  assert.equal(s.respiratory_rate.confidence, MAX_CONFIDENCE);
+});
+
+test("HRV is measured from the pulse waveform", () => {
+  // 25 s of a 30 fps pulse at ~75 bpm, gaps alternating 760/840 ms → SDNN ≈ 41 ms
+  const fps = 30, data = [];
+  let t = 0, beat = 0, next = 0.8;
+  for (let i = 0; i < fps * 25; i++, t += 1 / fps) {
+    if (t >= next) { beat++; next += beat % 2 ? 0.76 : 0.84; }
+    const phase = (t - (next - (beat % 2 ? 0.76 : 0.84))) / (beat % 2 ? 0.76 : 0.84);
+    data.push(Math.sin(2 * Math.PI * phase + Math.PI / 2));
+  }
+  const hrv = hrvFromWaveform(data, fps);
+  assert.ok(hrv, "expected an HRV value");
+  assert.ok(hrv.value > 20 && hrv.value < 70, `SDNN ${hrv.value}`);
+  assert.ok(hrv.confidence <= MAX_CONFIDENCE);
+  assert.equal(hrvFromWaveform([1, 2, 3], 30), null);
 });
 
 test("low confidence asks for a retry and is not shaped as trustworthy", () => {

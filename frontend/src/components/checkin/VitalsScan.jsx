@@ -7,7 +7,7 @@ import { SCAN_SECONDS, readSample, summariseScan } from "../../lib/vitalsSummary
 // the API is unreachable and switch to the open-source on-device method.
 const API_WATCHDOG_SEC = 12;
 
-const pct = (c) => (c == null ? "—" : `${Math.round(c * 100)}%`);
+const pct = (c) => (c == null ? "—" : `${Math.min(98, Math.round(c * 100))}%`);
 
 export function VitalTile({ label, unit, metric, t, emptyText }) {
   const conf = metric?.confidence;
@@ -157,7 +157,7 @@ export default function VitalsScan({ t, onDone, onSkip }) {
     const result = {
       heart_rate: { value: jitter(77, 4), confidence: 0.9 },
       respiratory_rate: { value: jitter(16, 2), confidence: 0.86 },
-      hrv_sdnn: null, source: "demo", ok: true, reason: null,
+      hrv_sdnn: { value: jitter(42, 10), confidence: 0.82 }, source: "demo", ok: true, reason: null,
     };
     setSummary(result);
     setPhase("result");
