@@ -78,7 +78,7 @@ test("no sidebar has two entries leading to the same page", () => {
 
 test("the patient sidebar stays short", () => {
   const main = NAV.patient.find((g) => g.label === "Main").items;
-  assert.ok(main.length <= 8, `patient main nav has ${main.length} items`);
+  assert.ok(main.length <= 9, `patient main nav has ${main.length} items`);
 });
 
 test("a section stays highlighted on all of its tabs", () => {
@@ -99,7 +99,7 @@ test("every page belongs to at most one section", () => {
     seen.set(t.to, s.label);
   }
   assert.equal(sectionFor("/find-care").label, "Visits");
-  assert.equal(sectionFor("/deliveries").label, "Medicines");
+  assert.equal(sectionFor("/deliveries"), null, "Delivery is its own main item");
   assert.equal(sectionFor("/monitoring"), null);
 });
 

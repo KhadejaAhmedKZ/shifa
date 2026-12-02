@@ -53,13 +53,6 @@ export const SECTIONS = {
       { to: "/home-care", label: "Home care" },
     ],
   },
-  medicines: {
-    to: "/medications", icon: Pill, label: "Medicines",
-    tabs: [
-      { to: "/medications", label: "My medicines" },
-      { to: "/deliveries", label: "Delivery" },
-    ],
-  },
   health: {
     to: "/dashboard", icon: ClipboardList, label: "My Health",
     tabs: [
@@ -85,7 +78,8 @@ export const NAV = {
         section(S.checkin),
         section(S.exercise),
         section(S.visits),
-        section(S.medicines),
+        { to: "/medications", icon: Pill, label: "Medicines" },
+        { to: "/deliveries", icon: Truck, label: "Delivery" },
         section(S.health),
       ],
     },

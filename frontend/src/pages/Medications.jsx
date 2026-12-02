@@ -95,7 +95,7 @@ export default function Medications() {
                       try {
                         await api.createDelivery({ patient_id: patientId, medication_id: m.id, created_by: "patient" });
                         // Stay on this page; the Delivery tab above shows tracking.
-                        toast.success(`Delivery requested for ${m.name} — track it in the Delivery tab`, 5000);
+                        toast.success(`Delivery requested for ${m.name} — track it under Delivery in the menu`, 5000);
                       } catch (e) { toast.error(e.message); }
                     }}
                   >
