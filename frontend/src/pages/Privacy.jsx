@@ -1,19 +1,22 @@
 import { color as tokenColor } from "../styles/tokens.js";
 import { motion } from "framer-motion";
+import { useAuth } from "../context/AuthContext.jsx";
+import PrivacyControls from "../components/PrivacyControls.jsx";
 import {
   Lock, KeyRound, ShieldCheck, UserCog, ClipboardCheck,
   FileLock2, Cloud, ScrollText, Camera, EyeOff,
 } from "lucide-react";
 
+// Only claims that are true in this build.
 const BADGES = [
-  { icon: Lock, title: "End-to-end encryption", desc: "Medical data is encrypted in transit and at rest." },
-  { icon: KeyRound, title: "Two-factor authentication", desc: "UAE PASS + email with a verification step (demo)." },
-  { icon: ShieldCheck, title: "AI privacy protected", desc: "Vision monitoring runs on-device; frames are never uploaded." },
-  { icon: UserCog, title: "Role-based access control", desc: "Patients, Primary Carers, and doctors each see only what they should." },
-  { icon: ClipboardCheck, title: "Patient consent required", desc: "Monitoring and data sharing are opt-in, always reversible." },
-  { icon: FileLock2, title: "Encrypted medical records", desc: "Labs, notes, and assessments are protected at the record level." },
-  { icon: Cloud, title: "Secure cloud storage", desc: "Hosted with encrypted storage and access controls." },
-  { icon: ScrollText, title: "Audit logs", desc: "Sensitive actions are traceable for accountability." },
+  { icon: Lock, title: "Encrypted connection", desc: "Everything travels over HTTPS between your device and our server." },
+  { icon: UserCog, title: "Every request checked", desc: "You must be signed in, and the server checks your role and link before showing any record." },
+  { icon: ClipboardCheck, title: "You choose your carers", desc: "Carers join only with a one-time code you create, see only the areas you pick, and you can remove them any time." },
+  { icon: ScrollText, title: "Access log", desc: "Each time a carer or doctor opens your record, you can see it below." },
+  { icon: KeyRound, title: "Sign-in protection", desc: "Strong passwords, a pause after repeated wrong passwords, and automatic sign-out when idle." },
+  { icon: ShieldCheck, title: "Camera stays on your device", desc: "Posture and exercise tracking run in your browser; video is never uploaded." },
+  { icon: FileLock2, title: "Doctors are verified", desc: "Doctor accounts need an invite code from the clinic." },
+  { icon: Cloud, title: "Keys kept on the server", desc: "AI and camera-vitals keys never reach your browser." },
 ];
 
 const ACCESS = [
@@ -23,12 +26,14 @@ const ACCESS = [
 ];
 
 export default function Privacy() {
+  const { user } = useAuth();
   return (
     <div className="grid" style={{ gap: 22 }}>
       <div className="page-head">
         <h1>Security & Privacy</h1>
         <p>How Sanadi AI protects your health data — in plain language.</p>
       </div>
+      {user?.role === "patient" && <PrivacyControls />}
 
       <div className="card" style={{ background: "var(--secondary-100)", borderColor: "var(--secondary)" }}>
         <div className="row" style={{ gap: 12, flexWrap: "wrap" }}>

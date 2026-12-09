@@ -4,7 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { HeartPulse, Mail, Lock, Eye, EyeOff, Loader2 } from "lucide-react";
 import UAEPassLogo from "../components/UAEPassLogo.jsx";
-import { useAuth } from "../context/AuthContext.jsx";
+import { useAuth, SIGNED_OUT_REASON } from "../context/AuthContext.jsx";
 import { ErrorNote } from "../components/ui.jsx";
 
 
@@ -17,6 +17,16 @@ export default function Login() {
   const [uaeState, setUaeState] = useState("idle"); // idle | connecting | note
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  // Why were we signed out? (idle / expired) — shown once.
+  const [notice] = useState(() => {
+    try {
+      const r = sessionStorage.getItem(SIGNED_OUT_REASON);
+      sessionStorage.removeItem(SIGNED_OUT_REASON);
+      return r === "idle"
+        ? "You were signed out after a while without activity, to keep your health information private."
+        : r === "expired" ? "Your session ended. Please sign in again." : "";
+    } catch { return ""; }
+  });
 
   async function submit(e) {
     e.preventDefault();
@@ -92,6 +102,7 @@ export default function Login() {
         >
           <h2>Welcome back</h2>
           <p className="muted mb">Sign in to your health companion.</p>
+          {notice && <p className="signin-notice" role="status">{notice}</p>}
           <form onSubmit={submit}>
             <label className="field">
               <span>Email</span>

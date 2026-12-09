@@ -1,6 +1,7 @@
 import { color } from "../styles/tokens.js";
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext.jsx";
+import useCarerPatients from "../hooks/useCarerPatients.js";
 import { useToast } from "../context/ToastContext.jsx";
 import { api } from "../api/client.js";
 import { EmptyState, ErrorNote } from "../components/ui.jsx";
@@ -33,8 +34,7 @@ function Tracker({ status }) {
 export default function Deliveries() {
   const { user } = useAuth();
   const toast = useToast();
-  const isCarer = user.role === "caregiver";
-  const [patientId, setPatientId] = useState(isCarer ? 1 : user.id);
+  const { isCarer, patients: family, patientId, setPatientId } = useCarerPatients(user);
 
   const [meds, setMeds] = useState([]);
   const [deliveries, setDeliveries] = useState([]);
@@ -45,6 +45,7 @@ export default function Deliveries() {
   const [busy, setBusy] = useState(false);
 
   async function load() {
+    if (!patientId) return;
     try {
       const [m, d] = await Promise.all([api.medications(patientId).catch(() => []), api.deliveries(patientId).catch(() => [])]);
       setMeds(m); setDeliveries(d);
@@ -86,8 +87,13 @@ export default function Deliveries() {
       {isCarer && (
         <div className="row" style={{ gap: 8, alignItems: "center" }}>
           <span className="muted" style={{ fontSize: ".85rem" }}>Patient</span>
-          <input type="number" min="1" aria-label="Patient ID" value={patientId} onChange={(e) => setPatientId(Number(e.target.value) || 1)} style={{ ...field, width: 90 }} />
-          <span className="muted" style={{ fontSize: ".8rem" }}>(demo IDs 1–3)</span>
+          {family.length ? (
+            <select aria-label="Family member" value={patientId ?? ""} onChange={(e) => setPatientId(Number(e.target.value))} style={{ ...field, width: "auto" }}>
+              {family.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+            </select>
+          ) : (
+            <span className="muted" style={{ fontSize: ".85rem" }}>No family member connected yet — add one from your Care Hub.</span>
+          )}
         </div>
       )}
       <ErrorNote message={error} />

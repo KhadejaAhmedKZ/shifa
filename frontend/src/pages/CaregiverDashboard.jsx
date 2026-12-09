@@ -13,7 +13,6 @@ import Markdown from "../components/Markdown.jsx";
 import { ReminderList } from "../components/CareTools.jsx";
 import CheckinTrendCard from "../components/checkin/CheckinTrend.jsx";
 
-const SCOPES = ["medications", "appointments", "symptoms", "safety"];
 const POLL_MS = 20000; // live alert polling
 
 function statusFromOverview(overview, urgentCount) {
@@ -29,7 +28,12 @@ export default function CaregiverDashboard() {
   const { user } = useAuth();
   const toast = useToast();
   const caregiverId = user.id;
-  const [patientId, setPatientId] = useState(1);
+  // Only patients who invited this carer. Remember the last one viewed.
+  const [patients, setPatients] = useState(null);
+  const [patientId, setPatientId] = useState(() => {
+    try { return Number(localStorage.getItem(`sanadi_carer_patient_${user.id}`)) || null; } catch { return null; }
+  });
+  const [joinCode, setJoinCode] = useState("");
   const [manageOpen, setManageOpen] = useState(false);
   const location = useLocation();
   // Sections are now dedicated, sidebar-accessible pages (this component stays
@@ -43,7 +47,6 @@ export default function CaregiverDashboard() {
   const [notifs, setNotifs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [grants, setGrants] = useState({ medications: true, appointments: true, symptoms: true, safety: true });
   const [linking, setLinking] = useState(false);
 
   // Escalation (urgent review request)
@@ -58,7 +61,22 @@ export default function CaregiverDashboard() {
 
   const knownIdsRef = useRef(null); // notification ids seen so far, for "new alert" toasts
 
+  async function loadPatients(selectId) {
+    try {
+      const list = await api.carerPatients(caregiverId);
+      setPatients(list);
+      const keep = list.find((p) => p.id === (selectId ?? patientId));
+      setPatientId(keep ? keep.id : list[0]?.id ?? null);
+      if (!list.length) setLoading(false);
+    } catch (e) { setError(e.message); setPatients([]); setLoading(false); }
+  }
+  useEffect(() => { loadPatients(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (patientId) try { localStorage.setItem(`sanadi_carer_patient_${caregiverId}`, String(patientId)); } catch { /* ignore */ }
+  }, [patientId, caregiverId]);
+
   async function loadOverview() {
+    if (!patientId) return;
     setLoading(true);
     setError("");
     try {
@@ -126,16 +144,17 @@ export default function CaregiverDashboard() {
   // Reset per-patient AI state when switching patients.
   useEffect(() => { setGuide(""); setGuideError(""); setEscOpen(false); }, [patientId]);
 
-  async function link() {
+  async function join(e) {
+    e?.preventDefault();
     setLinking(true);
     setError("");
     try {
-      const scopes = SCOPES.filter((s) => grants[s]);
-      await api.linkCaregiver({ caregiver_id: caregiverId, patient_id: patientId, scopes });
-      await loadOverview();
+      const res = await api.carerJoin(joinCode);
+      setJoinCode("");
+      await loadPatients(res.patient_id);
       setManageOpen(false);
-      toast.success("Access granted — patient overview loaded");
-    } catch (e) { setError(e.message); toast.error(e.message); }
+      toast.success(`You're now connected to ${res.name}`);
+    } catch (err) { setError(err.message); toast.error(err.message); }
     finally { setLinking(false); }
   }
 
@@ -172,7 +191,7 @@ export default function CaregiverDashboard() {
           </span>
         </div>
         <button className="btn secondary sm" onClick={() => setManageOpen((o) => !o)}>
-          {manageOpen ? "✕ Close" : "⚙️ Switch patient / access"}
+          {manageOpen ? "✕ Close" : patients?.length > 1 ? "Switch person / add" : "Add a family member"}
         </button>
       </div>
 
@@ -185,21 +204,40 @@ export default function CaregiverDashboard() {
             exit={{ opacity: 0, height: 0 }}
             style={{ overflow: "hidden" }}
           >
-            <h3 className="card-title">Connect to a patient</h3>
-            <p className="card-sub">Enter the patient's ID and the access they've granted you (demo patient IDs: 1, 2 or 3)</p>
-            <label className="field" style={{ maxWidth: 220 }}>
-              <span>Patient ID</span>
-              <input type="number" min="1" value={patientId} onChange={(e) => setPatientId(Number(e.target.value) || 1)} />
-            </label>
-            <div className="row wrap">
-              {SCOPES.map((s) => (
-                <label key={s} className="badge gray" style={{ padding: "8px 14px", cursor: "pointer" }}>
-                  <input type="checkbox" checked={grants[s]} onChange={() => setGrants({ ...grants, [s]: !grants[s] })} style={{ width: "auto", marginRight: 6 }} />
-                  {s}
-                </label>
-              ))}
-              <button className="btn" onClick={link} disabled={linking}>{linking ? "Linking…" : "Grant & view"}</button>
-            </div>
+            {patients?.length > 0 && (
+              <>
+                <h3 className="card-title">Your family members</h3>
+                <div className="row wrap" style={{ gap: 8, marginBottom: 16 }}>
+                  {patients.map((p) => (
+                    <button
+                      key={p.id}
+                      className={`btn ${p.id === patientId ? "" : "secondary"} sm`}
+                      aria-pressed={p.id === patientId}
+                      onClick={() => { setPatientId(p.id); setManageOpen(false); }}
+                    >
+                      {p.name}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+            <h3 className="card-title">Connect to someone new</h3>
+            <p className="card-sub">Ask them to open <strong>Security &amp; Privacy</strong> in their Sanadi app and create a code for you. They choose what you can see.</p>
+            <form className="row wrap" style={{ gap: 10, alignItems: "flex-end" }} onSubmit={join}>
+              <label className="field" style={{ maxWidth: 240, margin: 0 }}>
+                <span>Their code</span>
+                <input
+                  value={joinCode}
+                  onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
+                  placeholder="ABCD-2345"
+                  autoComplete="off"
+                  autoCapitalize="characters"
+                  maxLength={12}
+                  required
+                />
+              </label>
+              <button className="btn" type="submit" disabled={linking || joinCode.trim().length < 6}>{linking ? "Connecting…" : "Connect"}</button>
+            </form>
           </motion.div>
         )}
       </AnimatePresence>
@@ -209,7 +247,7 @@ export default function CaregiverDashboard() {
       {loading ? (
         <><SkeletonStatGrid count={3} /><SkeletonList /></>
       ) : !overview ? (
-        <EmptyState icon="🔒" title="No access yet" hint="Use 'Switch patient / access' above to connect." />
+        <EmptyState icon="🔒" title="No family members connected yet" hint="Ask your family member for a code from their Security & Privacy page, then tap 'Add a family member' above." />
       ) : (
         <>
           {urgentCount > 0 && (

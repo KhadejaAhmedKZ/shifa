@@ -25,6 +25,24 @@ const ROLE_INFO = {
   provider: "A licensed clinician: risk-ranked panel, AI briefings, labs, video visits, and escalation triage.",
 };
 
+function PasswordRules({ password }) {
+  const rules = [
+    { ok: password.length >= 8, text: "At least 8 characters" },
+    { ok: /[a-z]/i.test(password), text: "A letter" },
+    { ok: /\d/.test(password), text: "A number" },
+  ];
+  return (
+    <ul id="pw-rules" className="pw-rules" aria-live="polite">
+      {rules.map((r) => (
+        <li key={r.text} className={r.ok ? "ok" : ""}>
+          <span aria-hidden="true">{r.ok ? "✓" : "•"}</span> {r.text}
+          <span className="sr-only">{r.ok ? " — done" : " — still needed"}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export default function Register() {
   const { register } = useAuth();
   const navigate = useNavigate();
@@ -33,6 +51,7 @@ export default function Register() {
     email: "",
     password: "",
     role: "patient",
+    invite_code: "",
     conditions: "",
     accessibility_needs: "",
   });
@@ -60,6 +79,7 @@ export default function Register() {
         // Patient-only fields: drop any values typed before switching role.
         conditions: isPatient ? form.conditions || null : null,
         accessibility_needs: isPatient ? form.accessibility_needs || null : null,
+        invite_code: form.role === "provider" ? form.invite_code.trim() || null : null,
       });
       navigate("/");
     } catch (err) {
@@ -175,16 +195,33 @@ export default function Register() {
                   type={showPw ? "text" : "password"}
                   value={form.password}
                   onChange={set("password")}
-                  placeholder="At least 6 characters"
+                  placeholder="8+ characters, letters and numbers"
                   autoComplete="new-password"
                   required
-                  minLength={6}
+                  minLength={8}
+                  aria-describedby="pw-rules"
                 />
                 <button type="button" className="pw-toggle" onClick={() => setShowPw((s) => !s)} aria-label={showPw ? "Hide password" : "Show password"}>
                   {showPw ? <EyeOff size={17} aria-hidden="true" /> : <Eye size={17} aria-hidden="true" />}
                 </button>
               </div>
             </label>
+
+            <PasswordRules password={form.password} />
+
+            {form.role === "provider" && (
+              <label className="field">
+                <span>Clinic invite code</span>
+                <input
+                  value={form.invite_code}
+                  onChange={set("invite_code")}
+                  placeholder="From your clinic admin"
+                  autoComplete="off"
+                  required
+                />
+                <small className="muted">Doctor accounts need a code from your clinic, so patients can trust who is a doctor.</small>
+              </label>
+            )}
 
             <AnimatePresence>
               {form.role === "patient" && (

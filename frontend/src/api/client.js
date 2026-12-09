@@ -25,6 +25,11 @@ async function parseBody(res) {
 }
 
 function errorFrom(res, data) {
+  // Form errors arrive as a list: show their plain-language messages.
+  if (Array.isArray(data?.detail)) {
+    const msgs = data.detail.map((d) => String(d.msg || "").replace(/^Value error, /, "")).filter(Boolean);
+    if (msgs.length) return new Error(msgs.join(" "));
+  }
   const message =
     data?.detail ||
     (res.status >= 500
@@ -33,9 +38,18 @@ function errorFrom(res, data) {
   return new Error(typeof message === "string" ? message : JSON.stringify(message));
 }
 
+export const SESSION_KEY = "shifa_session";
+export const SESSION_EXPIRED = "sanadi:session-expired";
+
+// The signed-in token, read fresh for every call (so every page sends it).
+function storedToken() {
+  try { return JSON.parse(localStorage.getItem(SESSION_KEY) || "null")?.token || null; } catch { return null; }
+}
+
 async function request(path, { method = "GET", body, token } = {}) {
   const headers = { "Content-Type": "application/json", "X-Lang": uiLang() };
-  if (token) headers.Authorization = `Bearer ${token}`;
+  const auth = token || storedToken();
+  if (auth) headers.Authorization = `Bearer ${auth}`;
 
   let res;
   try {
@@ -49,6 +63,10 @@ async function request(path, { method = "GET", body, token } = {}) {
   }
 
   const data = await parseBody(res);
+  // Session ended (expired or signed out elsewhere): tell the app once.
+  if (res.status === 401 && auth && !path.startsWith("/patients/login")) {
+    window.dispatchEvent(new Event(SESSION_EXPIRED));
+  }
   if (!res.ok) throw errorFrom(res, data);
   return data;
 }
@@ -133,6 +151,13 @@ export const api = {
 
   // Caregivers
   linkCaregiver: (payload) => request("/caregivers/link", { method: "POST", body: payload }),
+  // Privacy controls (patient) and joining by code (carer)
+  carerInvite: (pid, scopes) => request(`/patients/${pid}/carer-invites`, { method: "POST", body: { scopes } }),
+  carers: (pid) => request(`/patients/${pid}/carers`),
+  removeCarer: (pid, carerId) => request(`/patients/${pid}/carers/${carerId}`, { method: "DELETE" }),
+  accessLog: (pid) => request(`/patients/${pid}/access-log`),
+  carerPatients: (cid) => request(`/caregivers/${cid}/patients`),
+  carerJoin: (code) => request("/caregivers/join", { method: "POST", body: { code } }),
   caregiverOverview: (cid, pid) =>
     request(`/caregivers/${cid}/patients/${pid}/overview`),
   caregiverNotifications: (cid) => request(`/caregivers/${cid}/notifications`),

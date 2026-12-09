@@ -348,3 +348,24 @@ body.assistant-open .fc-launcher { display: none; }
 @media (max-width: 760px) {
   .home-hero.has-art { background: linear-gradient(180deg, color-mix(in srgb, var(--color-surface) 92%, transparent) 0%, var(--color-surface) 100%), url("/art/home-hero.webp") 70% center / cover no-repeat; }
 }
+
+/* Sign-in safety */
+.signin-notice { background: var(--color-warning-subtle); color: var(--color-warning-text); padding: 10px 14px; border-radius: var(--radius-control); line-height: 1.5; margin: -4px 0 14px; }
+.pw-rules { list-style: none; margin: -6px 0 14px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .85rem; color: var(--color-muted-foreground); }
+.pw-rules li.ok { color: var(--color-success-text); font-weight: 600; }
+
+/* Privacy controls */
+.privacy-controls .card-title { display: flex; align-items: center; gap: 8px; }
+.privacy-controls .small, .small { font-size: .85rem; }
+.scope-picks { border: 0; padding: 0; margin: 10px 0 4px; display: flex; flex-wrap: wrap; gap: 8px; }
+.scope-pick { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; min-height: 44px; border: 1px solid var(--color-border); border-radius: var(--radius-pill); cursor: pointer; }
+.scope-pick input { width: auto; margin: 0; }
+.invite-code { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 14px; border-radius: var(--radius-control); background: var(--color-primary-subtle); }
+.invite-code strong { font-size: 1.5rem; letter-spacing: .12em; font-family: ui-monospace, monospace; color: var(--color-primary-text); }
+.invite-code .small { flex-basis: 100%; }
+.privacy-sub { font-size: 1rem; margin: 20px 0 8px; }
+.carer-list, .access-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.carer-list li, .access-log li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--color-border); flex-wrap: wrap; }
+.carer-list li > div { display: grid; gap: 2px; }
+.access-log li { display: grid; gap: 2px; }
+.danger-text { color: var(--color-danger-text); }
