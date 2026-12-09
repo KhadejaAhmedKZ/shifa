@@ -2,11 +2,17 @@ import { color } from "../styles/tokens.js";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { HeartPulse, Mail, Lock, Eye, EyeOff, Loader2 } from "lucide-react";
+import { HeartPulse, Mail, Lock, Eye, EyeOff, Loader2, User, Users, Stethoscope } from "lucide-react";
 import UAEPassLogo from "../components/UAEPassLogo.jsx";
 import { useAuth, SIGNED_OUT_REASON } from "../context/AuthContext.jsx";
 import { ErrorNote } from "../components/ui.jsx";
 
+
+const DEMO = [
+  { role: "Patient", who: "Sara, recovering from knee surgery", email: "sara@example.com", icon: User },
+  { role: "Family carer", who: "Omar, Sara's son", email: "care@example.com", icon: Users },
+  { role: "Doctor", who: "Dr. Layla, care team", email: "doctor@example.com", icon: Stethoscope },
+];
 
 export default function Login() {
   const { login } = useAuth();
@@ -28,12 +34,12 @@ export default function Login() {
     } catch { return ""; }
   });
 
-  async function submit(e) {
-    e.preventDefault();
+  async function submit(e, creds) {
+    e?.preventDefault();
     setError("");
     setLoading(true);
     try {
-      await login(email, password);
+      await login(creds?.email ?? email, creds?.password ?? password);
       navigate("/");
     } catch (err) {
       setError(err.message);
@@ -180,12 +186,27 @@ export default function Login() {
           <p className="auth-switch">
             New here? <Link to="/register">Create an account</Link>
           </p>
-          <div className="muted" style={{ fontSize: ".8rem", marginTop: 20, lineHeight: 1.7 }}>
-            <strong>Demo accounts</strong> (password: demo1234)
-            <div>👤 Patient — sara@example.com</div>
-            <div>👨‍👩‍👧 Primary Carer — care@example.com</div>
-            <div>👨‍⚕️ Provider — doctor@example.com</div>
-          </div>
+          <section className="demo-pick" aria-labelledby="demo-h">
+            <h3 id="demo-h">Try it in one tap</h3>
+            <p className="muted">Demo accounts with sample health data.</p>
+            <div className="demo-pick-row">
+              {DEMO.map((d) => (
+                <button
+                  key={d.email}
+                  type="button"
+                  className="demo-pick-btn"
+                  disabled={loading}
+                  onClick={() => { setEmail(d.email); setPassword("demo1234"); submit(null, { email: d.email, password: "demo1234" }); }}
+                >
+                  <d.icon size={20} aria-hidden="true" />
+                  <span>
+                    <strong>{d.role}</strong>
+                    <span className="muted">{d.who}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          </section>
         </motion.div>
       </div>
     </div>
