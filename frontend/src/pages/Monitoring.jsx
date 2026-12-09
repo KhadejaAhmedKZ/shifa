@@ -322,7 +322,7 @@ export default function Monitoring() {
         </p>
       </div>
 
-      <div className="bodymap-shell" style={{ gridTemplateColumns: "minmax(280px, 1.3fr) 320px" }}>
+      <div className="bodymap-shell monitor-shell">
         <div className="card" style={{ padding: 18 }}>
           <div className="row between" style={{ flexWrap: "wrap", gap: 10, marginBottom: 12 }}>
             <span className="status-pulse" style={{ "--pulse-color": monitoring ? "var(--success)" : "var(--muted)" }}>

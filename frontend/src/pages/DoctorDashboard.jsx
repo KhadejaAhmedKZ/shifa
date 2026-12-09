@@ -99,6 +99,10 @@ export default function DoctorDashboard() {
 
   async function selectPatient(patient) {
     setSelectedPatient(patient);
+    // On a phone the details sit below the list: bring them into view.
+    if (window.matchMedia?.("(max-width: 960px)").matches) {
+      setTimeout(() => document.querySelector(".clinical-detail")?.scrollIntoView({ behavior: "smooth", block: "start" }), 450);
+    }
     setDetailTab("summary");
     setSummary({ patient });
     setSummaryLoading(true);

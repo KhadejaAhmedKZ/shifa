@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Menu, Search, Sparkles, Sun, Moon, Globe, Bell, Accessibility, LogOut } from "lucide-react";
+import useMediaQuery from "../hooks/useMediaQuery.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { useNotifications } from "../hooks/useNotifications.js";
@@ -48,6 +49,7 @@ function useOutsideClose(ref, onClose) {
 export default function TopBar({ onMenu }) {
   const [lang, setLang] = useLang();
   const { user, logout } = useAuth();
+  const phone = useMediaQuery("(max-width: 680px)");
   const { isDark, toggle: toggleTheme } = useTheme();
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -125,7 +127,7 @@ export default function TopBar({ onMenu }) {
         <label className="lang-select" title="Language / اللغة / زبان" translate="no">
           <Globe size={14} aria-hidden="true" />
           <select value={lang} onChange={(e) => setLang(e.target.value)} aria-label="Language">
-            {LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
+            {LANGUAGES.map((l) => <option key={l.code} value={l.code}>{phone ? l.short : l.label}</option>)}
           </select>
         </label>
 
