@@ -370,3 +370,36 @@ class ExerciseSession(Base):
     side: Mapped[str | None] = mapped_column(String(10), nullable=True)
     completed_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
+
+
+class CareInvite(Base):
+    """A one-time code a patient creates so a family carer can link to them.
+
+    Carers can no longer pick any patient: the patient decides who sees what.
+    """
+
+    __tablename__ = "care_invites"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    code: Mapped[str] = mapped_column(String(12), unique=True, index=True)
+    patient_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    scopes: Mapped[str] = mapped_column(String(300), default="")
+    expires_at: Mapped[datetime] = mapped_column(DateTime)
+    used_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+
+class AccessLog(Base):
+    """Who (carer or doctor) opened a patient's record, and when.
+
+    Shown to the patient on the Privacy page.
+    """
+
+    __tablename__ = "access_logs"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    patient_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    viewer_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    viewer_role: Mapped[str] = mapped_column(String(20))
+    what: Mapped[str] = mapped_column(String(120))
+    at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, index=True)

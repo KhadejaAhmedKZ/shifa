@@ -12,7 +12,10 @@ class Settings(BaseSettings):
     debug: bool = True
     database_url: str = "sqlite:///./shifa.db"
     # Comma-separated list of allowed CORS origins, or "*" for any.
-    allowed_origins: str = "*"
+    allowed_origins: str = (
+        "https://khadejaahmedkz.github.io,http://localhost:5183,http://localhost:5173,"
+        "http://127.0.0.1:5183,http://127.0.0.1:5173"
+    )
     # Seed demo patients automatically on startup if the DB is empty.
     seed_on_start: bool = True
 
@@ -34,14 +37,30 @@ class Settings(BaseSettings):
     vitallens_api_base: str = "https://api.rouast.com/vitallens-v3"
 
     # Auth
-    jwt_secret: str = "change_me"
+    # Set JWT_SECRET in production. If it is missing or weak, a random secret is
+    # generated at start-up (everyone simply signs in again after a restart).
+    jwt_secret: str = ""
     jwt_algorithm: str = "HS256"
-    jwt_expire_minutes: int = 1440
+    jwt_expire_minutes: int = 720
+    # Doctors cannot self-register unless they know this code. Empty = doctor
+    # sign-up is closed (demo doctor accounts still work).
+    provider_invite_code: str = ""
+    # Failed sign-ins before an account is paused, and for how long.
+    login_max_failures: int = 5
+    login_lock_minutes: int = 10
+
+
+_WEAK_SECRETS = {"", "change_me", "changeme", "secret", "dev"}
 
 
 @lru_cache
 def get_settings() -> Settings:
-    return Settings()
+    s = Settings()
+    if s.jwt_secret in _WEAK_SECRETS or len(s.jwt_secret) < 32:
+        import secrets
+
+        s.jwt_secret = secrets.token_urlsafe(48)
+    return s
 
 
 settings = get_settings()

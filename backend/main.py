@@ -5,8 +5,10 @@ Docs at:   http://localhost:8000/docs
 """
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends
 from fastapi.middleware.cors import CORSMiddleware
+
+from backend.utils.access import authorize
 
 from backend.ai.llm import ai
 from backend.api import (
@@ -72,6 +74,12 @@ app = FastAPI(
     description="An intelligent multi-agent healthcare companion.",
     version="0.1.0",
     lifespan=lifespan,
+    # Every route requires sign-in and is checked for who may see whose data.
+    dependencies=[Depends(authorize)],
+    # API explorer only while developing.
+    docs_url="/docs" if settings.debug else None,
+    redoc_url="/redoc" if settings.debug else None,
+    openapi_url="/openapi.json" if settings.debug else None,
 )
 
 # CORS — configurable via ALLOWED_ORIGINS ("*" or comma-separated list).
@@ -86,6 +94,24 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Permissions-Policy": "camera=(self), microphone=(self), geolocation=()",
+    "Cache-Control": "no-store",  # health data must not sit in shared caches
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+}
+
+
+@app.middleware("http")
+async def security_headers(request, call_next):
+    response = await call_next(request)
+    for k, v in SECURITY_HEADERS.items():
+        response.headers.setdefault(k, v)
+    return response
+
 
 @app.middleware("http")
 async def language_middleware(request, call_next):

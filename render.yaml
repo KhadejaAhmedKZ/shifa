@@ -27,5 +27,9 @@ services:
         value: "false"
       - key: SEED_ON_START
         value: "true"
-      # ALLOWED_ORIGINS defaults to "*" (fine for a public demo). To restrict,
-      # set it to your Pages origin, e.g. https://khadejaahmedkz.github.io
+      - key: JWT_SECRET
+        generateValue: true  # random signing key for login tokens
+      - key: PROVIDER_INVITE_CODE
+        sync: false  # set in Render; doctors need it to sign up (empty = no doctor sign-ups)
+      # ALLOWED_ORIGINS defaults to the GitHub Pages site + localhost.
+      # Set it to a comma-separated list to allow other sites.
