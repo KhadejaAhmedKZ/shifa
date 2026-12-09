@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import json
 import logging
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import anthropic
 from sqlalchemy import select
@@ -26,7 +26,7 @@ from sqlalchemy.orm import Session
 
 from backend.ai import knowledge, memory
 from backend.ai.llm import ai
-from backend.models import AgentAction, LabResult, User
+from backend.models import AgentAction, AgentMemory, LabResult, User
 from backend.services import (
     appointment_service,
     checkin_service,
@@ -50,6 +50,8 @@ How you work:
 - You support, you don't diagnose. Never tell someone they have a condition and never change or stop a medicine dose; suggest discussing it with their doctor or pharmacist.
 - Changes need the patient's approval. To book a visit, alert the family carer, ask the doctor to review, or log a symptom, use the matching propose_ tool. It does not happen yet: tell the patient it is waiting for them to tap Confirm, and never say it is done.
 - Emergencies come first. If something sounds like a possible emergency (chest pain, stroke signs, a fall with a head or hip injury or not being able to get up, severe breathing difficulty, fainting, very low blood sugar with confusion), call emergency_alert straight away, then tell them to call 998 for an ambulance in the UAE (or 999), and give the key safety steps from the library.
+- Medicines: when the patient asks about a medicine, a new symptom that could be a side effect, or adding something (a painkiller, a supplement, grapefruit), call check_medicine_safety and explain any warnings from the library in plain words.
+- Memory: when the patient tells you something lasting that will help future care (who they live with, a preference like morning visits, a goal, something they find hard), save it with remember_about_patient. Never save passwords, ID numbers or other sensitive numbers. Use what you remember naturally.
 - The library uses UK sources: where they mention 999 or NHS 111, use 998 (ambulance) or the patient's doctor or care team instead.
 
 Style: the reader may be in their 70s or 80s. Use short sentences and plain words, no jargon, no tables. Lead with the answer, then at most a few short points. Use the patient's first name now and then. Be kind and calm."""
@@ -82,6 +84,15 @@ TOOLS = [
         "search_medical_guidance",
         "Search Sanadi's vetted medical reference library (WHO, NHS, American Heart Association) and return the most relevant passages with their sources. Use it before stating any health fact. Search in English with a few key words.",
         {"query": {"type": "string", "description": "A few key words, e.g. 'ibuprofen blood thinner' or 'fall can't get up'."}},
+    ),
+    _tool(
+        "check_medicine_safety",
+        "Look up each of the patient's active medicines in the reference library (dosing, interactions, foods to avoid, warning signs). Returns cited passages; medicines without a library page are listed so you can say there is no vetted source.",
+    ),
+    _tool(
+        "remember_about_patient",
+        "Save one short, lasting fact the patient shared (e.g. 'Lives alone; son Omar visits on weekends', 'Prefers morning appointments'). Saved straight away; the patient can see and delete it.",
+        {"fact": {"type": "string", "description": "One short sentence, in English."}},
     ),
     _tool(
         "propose_appointment",
@@ -125,6 +136,7 @@ READ_LABELS = {
     "get_labs": ("🧪", "Looked at your lab results"),
     "get_rehab_progress": ("🏃", "Reviewed your exercise progress"),
     "get_risk_summary": ("🩺", "Reviewed your care team's risk notes"),
+    "check_medicine_safety": ("💊", "Checked your medicines against NHS guidance"),
 }
 PROPOSE_KINDS = {
     "propose_appointment": "appointment",
@@ -192,6 +204,27 @@ class CareAgent:
             if not hits:
                 return "No matching guidance in the library.", f"“{args.get('query', '')}” — no vetted source found"
             return knowledge.as_search_results(hits), "Found: " + "; ".join(h.org for h in hits)
+        if name == "check_medicine_safety":
+            meds = medication_service.list_medications(db, pid)
+            found, missing = [], []
+            for m in meds:
+                e = knowledge.for_medicine(m.name)
+                (found if e else missing).append((m, e))
+            entries = list({e.id: e for _, e in found}.values())
+            summary = "Patient's medicines: " + (", ".join(f"{m.name} {m.dosage}".strip() for m in meds) or "none recorded")
+            if missing:
+                summary += ". No library page for: " + ", ".join(m.name for m, _ in missing) + " (say there is no vetted source; suggest the pharmacist)."
+            content = [{"type": "text", "text": summary}] + knowledge.as_search_results(entries)
+            return content, f"{len(entries)} of {len(meds)} medicine(s) found in the library"
+        if name == "remember_about_patient":
+            fact = " ".join(str(args.get("fact", "")).split())[:300]
+            if not fact:
+                return "Error: empty fact.", "Nothing to remember"
+            known = {r.fact.lower() for r in db.scalars(select(AgentMemory).where(AgentMemory.patient_id == pid)).all()}
+            if fact.lower() not in known:
+                db.add(AgentMemory(patient_id=pid, fact=fact))
+                db.commit()
+            return "Saved. The patient can see and delete it under 'What Sanadi remembers'.", fact
         if name in PROPOSE_KINDS:
             return self._propose(PROPOSE_KINDS[name], args)
         if name == "emergency_alert":
@@ -234,18 +267,31 @@ class CareAgent:
         )
 
     # ------------------------------------------------------------ loop
-    async def run(self, message: str) -> dict | None:
-        """One patient message through the agent. None means Claude is unavailable."""
+    async def run(self, message: str, review: dict | None = None) -> dict | None:
+        """One patient message through the agent. None means Claude is unavailable.
+        With ``review`` (from care_signals) the agent runs a proactive care review instead."""
         client = ai._claude
         if client is None:
             return None
         history = memory.format_history(memory.load_history(self.db, self.patient.id))
+        remembered = self.db.scalars(
+            select(AgentMemory).where(AgentMemory.patient_id == self.patient.id).order_by(AgentMemory.created_at).limit(30)
+        ).all()
+        notes = "\n".join(f"- {r.fact}" for r in remembered) or "(nothing yet)"
         first_name = (self.patient.name or "").split(" ")[0]
         context = (
             f"Patient: {first_name} ({patient_service.patient_summary(self.patient)})\n"
             f"Today (UTC): {datetime.utcnow():%A %d %B %Y, %H:%M}\n"
+            f"What you remember about them:\n{notes}\n\n"
             f"Earlier conversation:\n{history}\n\n"
-            f"Patient's message: {message}"
+            + (
+                "PROACTIVE CARE REVIEW. The patient tapped 'Review my week'. The app found these signals "
+                f"in their record:\n{json.dumps(review['signals'], indent=1)}\n"
+                "Check the record tools for the signals that matter, explain in a few short points what looks "
+                "good and what needs attention (with cited guidance), and propose at most 2 helpful next steps. "
+                "If nothing needs attention, say so warmly and suggest one small healthy habit."
+                if review else f"Patient's message: {message}"
+            )
         )
         messages: list = [{"role": "user", "content": context}]
         response = None
@@ -298,6 +344,7 @@ class CareAgent:
         return {
             "reply": reply,
             "sources": sources,
+            "videos": knowledge.videos_for([s["url"] for s in sources]),
             "steps": self.steps,
             "proposals": self.proposals,
             "emergency": self.emergency,
@@ -312,6 +359,8 @@ def _step(name: str, args: dict, detail: str) -> dict:
         kind = "review"
     elif name == "search_medical_guidance":
         icon, title, kind = "📚", f"Searched medical guidance: “{args.get('query', '')}”", "evidence"
+    elif name == "remember_about_patient":
+        icon, title, kind = "🧠", "Remembered this for next time", "memory"
     elif name in PROPOSE_KINDS:
         icon, title, kind = "✋", "Prepared a step for your approval", "proposal"
     elif name == "emergency_alert":
@@ -394,3 +443,38 @@ def execute_action(db: Session, action: AgentAction) -> str:
         patient_service.log_symptom(db, action.patient_id, p.get("description", ""), p.get("pain_level"))
         return "Saved to your record"
     raise ValueError(f"Unknown action {action.kind}")
+
+
+def care_signals(db: Session, patient: User) -> dict:
+    """Rule-based scan for things worth a look this week (works without AI)."""
+    pid = patient.id
+    signals: list[dict] = []
+    missed = [l for l in medication_service.missed_doses(db, pid) if l.scheduled_for >= datetime.utcnow() - timedelta(days=7)]
+    if len(missed) >= 2:
+        names = sorted({l.medication.name for l in missed if l.medication})
+        signals.append({"key": "missed_doses", "icon": "💊", "level": "attention",
+                        "text": f"{len(missed)} missed doses this week ({', '.join(names)})"})
+    pains = [s.pain_level for s in patient_service.recent_symptoms(db, pid, limit=6) if s.pain_level is not None]
+    if len(pains) >= 4:
+        recent, earlier = sum(pains[:3]) / 3, sum(pains[3:]) / len(pains[3:])
+        if recent - earlier >= 1.5:
+            signals.append({"key": "pain_rising", "icon": "📈", "level": "attention",
+                            "text": f"Pain is rising: about {recent:.0f}/10 recently vs {earlier:.0f}/10 before"})
+    rows = list(reversed(checkin_service.list_checkins(db, pid, limit=30)))
+    if rows:
+        for a in checkin_service.analyse(rows).get("alerts", []):
+            if a.get("concerning"):
+                signals.append({"key": f"checkin_{a.get('metric')}", "icon": "📷", "level": "attention", "text": a.get("message_en", "")})
+    labs = db.scalars(select(LabResult).where(LabResult.patient_id == pid).order_by(LabResult.taken_at.desc()).limit(10)).all()
+    flagged = [r for r in labs if r.status != "normal"]
+    if flagged:
+        signals.append({"key": "labs", "icon": "🧪", "level": "attention",
+                        "text": "Lab results outside range: " + ", ".join(f"{r.test_name} ({r.status})" for r in flagged[:3])})
+    risk = risk_service.compute_risk(db, pid)
+    upcoming = appointment_service.list_appointments(db, pid, upcoming_only=True)
+    if risk.get("level") in ("high", "watch") and not upcoming:
+        signals.append({"key": "no_followup", "icon": "📅", "level": "attention",
+                        "text": f"Care-team risk is {risk.get('level')} and no visit is booked"})
+    if not signals:
+        signals.append({"key": "all_good", "icon": "✅", "level": "good", "text": "Nothing worrying found in medicines, pain, check-ins or labs this week"})
+    return {"signals": signals, "risk": risk}

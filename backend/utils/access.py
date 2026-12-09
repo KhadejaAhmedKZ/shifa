@@ -27,6 +27,7 @@ from backend.database import SessionLocal
 from backend.models import (
     AccessLog,
     AgentAction,
+    AgentMemory,
     Appointment,
     BodyAssessment,
     CareLink,
@@ -62,6 +63,7 @@ OWNED_BY_PATIENT = {
     "event_id": EmergencyEvent,
     "checkin_id": CheckIn,
     "action_id": AgentAction,
+    "memory_id": AgentMemory,
 }
 
 LOG_EVERY = timedelta(minutes=10)

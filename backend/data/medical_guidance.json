@@ -1,5 +1,5 @@
 {
-  "about": "Sanadi AI's built-in reference library. Short summaries, written in plain language for this app, of public guidance from the WHO, the NHS and the American Heart Association. Each entry links to its source and the date it was checked. UK pages mention 999 / NHS 111; in the UAE the ambulance number is 998. These summaries should be reviewed by a clinician before real-world use.",
+  "about": "Sanadi AI's built-in reference library. Short summaries, written in plain language for this app, of public guidance from the WHO, the NHS and the American Heart Association, with explainer videos from the official YouTube channels of the NHS, WHO, British Heart Foundation, Diabetes UK, Alzheimer's Society and other health charities. Each entry links to its source and the date it was checked. UK pages mention 999 / NHS 111; in the UAE the ambulance number is 998. These summaries should be reviewed by a clinician before real-world use.",
   "checked": "2026-12-10",
   "entries": [
     {
@@ -7,13 +7,31 @@
       "title": "Falls in older adults: risks and proven prevention (WHO)",
       "org": "World Health Organization",
       "source": "https://www.who.int/news-room/fact-sheets/detail/falls",
-      "tags": ["fall", "falls", "balance", "fall risk", "older adults", "prevention", "dizziness", "home safety", "tai chi"],
+      "tags": [
+        "fall",
+        "falls",
+        "balance",
+        "fall risk",
+        "older adults",
+        "prevention",
+        "dizziness",
+        "home safety",
+        "tai chi"
+      ],
       "passages": [
         "Older adults are the group most affected by falls: about 71% of the estimated 842,000 fall deaths worldwide in 2023 were in people aged 60 and over.",
         "Fall risk in older age rises with weaker balance, strength or walking, poorer vision or memory, and medicines or conditions that cause dizziness or low blood pressure. Unsafe stairs, poor lighting and slippery floors add to the risk.",
         "Exercise that challenges balance and builds functional strength is the best-proven way to prevent falls; Tai Chi is another option. In trials, exercise programmes cut the rate of falls by about 23%.",
         "For people already at higher risk, checking the home for hazards and fixing them reduced falls by about 38% in trials. A review of medicines that raise fall risk, and attention to eyesight, footwear, dizziness and low blood pressure on standing, are also recommended.",
         "People who fall repeatedly or are at high risk should have an individual assessment covering several risk factors. Vitamin D should not be given to everyone just to prevent falls; it is for people with a proven deficiency."
+      ],
+      "videos": [
+        {
+          "id": "n8s-8KtfgFM",
+          "title": "Strength and balance exercises for older adults",
+          "channel": "Chartered Society of Physiotherapy",
+          "url": "https://www.youtube.com/watch?v=n8s-8KtfgFM"
+        }
       ]
     },
     {
@@ -21,12 +39,31 @@
       "title": "What to do after a fall, and preventing falls at home (NHS)",
       "org": "NHS (UK)",
       "source": "https://www.nhs.uk/conditions/falls/",
-      "tags": ["fall", "fell", "falls", "get up", "can't get up", "hip", "head injury", "home safety", "footwear", "rugs"],
+      "tags": [
+        "fall",
+        "fell",
+        "falls",
+        "get up",
+        "can't get up",
+        "hip",
+        "head injury",
+        "home safety",
+        "footwear",
+        "rugs"
+      ],
       "passages": [
         "After a fall, stay calm and check for pain or injury. If you can get up, do it slowly: roll onto your side, get onto your hands and knees, and use something sturdy to pull yourself up, then sit and rest.",
         "If you cannot get up, call for help using a phone or personal alarm, or shout or bang on the floor. Keep warm, keep gently moving your arms and legs, and change position about every 30 minutes.",
         "Call an ambulance if the person may have hurt their head, back, neck or hip, or cannot get up. Do not try to lift them yourself. See a doctor after any fall, or if you are worried about your balance.",
         "To prevent falls: be active every day and do strength and balance exercises at least twice a week; wear well-fitting non-slip shoes; use rails, a non-slip bath mat and a personal alarm; remove clutter, loose rugs and wires; have regular eye and hearing tests; and ask a pharmacist whether any medicine affects your balance."
+      ],
+      "videos": [
+        {
+          "id": "n8s-8KtfgFM",
+          "title": "Strength and balance exercises for older adults",
+          "channel": "Chartered Society of Physiotherapy",
+          "url": "https://www.youtube.com/watch?v=n8s-8KtfgFM"
+        }
       ]
     },
     {
@@ -34,12 +71,30 @@
       "title": "Physical activity for adults aged 65 and over (NHS)",
       "org": "NHS (UK)",
       "source": "https://www.nhs.uk/live-well/exercise/physical-activity-guidelines-older-adults/",
-      "tags": ["exercise", "activity", "walking", "minutes", "strength", "balance", "sitting", "older adults", "fitness"],
+      "tags": [
+        "exercise",
+        "activity",
+        "walking",
+        "minutes",
+        "strength",
+        "balance",
+        "sitting",
+        "older adults",
+        "fitness"
+      ],
       "passages": [
         "Adults aged 65 and over should be active every day, even if it is only light activity such as household tasks or slow walking.",
         "Aim for 150 minutes a week of moderate activity (you can talk but not sing), or 75 minutes of vigorous activity, or a mix of both.",
         "Do activities that improve strength, balance and flexibility on at least 2 days a week, for example yoga, tai chi, resistance bands, carrying shopping or heavy gardening.",
         "Cut down on time spent sitting or lying down and break up long periods of sitting with some movement. If you have been inactive or have a health condition, talk to your doctor before starting."
+      ],
+      "videos": [
+        {
+          "id": "n8s-8KtfgFM",
+          "title": "Strength and balance exercises for older adults",
+          "channel": "Chartered Society of Physiotherapy",
+          "url": "https://www.youtube.com/watch?v=n8s-8KtfgFM"
+        }
       ]
     },
     {
@@ -47,13 +102,38 @@
       "title": "Recovering from a knee replacement (NHS)",
       "org": "NHS (UK)",
       "source": "https://www.nhs.uk/conditions/knee-replacement/recovery/",
-      "tags": ["knee", "knee replacement", "surgery", "recovery", "crutches", "walking aid", "physiotherapy", "driving", "swelling", "rehab"],
+      "tags": [
+        "knee",
+        "knee replacement",
+        "surgery",
+        "recovery",
+        "crutches",
+        "walking aid",
+        "physiotherapy",
+        "driving",
+        "swelling",
+        "rehab"
+      ],
       "passages": [
         "Most people go home 1 to 4 days after a knee replacement, once they can move around safely with crutches. Physiotherapists help you start walking soon after the operation.",
         "Start with crutches or a walking frame, move to one crutch and then a stick as you gain confidence, and try walking without an aid from about 6 weeks if you feel ready.",
         "Doing the physiotherapist's exercises early helps long-term strength and movement. Keep the leg raised when you can to reduce swelling, and wear compression stockings, usually for at least 6 weeks.",
         "For the first 6 weeks avoid crossing your legs, twisting, kneeling and long periods of standing, and do not put a pillow under the knee. Avoid heavy tasks such as vacuuming or carrying shopping for about 3 months.",
         "Wait at least 6 weeks before driving after a total knee replacement (3 weeks after a partial one) and check with your doctor first. Most people return to normal activities in about 6 to 12 weeks; full recovery can take several months or longer. A follow-up appointment is usually around 6 weeks after surgery."
+      ],
+      "videos": [
+        {
+          "id": "69YMHC6JAL4",
+          "title": "Knee replacement surgery",
+          "channel": "NHS",
+          "url": "https://www.youtube.com/watch?v=69YMHC6JAL4"
+        },
+        {
+          "id": "f_UjEHutHuM",
+          "title": "Pre-operative knee exercises",
+          "channel": "Southport and Ormskirk Hospital NHS Trust",
+          "url": "https://www.youtube.com/watch?v=f_UjEHutHuM"
+        }
       ]
     },
     {
@@ -61,11 +141,27 @@
       "title": "Osteoarthritis of the knee: symptoms and self-care (NHS)",
       "org": "NHS (UK)",
       "source": "https://www.nhs.uk/conditions/osteoarthritis/",
-      "tags": ["knee pain", "arthritis", "osteoarthritis", "stiffness", "joint pain", "weight", "exercise"],
+      "tags": [
+        "knee pain",
+        "arthritis",
+        "osteoarthritis",
+        "stiffness",
+        "joint pain",
+        "weight",
+        "exercise"
+      ],
       "passages": [
         "Osteoarthritis commonly affects the knees and causes joint pain, stiffness and difficulty moving the joint; some people have swelling or a grating sound when the joint moves.",
         "Regular exercise helps mild symptoms, and a structured programme with a physiotherapist is used for more severe symptoms. Losing weight, if overweight, reduces strain on the knees. Suitable footwear and aids for daily tasks also help.",
         "See a doctor if joint symptoms persist, so the cause can be confirmed and treatment prescribed. Morning stiffness lasting more than 30 minutes may point to a different condition."
+      ],
+      "videos": [
+        {
+          "id": "W42rwWD6zjw",
+          "title": "Osteoarthritis: Elaine's story",
+          "channel": "NHS",
+          "url": "https://www.youtube.com/watch?v=W42rwWD6zjw"
+        }
       ]
     },
     {
@@ -73,11 +169,34 @@
       "title": "Stroke warning signs: act FAST (NHS)",
       "org": "NHS (UK)",
       "source": "https://www.nhs.uk/conditions/stroke/symptoms/",
-      "tags": ["stroke", "face drooping", "arm weakness", "slurred speech", "numbness", "emergency", "FAST", "confusion"],
+      "tags": [
+        "stroke",
+        "face drooping",
+        "arm weakness",
+        "slurred speech",
+        "numbness",
+        "emergency",
+        "FAST",
+        "confusion"
+      ],
       "passages": [
         "FAST signs of a stroke: Face may droop on one side; Arms - the person may not be able to lift both arms; Speech may be slurred or confused; Time - call an ambulance straight away if you see any of these.",
         "Other stroke signs include sudden weakness or numbness on one side of the body, loss of sight or blurred vision, difficulty finding words, confusion, dizziness or falling, and a sudden severe headache.",
         "Get emergency help even if the symptoms go away after a short time, or if you had stroke signs in the last 24 hours. Do not drive yourself to hospital."
+      ],
+      "videos": [
+        {
+          "id": "Q157XA1yilQ",
+          "title": "Stroke symptoms: How to spot the signs of a stroke",
+          "channel": "NHS",
+          "url": "https://www.youtube.com/watch?v=Q157XA1yilQ"
+        },
+        {
+          "id": "2p0rUIKkX50",
+          "title": "Face or Arm or Speech, it's Time to call 999 | Act FAST",
+          "channel": "NHS",
+          "url": "https://www.youtube.com/watch?v=2p0rUIKkX50"
+        }
       ]
     },
     {
@@ -85,11 +204,41 @@
       "title": "Heart attack symptoms and what to do (NHS)",
       "org": "NHS (UK)",
       "source": "https://www.nhs.uk/conditions/heart-attack/symptoms/",
-      "tags": ["heart attack", "chest pain", "chest tightness", "shortness of breath", "sweating", "aspirin", "emergency", "arm pain", "jaw pain"],
+      "tags": [
+        "heart attack",
+        "chest pain",
+        "chest tightness",
+        "shortness of breath",
+        "sweating",
+        "aspirin",
+        "emergency",
+        "arm pain",
+        "jaw pain"
+      ],
       "passages": [
         "Heart attack symptoms include chest pain that feels tight, crushing or squeezing and may spread to the arms, neck or jaw; shortness of breath; feeling sick; sweating; and pale or grey skin.",
         "Call an ambulance immediately for tight or squeezing chest pain, chest pain spreading to the arms, neck or jaw, severe difficulty breathing, or if someone collapses. Do not drive yourself to hospital.",
         "While waiting for help, sit and rest with your back supported. If you have aspirin and are not allergic to it, the NHS advises taking a 300mg dose. Use GTN spray if it has been prescribed for angina."
+      ],
+      "videos": [
+        {
+          "id": "3W6aivUQ5v4",
+          "title": "What is a Heart Attack?",
+          "channel": "British Heart Foundation",
+          "url": "https://www.youtube.com/watch?v=3W6aivUQ5v4"
+        },
+        {
+          "id": "NXDQmcoTj-w",
+          "title": "Dr Chris George talks to the public about heart attacks",
+          "channel": "NHS",
+          "url": "https://www.youtube.com/watch?v=NXDQmcoTj-w"
+        },
+        {
+          "id": "O92KL1mw77c",
+          "title": "Hands-Only CPR",
+          "channel": "British Heart Foundation",
+          "url": "https://www.youtube.com/watch?v=O92KL1mw77c"
+        }
       ]
     },
     {
@@ -97,11 +246,27 @@
       "title": "High blood pressure: readings, symptoms and lifestyle (NHS)",
       "org": "NHS (UK)",
       "source": "https://www.nhs.uk/conditions/high-blood-pressure-hypertension/",
-      "tags": ["blood pressure", "hypertension", "high blood pressure", "salt", "reading", "mmhg", "home monitor"],
+      "tags": [
+        "blood pressure",
+        "hypertension",
+        "high blood pressure",
+        "salt",
+        "reading",
+        "mmhg",
+        "home monitor"
+      ],
       "passages": [
         "A blood pressure reading of 140/90 or higher taken at a clinic, or 135/85 or higher taken at home, is usually considered high.",
         "High blood pressure usually has no symptoms, so regular checks are the only way to know. Rarely it causes headaches, blurred vision or chest pain.",
         "Lifestyle steps that help: cut down on salt, eat a balanced diet, be active for at least 150 minutes a week, lose weight if overweight, keep alcohol to 14 units a week or less, limit caffeine, and do not smoke."
+      ],
+      "videos": [
+        {
+          "id": "W17iN1m7nsA",
+          "title": "Blood Pressure explained",
+          "channel": "NHS Essex",
+          "url": "https://www.youtube.com/watch?v=W17iN1m7nsA"
+        }
       ]
     },
     {
@@ -109,12 +274,27 @@
       "title": "Hypertension key facts (WHO)",
       "org": "World Health Organization",
       "source": "https://www.who.int/news-room/fact-sheets/detail/hypertension",
-      "tags": ["blood pressure", "hypertension", "salt", "medicine", "adherence", "risk factors"],
+      "tags": [
+        "blood pressure",
+        "hypertension",
+        "salt",
+        "medicine",
+        "adherence",
+        "risk factors"
+      ],
       "passages": [
         "Hypertension is diagnosed when readings on two different days show systolic pressure of 140 mmHg or more and/or diastolic pressure of 90 mmHg or more.",
         "Risk rises with too much salt, too few fruits and vegetables, inactivity, tobacco, alcohol and excess weight, and with age over 65, family history, diabetes or kidney disease.",
         "To prevent and control it, the WHO advises eating less than 5 grams of salt a day (about 2 grams of sodium), at least 150 minutes of moderate activity a week, muscle strengthening on 2 or more days, and a healthy weight.",
         "Take blood pressure medicines exactly as prescribed - do not skip or share them - attend follow-up appointments, and check your blood pressure regularly."
+      ],
+      "videos": [
+        {
+          "id": "LDWPJijPuBY",
+          "title": "Control your blood pressure",
+          "channel": "World Health Organization",
+          "url": "https://www.youtube.com/watch?v=LDWPJijPuBY"
+        }
       ]
     },
     {
@@ -122,11 +302,34 @@
       "title": "Type 2 diabetes: complications, prevention and care (WHO)",
       "org": "World Health Organization",
       "source": "https://www.who.int/news-room/fact-sheets/detail/diabetes",
-      "tags": ["diabetes", "type 2 diabetes", "blood sugar", "glucose", "feet", "eyes", "kidneys", "metformin"],
+      "tags": [
+        "diabetes",
+        "type 2 diabetes",
+        "blood sugar",
+        "glucose",
+        "feet",
+        "eyes",
+        "kidneys",
+        "metformin"
+      ],
       "passages": [
         "Over time, type 2 diabetes can damage blood vessels and nerves, raising the risk of heart attack, stroke and kidney failure, causing vision loss, and leading to foot ulcers that may result in amputation.",
         "A healthy weight, about 150 minutes of moderate exercise a week, a diet low in sugar and saturated fat, and not smoking help prevent or delay type 2 diabetes.",
         "Management centres on a healthy lifestyle; some people also need medicines such as metformin or insulin, and often blood pressure medicines and statins. Regular foot care, kidney checks and eye examinations are part of ongoing care."
+      ],
+      "videos": [
+        {
+          "id": "o3v2fnCaSTg",
+          "title": "What is type 2 diabetes?",
+          "channel": "Diabetes UK",
+          "url": "https://www.youtube.com/watch?v=o3v2fnCaSTg"
+        },
+        {
+          "id": "bIhy-Rb2xp4",
+          "title": "Diabetes symptoms",
+          "channel": "Diabetes UK",
+          "url": "https://www.youtube.com/watch?v=bIhy-Rb2xp4"
+        }
       ]
     },
     {
@@ -134,12 +337,36 @@
       "title": "Low blood sugar (hypo): signs and treatment (NHS)",
       "org": "NHS (UK)",
       "source": "https://www.nhs.uk/conditions/low-blood-sugar-hypoglycaemia/",
-      "tags": ["hypo", "hypoglycaemia", "low blood sugar", "diabetes", "shaking", "sweating", "glucose", "dizzy", "confused"],
+      "tags": [
+        "hypo",
+        "hypoglycaemia",
+        "low blood sugar",
+        "diabetes",
+        "shaking",
+        "sweating",
+        "glucose",
+        "dizzy",
+        "confused"
+      ],
       "passages": [
         "Low blood sugar (a 'hypo') is a level below 4 mmol/L. Signs include hunger, sweating, shaking, dizziness, tingling lips, a fast heartbeat, tiredness, blurred vision and confusion.",
         "To treat a hypo: have a fast-acting sugary drink or snack, such as a small glass of fruit juice or a non-diet fizzy drink, or 5 glucose tablets. Recheck after 10 to 15 minutes, and repeat if still below 4 mmol/L.",
         "Once you feel better and your level is above 4 mmol/L, eat a slower-acting snack such as biscuits or a sandwich, or your next meal.",
         "If someone is unconscious, do not give them food or drink: put them in the recovery position and call an ambulance unless glucagon is available and they recover within 10 minutes."
+      ],
+      "videos": [
+        {
+          "id": "4LttAS3HpA0",
+          "title": "Diabetes hypos: what does hypoglycaemia feel like?",
+          "channel": "Diabetes UK",
+          "url": "https://www.youtube.com/watch?v=4LttAS3HpA0"
+        },
+        {
+          "id": "gDBzUF4E1IU",
+          "title": "Diabetic emergency: first aid steps",
+          "channel": "British Red Cross",
+          "url": "https://www.youtube.com/watch?v=gDBzUF4E1IU"
+        }
       ]
     },
     {
@@ -147,49 +374,574 @@
       "title": "Paracetamol for adults: safe dosing (NHS)",
       "org": "NHS (UK)",
       "source": "https://www.nhs.uk/medicines/paracetamol-for-adults/",
-      "tags": ["paracetamol", "acetaminophen", "panadol", "painkiller", "pain relief", "dose", "overdose", "liver"],
+      "tags": [
+        "paracetamol",
+        "acetaminophen",
+        "panadol",
+        "painkiller",
+        "pain relief",
+        "dose",
+        "overdose",
+        "liver"
+      ],
       "passages": [
         "The usual adult dose is one or two 500mg tablets at a time, at least 4 hours apart, with no more than 8 tablets (4g) in 24 hours.",
         "Do not take other medicines that also contain paracetamol, such as some cold and flu remedies, at the same time. Do not take it for more than 3 days without a doctor's advice.",
         "People weighing under 50kg, or with liver or kidney problems, or who drink heavily, may need a lower dose - check with a pharmacist or doctor.",
         "If you have taken more than the recommended dose, get medical advice urgently even if you feel well, because paracetamol can damage the liver."
-      ]
+      ],
+      "videos": []
     },
     {
       "id": "nhs-ibuprofen",
       "title": "Ibuprofen for adults: dosing and who should check first (NHS)",
       "org": "NHS (UK)",
       "source": "https://www.nhs.uk/medicines/ibuprofen-for-adults/",
-      "tags": ["ibuprofen", "brufen", "nsaid", "painkiller", "anti-inflammatory", "stomach", "kidney", "blood thinner", "dose"],
+      "tags": [
+        "ibuprofen",
+        "brufen",
+        "nsaid",
+        "painkiller",
+        "anti-inflammatory",
+        "stomach",
+        "kidney",
+        "blood thinner",
+        "dose"
+      ],
       "passages": [
         "Take ibuprofen with or after food. For 200mg tablets the usual adult dose is 1 or 2 up to 3 times a day, at least 4 hours apart, no more than 6 tablets (1,200mg) in 24 hours. Use the lowest dose for the shortest time.",
         "Check with a doctor or pharmacist before taking ibuprofen if you have or had a stomach ulcer, have asthma, heart, liver or kidney disease, have had a stroke, or take blood thinners such as warfarin, steroids, antidepressants or blood pressure medicines.",
         "Rare but serious side effects include stomach bleeding (black, tar-like stools or vomiting blood), kidney problems (swollen ankles, blood in urine) and severe allergic reactions. They are more likely at high doses or with long-term use."
-      ]
+      ],
+      "videos": []
     },
     {
       "id": "nhs-dehydration",
       "title": "Dehydration: signs and what to do (NHS)",
       "org": "NHS (UK)",
       "source": "https://www.nhs.uk/conditions/dehydration/",
-      "tags": ["dehydration", "thirst", "drink", "water", "fluids", "dark urine", "dizzy", "heat", "older adults"],
+      "tags": [
+        "dehydration",
+        "thirst",
+        "drink",
+        "water",
+        "fluids",
+        "dark urine",
+        "dizzy",
+        "heat",
+        "older adults"
+      ],
       "passages": [
         "Signs of dehydration include thirst, headache, dizziness, tiredness, a dry mouth, and dark, strong-smelling urine passed less often.",
         "Older adults are more at risk, especially with diabetes, vomiting or diarrhoea, hot weather, fever, or water tablets (diuretics). They should drink regularly; water-rich foods such as soup or melon also help.",
         "Get urgent medical advice for unusual drowsiness, dizziness on standing that does not go away, very little or very dark urine, or a fast heart rate or breathing. Call an ambulance for confusion, difficulty breathing, or pale, grey or blotchy skin."
-      ]
+      ],
+      "videos": []
     },
     {
       "id": "aha-heart-rate",
       "title": "Resting heart rate and checking your pulse (American Heart Association)",
       "org": "American Heart Association",
       "source": "https://www.heart.org/en/healthy-living/fitness/fitness-basics/target-heart-rates",
-      "tags": ["heart rate", "pulse", "resting heart rate", "bpm", "beats per minute", "check-in"],
+      "tags": [
+        "heart rate",
+        "pulse",
+        "resting heart rate",
+        "bpm",
+        "beats per minute",
+        "check-in"
+      ],
       "passages": [
         "For most adults, a normal resting heart rate is 60 to 100 beats per minute; very fit people can be as low as 40.",
         "To check your pulse, place two fingertips on the inside of your wrist on the thumb side, count the beats for 30 seconds and multiply by 2.",
         "Stress, anxiety, activity and some medicines change heart rate. People with a heart condition or on heart medicines should ask their care team what rate is right for them."
+      ],
+      "videos": []
+    },
+    {
+      "id": "nhs-heat",
+      "title": "Heat exhaustion and heatstroke (NHS)",
+      "org": "NHS (UK)",
+      "source": "https://www.nhs.uk/conditions/heat-exhaustion-heatstroke/",
+      "tags": [
+        "heat",
+        "heatstroke",
+        "heat exhaustion",
+        "hot weather",
+        "summer",
+        "sun",
+        "sweating",
+        "dizzy",
+        "cooling"
+      ],
+      "passages": [
+        "Heat exhaustion signs include tiredness, dizziness, headache, feeling sick, heavy sweating with pale clammy skin, cramps, a high temperature and feeling very thirsty.",
+        "Heatstroke is an emergency. Signs include a very high temperature, hot skin that is not sweating, fast breathing and heartbeat, confusion, a seizure or loss of consciousness.",
+        "To help: move the person somewhere cool, remove extra clothing, give plenty of water or a rehydration drink, cool the skin with water and fanning, and stay with them. They should feel better within 30 minutes.",
+        "Call an ambulance if the person is still unwell after 30 minutes of rest, cooling and fluids, or has any sign of heatstroke."
+      ],
+      "videos": [
+        {
+          "id": "oynSAL8v8aY",
+          "title": "Heatstroke vs heat exhaustion: symptoms and treatment",
+          "channel": "NHS",
+          "url": "https://www.youtube.com/watch?v=oynSAL8v8aY"
+        }
       ]
+    },
+    {
+      "id": "nhs-dvt",
+      "title": "Blood clot in the leg (DVT) (NHS)",
+      "org": "NHS (UK)",
+      "source": "https://www.nhs.uk/conditions/deep-vein-thrombosis-dvt/",
+      "tags": [
+        "dvt",
+        "blood clot",
+        "clot",
+        "leg swelling",
+        "calf pain",
+        "swollen leg",
+        "after surgery",
+        "thrombosis",
+        "long journey"
+      ],
+      "passages": [
+        "A DVT is a blood clot in a vein, usually in the leg. It causes pain and swelling, usually in one leg, often in the calf or thigh; the skin may look red or darkened and veins may look swollen.",
+        "To lower the risk: drink plenty of fluids, get up and move about every hour or so, do not smoke, and on journeys of 4 hours or more walk when you can.",
+        "Ask for an urgent doctor's appointment if you think you have a DVT. Call an ambulance if you have DVT symptoms and are short of breath or have chest pain.",
+        "A DVT is usually confirmed with an ultrasound scan and treated with blood-thinning medicine for at least 3 months."
+      ],
+      "videos": []
+    },
+    {
+      "id": "nhs-sepsis",
+      "title": "Sepsis: signs in adults (NHS)",
+      "org": "NHS (UK)",
+      "source": "https://www.nhs.uk/conditions/sepsis/",
+      "tags": [
+        "sepsis",
+        "infection",
+        "shivering",
+        "fever",
+        "confused",
+        "blotchy skin",
+        "breathing fast",
+        "not peeing"
+      ],
+      "passages": [
+        "Sepsis is a life-threatening reaction to an infection. It usually develops over a few hours and needs urgent hospital treatment.",
+        "Signs in adults include confusion or slurred speech, uncontrollable shivering, muscle pain, difficulty breathing, pale, grey, blue or blotchy skin, and passing very little or no urine. A high temperature is less common in older adults.",
+        "Call an ambulance if someone with an infection is breathing very fast, is confused, or has a rash that does not fade.",
+        "Recovery can take weeks or months, and some people have lasting effects for 6 to 18 months."
+      ],
+      "videos": []
+    },
+    {
+      "id": "nhs-hip-recovery",
+      "title": "Recovering from a hip replacement (NHS)",
+      "org": "NHS (UK)",
+      "source": "https://www.nhs.uk/tests-and-treatments/hip-replacement/recovering-from-a-hip-replacement/",
+      "tags": [
+        "hip",
+        "hip replacement",
+        "surgery",
+        "recovery",
+        "driving",
+        "physiotherapy",
+        "rehab"
+      ],
+      "passages": [
+        "Most people go home about 1 to 3 days after a hip replacement; full recovery can take several months.",
+        "Walk a little further each day and keep up the physiotherapy exercises. Stitches or clips usually come out after about 10 days, with a follow-up appointment 6 to 12 weeks after surgery.",
+        "Until you are told it is safe, do not bend the hip more than 90 degrees, cross your legs, sit in low chairs, twist suddenly or lift heavy things.",
+        "Wait at least 6 weeks before driving and check with your doctor first."
+      ],
+      "videos": []
+    },
+    {
+      "id": "nhs-uti",
+      "title": "Urine infections (UTIs), including confusion in older people (NHS)",
+      "org": "NHS (UK)",
+      "source": "https://www.nhs.uk/conditions/urinary-tract-infections-utis/",
+      "tags": [
+        "uti",
+        "urine infection",
+        "bladder",
+        "burning",
+        "peeing",
+        "confusion",
+        "delirium",
+        "agitated",
+        "older adults"
+      ],
+      "passages": [
+        "Urine infection symptoms include pain or burning when peeing, needing to pee more often, cloudy or bloody urine, lower tummy pain, feeling hot and shivery, or a low temperature.",
+        "In older or frail people, a urine infection can show up as sudden confusion or agitation, wetting more than usual, or new shivering.",
+        "Rest, take paracetamol if needed, and drink enough to pass pale urine regularly.",
+        "People aged 65 or over should get an urgent doctor's appointment for a suspected urine infection. Call an ambulance if someone is confused, very drowsy or has difficulty speaking."
+      ],
+      "videos": [
+        {
+          "id": "K6wkOKAtkWo",
+          "title": "Urinary tract infections (UTIs) - What you need to know",
+          "channel": "NHS 24",
+          "url": "https://www.youtube.com/watch?v=K6wkOKAtkWo"
+        }
+      ]
+    },
+    {
+      "id": "nhs-insomnia",
+      "title": "Sleep problems (insomnia) (NHS)",
+      "org": "NHS (UK)",
+      "source": "https://www.nhs.uk/conditions/insomnia/",
+      "tags": [
+        "sleep",
+        "insomnia",
+        "can't sleep",
+        "tired",
+        "awake at night",
+        "nap"
+      ],
+      "passages": [
+        "Adults need about 7 to 9 hours of sleep. Insomnia usually gets better by changing sleep habits.",
+        "Go to bed only when sleepy, get up at the same time every day, relax for at least an hour before bed, and keep the bedroom dark and quiet.",
+        "Avoid tea, coffee, alcohol and smoking for at least 6 hours before bed, avoid exercise within 4 hours of bed, and avoid naps.",
+        "Pharmacy sleep aids should only be used for 1 to 2 weeks at most; check with your doctor first, and see a doctor if sleep problems last for months."
+      ],
+      "videos": []
+    },
+    {
+      "id": "nhs-loneliness",
+      "title": "Loneliness in older people (NHS)",
+      "org": "NHS (UK)",
+      "source": "https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/loneliness-in-older-people/",
+      "tags": [
+        "lonely",
+        "loneliness",
+        "alone",
+        "isolated",
+        "sad",
+        "nobody to talk",
+        "social"
+      ],
+      "passages": [
+        "Most people feel lonely sometimes; older people living alone or with little contact are at greater risk.",
+        "Things that help: talk to someone about how you feel, join a group or class, spend time where other people are, volunteer, or ask your doctor about social activities they can link you with.",
+        "See a doctor if low mood lasts more than 2 weeks. Get emergency help if someone has harmed themselves or is in immediate danger."
+      ],
+      "videos": []
+    },
+    {
+      "id": "nhs-depression",
+      "title": "Depression: signs to look out for (NHS)",
+      "org": "NHS (UK)",
+      "source": "https://www.nhs.uk/mental-health/conditions/depression-in-adults/symptoms/",
+      "tags": [
+        "depression",
+        "low mood",
+        "sad",
+        "hopeless",
+        "no interest",
+        "crying",
+        "mental health"
+      ],
+      "passages": [
+        "Depression is a low mood that lasts for weeks or months and affects daily life.",
+        "Signs include constant low mood, feeling hopeless, losing interest in things, tearfulness, poor sleep, low energy, changes in appetite, and thoughts of self-harm.",
+        "See a doctor if you have had these feelings most of the day, every day, for more than 2 weeks. Anyone with thoughts of harming themselves should get help straight away."
+      ],
+      "videos": []
+    },
+    {
+      "id": "nhs-osteoporosis",
+      "title": "Osteoporosis: weak bones (NHS)",
+      "org": "NHS (UK)",
+      "source": "https://www.nhs.uk/conditions/osteoporosis/",
+      "tags": [
+        "osteoporosis",
+        "bones",
+        "fracture",
+        "broken bone",
+        "calcium",
+        "back pain",
+        "hunched"
+      ],
+      "passages": [
+        "Osteoporosis makes bones weak. Often there are no symptoms until a bone breaks after a minor fall; back pain, a hunched posture or getting shorter can also be signs.",
+        "To protect your bones: eat calcium-rich food, get vitamin D, do weight-bearing, strength and balance exercise, reduce your risk of falls, do not smoke and limit alcohol.",
+        "Call an ambulance for severe pain after a fall or injury; get an urgent appointment if pain after a fall is not getting better."
+      ],
+      "videos": [
+        {
+          "id": "oR6jGCCNGdU",
+          "title": "What is osteoporosis?",
+          "channel": "Royal Osteoporosis Society",
+          "url": "https://www.youtube.com/watch?v=oR6jGCCNGdU"
+        }
+      ]
+    },
+    {
+      "id": "nhs-heart-failure",
+      "title": "Heart failure (NHS)",
+      "org": "NHS (UK)",
+      "source": "https://www.nhs.uk/conditions/heart-failure/",
+      "tags": [
+        "heart failure",
+        "breathless",
+        "swollen ankles",
+        "weight gain",
+        "tired",
+        "fluid",
+        "heart"
+      ],
+      "passages": [
+        "Heart failure means the heart is not pumping blood as well as it should. It does not mean the heart has stopped, and treatment helps.",
+        "Symptoms include breathlessness with activity or when lying down, tiredness, swollen ankles, legs or tummy, sudden weight gain, and coughing at night.",
+        "Take medicines as prescribed, weigh yourself regularly, stay active, have your flu vaccine, eat a balanced diet, stop smoking and cut down on alcohol.",
+        "Get an urgent appointment for new breathlessness lying down or sudden weight gain. Call an ambulance for severe difficulty breathing, blue or grey lips, or collapse."
+      ],
+      "videos": [
+        {
+          "id": "cUve-L3HfPY",
+          "title": "Heart failure – how do I live well with this condition?",
+          "channel": "British Heart Foundation",
+          "url": "https://www.youtube.com/watch?v=cUve-L3HfPY"
+        }
+      ]
+    },
+    {
+      "id": "nhs-af",
+      "title": "Atrial fibrillation (irregular heartbeat) (NHS)",
+      "org": "NHS (UK)",
+      "source": "https://www.nhs.uk/conditions/atrial-fibrillation/",
+      "tags": [
+        "atrial fibrillation",
+        "af",
+        "afib",
+        "irregular heartbeat",
+        "palpitations",
+        "pulse",
+        "heart racing"
+      ],
+      "passages": [
+        "Atrial fibrillation (AF) is an irregular heartbeat. Signs include an irregular pulse, palpitations, a heart rate over 100 beats a minute, tiredness, breathlessness and dizziness.",
+        "It can help to avoid triggers such as too much caffeine, stress, dehydration and lack of sleep, and to aim for 150 minutes of moderate activity a week.",
+        "See a doctor if palpitations keep happening. Call an ambulance for a fast or irregular heartbeat with chest pain, fainting, breathlessness, or stroke signs."
+      ],
+      "videos": [
+        {
+          "id": "ezTEc6GwLNs",
+          "title": "What is Atrial Fibrillation?",
+          "channel": "British Heart Foundation",
+          "url": "https://www.youtube.com/watch?v=ezTEc6GwLNs"
+        },
+        {
+          "id": "P_T8p8XHI8w",
+          "title": "Living with atrial fibrillation (AF) – Kim's story",
+          "channel": "British Heart Foundation",
+          "url": "https://www.youtube.com/watch?v=P_T8p8XHI8w"
+        }
+      ]
+    },
+    {
+      "id": "nhs-warfarin",
+      "title": "Warfarin: safe use (NHS)",
+      "org": "NHS (UK)",
+      "source": "https://www.nhs.uk/medicines/warfarin/",
+      "tags": [
+        "warfarin",
+        "blood thinner",
+        "anticoagulant",
+        "inr",
+        "bleeding",
+        "bruising",
+        "grapefruit",
+        "cranberry"
+      ],
+      "passages": [
+        "Warfarin is a blood thinner, usually taken once a day at the same time. Regular INR blood tests check that the dose is right.",
+        "If you miss a dose, take it when you remember that day; if not until the next day, skip it. Never take 2 doses together.",
+        "Many medicines interact with warfarin, including anti-inflammatory painkillers such as ibuprofen and aspirin, some antibiotics, antidepressants and statins. Avoid large amounts of alcohol, cranberry products and grapefruit juice, and talk to your clinic before big changes in green vegetables.",
+        "Get medical help urgently for blood in urine or stools, unexplained bruising or nosebleeds, coughing or vomiting blood, a head injury, or a sudden bad headache."
+      ],
+      "videos": []
+    },
+    {
+      "id": "nhs-metformin",
+      "title": "Metformin: how to take it (NHS)",
+      "org": "NHS (UK)",
+      "source": "https://www.nhs.uk/medicines/metformin/",
+      "tags": [
+        "metformin",
+        "diabetes medicine",
+        "glucophage",
+        "stomach upset",
+        "diarrhoea",
+        "sick day"
+      ],
+      "passages": [
+        "Metformin treats type 2 diabetes. Most people take it 1 to 3 times a day with food, and should limit alcohol.",
+        "Common side effects are feeling sick, diarrhoea, tummy pain and loss of appetite; they usually ease after a couple of weeks. Long-term use can lower vitamin B12.",
+        "Vomiting, diarrhoea or fever can cause dehydration while on metformin; talk to a pharmacist or doctor if this happens."
+      ],
+      "videos": []
+    },
+    {
+      "id": "nhs-statins",
+      "title": "Statins: what to know (NHS)",
+      "org": "NHS (UK)",
+      "source": "https://www.nhs.uk/medicines/statins/",
+      "tags": [
+        "statin",
+        "statins",
+        "atorvastatin",
+        "simvastatin",
+        "cholesterol",
+        "muscle pain",
+        "grapefruit"
+      ],
+      "passages": [
+        "Statins lower cholesterol and help prevent heart attacks and strokes. They are usually taken once a day, long term; talk to your doctor before stopping.",
+        "Common side effects include headache, feeling sick, tiredness and muscle pain. Tell your doctor about muscle pain - they may change the statin or the dose.",
+        "Avoid grapefruit and grapefruit juice, which can increase side effects. Statins can interact with other medicines, including warfarin and some antibiotics."
+      ],
+      "videos": []
+    },
+    {
+      "id": "nhs-amlodipine",
+      "title": "Amlodipine: how to take it (NHS)",
+      "org": "NHS (UK)",
+      "source": "https://www.nhs.uk/medicines/amlodipine/",
+      "tags": [
+        "amlodipine",
+        "blood pressure medicine",
+        "ankle swelling",
+        "dizzy",
+        "grapefruit",
+        "calcium channel blocker"
+      ],
+      "passages": [
+        "Amlodipine treats high blood pressure and angina and is taken once a day. Do not stop it suddenly without your doctor's advice.",
+        "Common side effects include swollen ankles, headache, dizziness and sleepiness. Do not drive if you feel dizzy or sleepy.",
+        "Do not have grapefruit or grapefruit juice, and limit alcohol. If you miss a dose, skip it and take the next one as usual - never take 2 doses together."
+      ],
+      "videos": []
+    },
+    {
+      "id": "nhs-dementia",
+      "title": "Dementia: early signs (NHS)",
+      "org": "NHS (UK)",
+      "source": "https://www.nhs.uk/conditions/dementia/symptoms-and-diagnosis/symptoms/",
+      "tags": [
+        "dementia",
+        "memory",
+        "forgetful",
+        "alzheimer",
+        "confusion",
+        "memory loss",
+        "forgetting"
+      ],
+      "passages": [
+        "Dementia is a group of symptoms caused by diseases that damage the brain, such as Alzheimer's disease. It is not a normal part of ageing.",
+        "Early signs include memory loss, trouble concentrating, struggling with familiar tasks, difficulty finding words, confusion about time or place, and mood changes.",
+        "Talk to a doctor sooner rather than later if you are worried about your memory or someone else's."
+      ],
+      "videos": [
+        {
+          "id": "aBCN26AUrjs",
+          "title": "Five Things You Should Know About Dementia",
+          "channel": "Alzheimer's Society",
+          "url": "https://www.youtube.com/watch?v=aBCN26AUrjs"
+        },
+        {
+          "id": "i5OstG4nNv0",
+          "title": "Welcome: The dementia guide",
+          "channel": "Alzheimer's Society",
+          "url": "https://www.youtube.com/watch?v=i5OstG4nNv0"
+        }
+      ]
+    },
+    {
+      "id": "nhs-constipation",
+      "title": "Constipation (NHS)",
+      "org": "NHS (UK)",
+      "source": "https://www.nhs.uk/conditions/constipation/",
+      "tags": [
+        "constipation",
+        "constipated",
+        "poo",
+        "bowel",
+        "fibre",
+        "laxative",
+        "straining"
+      ],
+      "passages": [
+        "Constipation means pooing less often than usual (fewer than 3 times a week) or finding it hard, with hard or lumpy stools.",
+        "Eat more fibre gradually, drink plenty of water, take a daily walk, and try resting your feet on a low stool on the toilet. It may take a few days to a few weeks to improve.",
+        "Ask a pharmacist about laxatives if this does not help. See a doctor if there is blood in your poo, weight loss you can't explain, or tummy pain."
+      ],
+      "videos": []
+    },
+    {
+      "id": "nhs-pressure-sores",
+      "title": "Pressure sores (pressure ulcers) (NHS)",
+      "org": "NHS (UK)",
+      "source": "https://www.nhs.uk/conditions/pressure-sores/",
+      "tags": [
+        "pressure sore",
+        "pressure ulcer",
+        "bed sore",
+        "skin",
+        "bedbound",
+        "heels",
+        "sitting long"
+      ],
+      "passages": [
+        "Pressure sores are damage to the skin and the tissue under it, usually over bony areas such as heels, hips and the tailbone, and are more likely if you have trouble moving.",
+        "Early signs are a discoloured patch that does not change colour when pressed, or a warm, spongy or hard patch, sometimes painful or itchy.",
+        "To prevent them: change position regularly, use special cushions or mattresses, check the skin every day, stay active and eat well.",
+        "Get an urgent appointment if the area is hot, swollen, leaking pus, very painful, or you have a high temperature."
+      ],
+      "videos": []
+    },
+    {
+      "id": "nhs-vitamin-d",
+      "title": "Vitamin D (NHS)",
+      "org": "NHS (UK)",
+      "source": "https://www.nhs.uk/conditions/vitamins-and-minerals/vitamin-d/",
+      "tags": [
+        "vitamin d",
+        "sunlight",
+        "supplement",
+        "bones",
+        "calcium",
+        "indoors"
+      ],
+      "passages": [
+        "Vitamin D helps keep bones, teeth and muscles healthy. Adults need 10 micrograms (400 IU) a day.",
+        "People who are rarely outdoors, live in a care home or cover most of their skin when outside should consider a 10 microgram supplement every day all year.",
+        "Do not take more than 100 micrograms (4,000 IU) a day, and ask your doctor if you have a medical condition that may affect this."
+      ],
+      "videos": []
+    },
+    {
+      "id": "who-ageing",
+      "title": "Ageing and health (WHO)",
+      "org": "World Health Organization",
+      "source": "https://www.who.int/news-room/fact-sheets/detail/ageing-and-health",
+      "tags": [
+        "ageing",
+        "aging",
+        "older adults",
+        "longevity",
+        "healthy ageing",
+        "frailty"
+      ],
+      "passages": [
+        "By 2030, 1 in 6 people in the world will be aged 60 or over, and the number of people aged 80 and over is expected to triple between 2020 and 2050.",
+        "Common conditions in older age include hearing loss, cataracts, back and neck pain, osteoarthritis, diabetes, depression and dementia; frailty, falls, incontinence, delirium and pressure sores are also common."
+      ],
+      "videos": []
     }
   ]
 }

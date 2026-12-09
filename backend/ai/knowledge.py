@@ -42,13 +42,14 @@ class Entry:
     source: str
     passages: tuple[str, ...]
     tags: tuple[str, ...]
+    videos: tuple[dict, ...] = ()
 
 
 @lru_cache(maxsize=1)
 def library() -> tuple[dict, list[Entry]]:
     raw = json.loads(DATA.read_text())
     entries = [
-        Entry(e["id"], e["title"], e["org"], e["source"], tuple(e["passages"]), tuple(e.get("tags", [])))
+        Entry(e["id"], e["title"], e["org"], e["source"], tuple(e["passages"]), tuple(e.get("tags", [])), tuple(e.get("videos", [])))
         for e in raw["entries"]
     ]
     return {"about": raw.get("about", ""), "checked": raw.get("checked", "")}, entries
@@ -105,3 +106,31 @@ def as_search_results(entries: list[Entry]) -> list[dict]:
         }
         for e in entries
     ]
+
+
+def videos_for(sources: list[str], limit: int = 2) -> list[dict]:
+    """Explainer videos (official health-organisation channels) for the cited source pages."""
+    _, entries = library()
+    by_source = {e.source: e for e in entries}
+    out, seen = [], set()
+    for src in sources:
+        e = by_source.get(src)
+        for v in (e.videos if e else ()):
+            if v["id"] not in seen:
+                seen.add(v["id"])
+                out.append({**v, "topic": e.title})
+    return out[:limit]
+
+
+def for_medicine(name: str) -> Entry | None:
+    """The library page for a medicine, matched on its name (e.g. 'Warfarin 3mg')."""
+    words = _tokens(name)
+    if not words:
+        return None
+    _, entries = library()
+    for e in entries:
+        keys = {t.lower() for t in e.tags} | set(_tokens(e.title))
+        if words[0] in keys or any(w in keys for w in words[:2]):
+            if "/medicines/" in e.source:
+                return e
+    return None

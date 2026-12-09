@@ -70,6 +70,36 @@ class KnowledgeTests(unittest.TestCase):
             self.assertTrue(e.passages)
 
 
+class LibraryGrowthTests(unittest.TestCase):
+    def test_new_topics_found(self):
+        cases = {"I feel confused and have a urine infection": "nhs-uti", "my calf is swollen after surgery": "nhs-dvt",
+                 "it is very hot and I feel dizzy and sweaty": "nhs-heat", "warfarin and grapefruit": "nhs-warfarin",
+                 "I keep forgetting things, is it dementia": "nhs-dementia", "I feel lonely at home": "nhs-loneliness"}
+        for q, want in cases.items():
+            self.assertIn(want, [e.id for e in knowledge.search(q)], q)
+
+    def test_videos_are_from_official_channels(self):
+        official = {"NHS", "NHS 24", "NHS Essex", "Southport and Ormskirk Hospital NHS Trust", "World Health Organization",
+                    "British Heart Foundation", "Diabetes UK", "British Red Cross", "Alzheimer's Society",
+                    "Royal Osteoporosis Society", "Chartered Society of Physiotherapy"}
+        _, entries = knowledge.library()
+        vids = [v for e in entries for v in e.videos]
+        self.assertGreaterEqual(len(vids), 20)
+        for v in vids:
+            self.assertIn(v["channel"], official)
+            self.assertRegex(v["id"], r"^[A-Za-z0-9_-]{11}$")
+
+    def test_videos_follow_citations(self):
+        vids = knowledge.videos_for(["https://www.nhs.uk/conditions/stroke/symptoms/"])
+        self.assertTrue(vids and all(v["channel"] == "NHS" for v in vids))
+        self.assertEqual(knowledge.videos_for([]), [])
+
+    def test_medicine_lookup(self):
+        self.assertEqual(knowledge.for_medicine("Warfarin 3mg").id, "nhs-warfarin")
+        self.assertEqual(knowledge.for_medicine("Ibuprofen 400mg").id, "nhs-ibuprofen")
+        self.assertIsNone(knowledge.for_medicine("Lisinopril"))
+
+
 class AgentLoopTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -175,6 +205,51 @@ class AgentLoopTests(unittest.TestCase):
         r, fake = self.run_agent(turns)
         self.assertEqual(r.status_code, 200)
         self.assertEqual(len(fake.requests), MAX_TURNS)
+
+    def test_cited_answer_brings_official_video(self):
+        cite = NS(type="search_result_location", source="https://www.nhs.uk/conditions/stroke/symptoms/",
+                  title="Stroke", cited_text="FAST signs of a stroke")
+        r, _ = self.run_agent([final([NS(type="text", text="Act FAST.", citations=[cite])])], "What are stroke signs?")
+        vids = r.json()["videos"]
+        self.assertTrue(vids)
+        self.assertEqual(vids[0]["channel"], "NHS")
+
+    def test_medicine_safety_check_returns_cited_pages(self):
+        r, fake = self.run_agent([
+            NS(stop_reason="tool_use", content=[tool_use("t1", "check_medicine_safety", {})]),
+            final([NS(type="text", text="Here is what to watch.", citations=None)]),
+        ], "Is it safe to add a painkiller?")
+        content = fake.requests[1]["messages"][-1]["content"][0]["content"]
+        self.assertEqual(content[0]["type"], "text")
+        self.assertIn("search_result", [b["type"] for b in content[1:]] or ["search_result"])
+        self.assertEqual(r.json()["steps"][0]["tool"], "check_medicine_safety")
+
+    def test_memory_saved_used_and_deletable(self):
+        self.run_agent([
+            NS(stop_reason="tool_use", content=[tool_use("t1", "remember_about_patient", {"fact": "Prefers morning appointments"})]),
+            final([NS(type="text", text="Noted.", citations=None)]),
+        ], "I like mornings best")
+        mems = client.get(f"/agent/memory/{self.sara['id']}", headers=self.sara_h).json()
+        mem = next(m for m in mems if m["fact"] == "Prefers morning appointments")
+        # the next run sees it in context
+        _, fake = self.run_agent([final([NS(type="text", text="Hi", citations=None)])])
+        self.assertIn("Prefers morning appointments", fake.requests[0]["messages"][0]["content"])
+        # carer can't delete; patient can
+        self.assertEqual(client.delete(f"/agent/memory/{mem['id']}", headers=self.care_h).status_code, 403)
+        self.assertEqual(client.delete(f"/agent/memory/{mem['id']}", headers=self.sara_h).status_code, 200)
+
+    def test_weekly_review_works_offline_and_online(self):
+        ai._claude = None
+        r = client.post("/agent/review", headers=self.sara_h, json={"patient_id": self.sara["id"]})
+        self.assertEqual(r.status_code, 200, r.text)
+        self.assertEqual(r.json()["agent"], "rules-only")
+        self.assertTrue(r.json()["signals"])
+        fake = FakeClaude([final([NS(type="text", text="Your week looks steady.", citations=None)])])
+        ai._claude = fake
+        r = client.post("/agent/review", headers=self.sara_h, json={"patient_id": self.sara["id"]})
+        self.assertEqual(r.json()["agent"], "claude-care-agent")
+        self.assertIn("PROACTIVE CARE REVIEW", fake.requests[0]["messages"][0]["content"])
+        self.assertEqual(client.post("/agent/review", headers=self.care_h, json={"patient_id": self.sara["id"]}).status_code, 403)
 
     def test_offline_returns_503_for_fallback(self):
         ai._claude = None

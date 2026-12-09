@@ -28,7 +28,74 @@ const KIND = {
   evidence: { color: "var(--chart-5)", bg: "var(--color-surface-muted)" },
   proposal: { color: "var(--color-warning-text)", bg: "var(--color-warning-subtle)" },
   emergency: { color: "var(--color-danger-text)", bg: "var(--color-danger-subtle)" },
+  memory: { color: "var(--color-secondary)", bg: "var(--color-secondary-subtle)" },
 };
+
+// Official explainer video: thumbnail first, the player loads only when tapped.
+function VideoCard({ v }) {
+  const [play, setPlay] = useState(false);
+  return (
+    <div style={{ minWidth: 0 }}>
+      <div style={{ position: "relative", aspectRatio: "16 / 9", borderRadius: 12, overflow: "hidden", background: "#000" }}>
+        {play ? (
+          <iframe
+            src={`https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0`}
+            title={v.title}
+            allow="autoplay; encrypted-media; picture-in-picture"
+            allowFullScreen
+            style={{ position: "absolute", inset: 0, width: "100%", height: "100%", border: 0 }}
+          />
+        ) : (
+          <button type="button" onClick={() => setPlay(true)} aria-label={`Play video: ${v.title}`}
+            style={{ position: "absolute", inset: 0, width: "100%", height: "100%", border: 0, padding: 0, cursor: "pointer", background: "transparent" }}>
+            <img src={`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`} alt="" loading="lazy"
+              style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+            <span style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%,-50%)", width: 64, height: 64,
+              borderRadius: "50%", background: "rgba(0,0,0,.65)", color: "#fff", display: "grid", placeItems: "center", fontSize: 26 }}>▶</span>
+          </button>
+        )}
+      </div>
+      <div style={{ fontWeight: 700, fontSize: 14, marginTop: 8 }}>{v.title}</div>
+      <div className="muted" style={{ fontSize: 12.5 }}>
+        Video by <strong>{v.channel}</strong> ·{" "}
+        <a href={v.url} target="_blank" rel="noreferrer">open on YouTube</a>
+      </div>
+    </div>
+  );
+}
+
+function Videos({ videos }) {
+  if (!videos?.length) return null;
+  return (
+    <div className="card">
+      <h2 className="card-title" style={{ marginBottom: 4 }}>🎬 Watch a short explainer</h2>
+      <p className="muted" style={{ fontSize: 12.5, marginTop: 0 }}>
+        From official health organisations, matched to the sources above.
+      </p>
+      <div style={{ display: "grid", gap: 16, gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", marginTop: 10 }}>
+        {videos.map((v) => <VideoCard key={v.id} v={v} />)}
+      </div>
+    </div>
+  );
+}
+
+function Memories({ items, onForget }) {
+  if (!items.length) return null;
+  return (
+    <details className="card">
+      <summary style={{ cursor: "pointer", fontWeight: 700 }}>🧠 What Sanadi remembers about you ({items.length})</summary>
+      <p className="muted" style={{ fontSize: 12.5 }}>Used to make answers fit you. Only you can remove these.</p>
+      <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 8 }}>
+        {items.map((m) => (
+          <li key={m.id} className="row between" style={{ gap: 10, alignItems: "center" }}>
+            <span style={{ minWidth: 0 }}>{m.fact}</span>
+            <button type="button" className="btn ghost sm" onClick={() => onForget(m)} aria-label={`Forget: ${m.fact}`}>Forget</button>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
 
 // Reply text with [n] turned into links to the numbered sources.
 function CitedText({ text }) {
@@ -51,7 +118,7 @@ function CitedText({ text }) {
   ));
 }
 
-function Sources({ sources }) {
+function Sources({ sources, related }) {
   if (!sources?.length)
     return (
       <p className="muted" style={{ fontSize: 12.5, marginTop: 12 }}>
@@ -60,7 +127,7 @@ function Sources({ sources }) {
     );
   return (
     <div style={{ marginTop: 14, borderTop: "1px solid var(--color-border)", paddingTop: 12 }}>
-      <div className="card-sub" style={{ fontWeight: 700, marginBottom: 6 }}>📚 Sources</div>
+      <div className="card-sub" style={{ fontWeight: 700, marginBottom: 6 }}>{related ? "📚 Related guidance" : "📚 Sources"}</div>
       <ol style={{ margin: 0, paddingLeft: 20, display: "grid", gap: 8 }}>
         {sources.map((s) => (
           <li key={s.n} id={`source-${s.n}`} style={{ fontSize: 13.5 }}>
@@ -125,11 +192,49 @@ export default function CareCoordinator() {
   const [agent, setAgent] = useState(null); // Claude care agent answer
   const [pending, setPending] = useState([]); // proposals waiting for the patient
   const [busyId, setBusyId] = useState(null);
+  const [memories, setMemories] = useState([]);
+  const [signals, setSignals] = useState(null);
 
+  const loadMemories = () => api.agentMemory(user.id).then(setMemories).catch(() => {});
   useEffect(() => {
     if (user?.role !== "patient") return;
     api.agentActions(user.id).then(setPending).catch(() => {});
-  }, [user?.id, user?.role]);
+    loadMemories();
+  }, [user?.id, user?.role]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  function showAgent(res) {
+    setAgent(res);
+    if (res.proposals?.length)
+      setPending((list) => [...res.proposals, ...list.filter((a) => !res.proposals.some((p) => p.id === a.id))]);
+    if (res.steps?.some((s) => s.kind === "memory")) loadMemories();
+  }
+
+  async function reviewWeek() {
+    if (running) return;
+    setRunning(true);
+    setError("");
+    setResult(null);
+    setAgent(null);
+    try {
+      const res = await api.agentReview(user.id);
+      setSignals(res.signals || []);
+      showAgent(res);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setRunning(false);
+    }
+  }
+
+  async function forget(m) {
+    try {
+      await api.agentForget(m.id);
+      setMemories((list) => list.filter((x) => x.id !== m.id));
+      toast.success("Forgotten");
+    } catch (err) {
+      toast.error(err.message);
+    }
+  }
 
   async function decide(action, yes) {
     setBusyId(action.id);
@@ -153,12 +258,10 @@ export default function CareCoordinator() {
     setResult(null);
     setSteps([]);
     setAgent(null);
+    setSignals(null);
     try {
       try {
-        const res = await api.agentRun(user.id, message.trim());
-        setAgent(res);
-        if (res.proposals?.length)
-          setPending((list) => [...res.proposals, ...list.filter((a) => !res.proposals.some((p) => p.id === a.id))]);
+        showAgent(await api.agentRun(user.id, message.trim()));
         return;
       } catch (err) {
         // Agent offline (no Claude key) → fall back to the rule-based coordinator.
@@ -251,9 +354,14 @@ export default function CareCoordinator() {
           <span className="muted" style={{ fontSize: 12 }}>
             Prototype · synthetic data · decision-support only
           </span>
-          <button className="btn" disabled={running}>
-            {running ? "Coordinating…" : "▸ Run Coordinator"}
-          </button>
+          <div className="row wrap" style={{ gap: 8 }}>
+            <button type="button" className="btn ghost" disabled={running} onClick={reviewWeek}>
+              🗓️ Review my week
+            </button>
+            <button className="btn" disabled={running}>
+              {running ? "Coordinating…" : "▸ Run Coordinator"}
+            </button>
+          </div>
         </div>
       </form>
 
@@ -275,11 +383,29 @@ export default function CareCoordinator() {
           <motion.div className="card" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
             style={{ borderLeft: "4px solid var(--color-primary)" }}>
             <div className="card-sub" style={{ color: color["primary"], fontWeight: 700, marginBottom: 8 }}>
-              Sanadi care agent · answers checked against WHO / NHS guidance
+              {agent.agent === "rules-only"
+                ? "Sanadi care review · AI offline, based on your record"
+                : "Sanadi care agent · answers checked against WHO / NHS guidance"}
             </div>
             <div className="lead"><CitedText text={agent.reply} /></div>
-            <Sources sources={agent.sources} />
+            <Sources sources={agent.sources} related={agent.agent === "rules-only"} />
           </motion.div>
+
+          {signals && (
+            <div className="card">
+              <h2 className="card-title" style={{ marginBottom: 8 }}>What it spotted this week</h2>
+              <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 8 }}>
+                {signals.map((sg) => (
+                  <li key={sg.key} style={{ display: "flex", gap: 10, alignItems: "start" }}>
+                    <span aria-hidden="true">{sg.icon}</span>
+                    <span style={{ fontWeight: sg.level === "attention" ? 600 : 400 }}>{sg.text}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <Videos videos={agent.videos} />
 
           {agent.steps?.length > 0 && (
             <div className="card">
@@ -315,6 +441,8 @@ export default function CareCoordinator() {
           ))}
         </div>
       )}
+
+      {user?.role === "patient" && <Memories items={memories} onForget={forget} />}
 
       {result && (
         <>

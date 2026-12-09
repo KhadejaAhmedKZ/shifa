@@ -88,6 +88,9 @@ export const api = {
   // AI Care Coordinator (agentic — plans & executes multi-step care from one message)
   // Care agent (Claude with tools + cited guidance + approve-before-acting)
   agentRun: (patient_id, message) => request("/agent/run", { method: "POST", body: { patient_id, message } }),
+  agentReview: (patient_id) => request("/agent/review", { method: "POST", body: { patient_id } }),
+  agentMemory: (patient_id) => request(`/agent/memory/${patient_id}`),
+  agentForget: (id) => request(`/agent/memory/${id}`, { method: "DELETE" }),
   agentActions: (patient_id) => request(`/agent/actions/${patient_id}`),
   agentConfirm: (id) => request(`/agent/actions/${id}/confirm`, { method: "POST" }),
   agentDecline: (id) => request(`/agent/actions/${id}/decline`, { method: "POST" }),
