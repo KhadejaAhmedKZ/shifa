@@ -26,6 +26,7 @@ from sqlalchemy import select
 from backend.database import SessionLocal
 from backend.models import (
     AccessLog,
+    AgentAction,
     Appointment,
     BodyAssessment,
     CareLink,
@@ -60,6 +61,7 @@ OWNED_BY_PATIENT = {
     "escalation_id": Escalation,
     "event_id": EmergencyEvent,
     "checkin_id": CheckIn,
+    "action_id": AgentAction,
 }
 
 LOG_EVERY = timedelta(minutes=10)

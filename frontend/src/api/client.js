@@ -67,7 +67,11 @@ async function request(path, { method = "GET", body, token } = {}) {
   if (res.status === 401 && auth && !path.startsWith("/patients/login")) {
     window.dispatchEvent(new Event(SESSION_EXPIRED));
   }
-  if (!res.ok) throw errorFrom(res, data);
+  if (!res.ok) {
+    const err = errorFrom(res, data);
+    err.status = res.status;
+    throw err;
+  }
   return data;
 }
 
@@ -82,6 +86,11 @@ export const api = {
   assistantChat: (payload) => request("/chat/assistant", { method: "POST", body: payload }),
 
   // AI Care Coordinator (agentic — plans & executes multi-step care from one message)
+  // Care agent (Claude with tools + cited guidance + approve-before-acting)
+  agentRun: (patient_id, message) => request("/agent/run", { method: "POST", body: { patient_id, message } }),
+  agentActions: (patient_id) => request(`/agent/actions/${patient_id}`),
+  agentConfirm: (id) => request(`/agent/actions/${id}/confirm`, { method: "POST" }),
+  agentDecline: (id) => request(`/agent/actions/${id}/decline`, { method: "POST" }),
   coordinatorRun: (patient_id, message) =>
     request("/coordinator/run", { method: "POST", body: { patient_id, message } }),
   coordinatorConfirm: (patient_id, action, department, reason) =>

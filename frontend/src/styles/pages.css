@@ -588,3 +588,7 @@
 .longevity-card .lc-tag { justify-self: start; background: rgba(255,255,255,.25); border-radius: 999px; padding: 2px 10px; font-size: .72rem; font-weight: 800; letter-spacing: .03em; }
 .bodymap-shell.monitor-shell { grid-template-columns: minmax(280px, 1.3fr) 320px; }
 @media (max-width: 1080px) { .bodymap-shell.monitor-shell { grid-template-columns: minmax(0, 1fr); } }
+
+/* Care agent citations */
+.cite { font-weight: 700; color: var(--color-primary); text-decoration: none; padding: 0 1px; }
+.cite:hover, .cite:focus-visible { text-decoration: underline; }

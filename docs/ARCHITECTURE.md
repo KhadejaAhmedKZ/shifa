@@ -138,6 +138,18 @@ AI calls: provider fallback, then offline text. API errors return plain-language
 `detail` messages that the client shows as-is. Session expiry triggers one
 `session-expired` event, not a cascade of errors.
 
+### Care agent (tools, cited guidance, approval)
+
+`POST /agent/run` (patients only) runs `backend/agents/care_agent.py`: Claude in a tool-use loop (at most 8 rounds) on the Messages API.
+
+- **Read tools** see only the signed-in patient (the server binds the patient id, never the model): medicines and missed doses, visits, check-in trend against the personal baseline, symptoms, labs, rehab progress, risk score.
+- **Reference library (RAG):** `search_medical_guidance` ranks `backend/data/medical_guidance.json` (15 short summaries of WHO, NHS and American Heart Association pages, each linked to its source) with BM25 in `backend/ai/knowledge.py`. Hits go back to Claude as `search_result` blocks with citations on, so health statements in the reply carry `[n]` markers that link to the source and quoted passage. If nothing matches, the agent says it has no vetted source.
+- **Approve before acting:** `propose_*` tools (book a visit, message the carer, ask the doctor for a review, log a symptom) only save a pending `AgentAction`. The patient confirms or declines it (`/agent/actions/{id}/confirm|decline`); carers and doctors cannot.
+- **Emergencies** skip approval: the offline keyword screen and the `emergency_alert` tool alert carers at once, and the reply points to 998.
+- **Fallback:** with no Claude key (503) or an older backend (404), the page uses the rule-based `/coordinator/run`.
+
+The library summaries should be reviewed by a clinician before real-world use.
+
 ---
 
 ## 4. Scale and reliability

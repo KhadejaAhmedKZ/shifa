@@ -1,0 +1,195 @@
+{
+  "about": "Sanadi AI's built-in reference library. Short summaries, written in plain language for this app, of public guidance from the WHO, the NHS and the American Heart Association. Each entry links to its source and the date it was checked. UK pages mention 999 / NHS 111; in the UAE the ambulance number is 998. These summaries should be reviewed by a clinician before real-world use.",
+  "checked": "2026-12-10",
+  "entries": [
+    {
+      "id": "who-falls",
+      "title": "Falls in older adults: risks and proven prevention (WHO)",
+      "org": "World Health Organization",
+      "source": "https://www.who.int/news-room/fact-sheets/detail/falls",
+      "tags": ["fall", "falls", "balance", "fall risk", "older adults", "prevention", "dizziness", "home safety", "tai chi"],
+      "passages": [
+        "Older adults are the group most affected by falls: about 71% of the estimated 842,000 fall deaths worldwide in 2023 were in people aged 60 and over.",
+        "Fall risk in older age rises with weaker balance, strength or walking, poorer vision or memory, and medicines or conditions that cause dizziness or low blood pressure. Unsafe stairs, poor lighting and slippery floors add to the risk.",
+        "Exercise that challenges balance and builds functional strength is the best-proven way to prevent falls; Tai Chi is another option. In trials, exercise programmes cut the rate of falls by about 23%.",
+        "For people already at higher risk, checking the home for hazards and fixing them reduced falls by about 38% in trials. A review of medicines that raise fall risk, and attention to eyesight, footwear, dizziness and low blood pressure on standing, are also recommended.",
+        "People who fall repeatedly or are at high risk should have an individual assessment covering several risk factors. Vitamin D should not be given to everyone just to prevent falls; it is for people with a proven deficiency."
+      ]
+    },
+    {
+      "id": "nhs-falls",
+      "title": "What to do after a fall, and preventing falls at home (NHS)",
+      "org": "NHS (UK)",
+      "source": "https://www.nhs.uk/conditions/falls/",
+      "tags": ["fall", "fell", "falls", "get up", "can't get up", "hip", "head injury", "home safety", "footwear", "rugs"],
+      "passages": [
+        "After a fall, stay calm and check for pain or injury. If you can get up, do it slowly: roll onto your side, get onto your hands and knees, and use something sturdy to pull yourself up, then sit and rest.",
+        "If you cannot get up, call for help using a phone or personal alarm, or shout or bang on the floor. Keep warm, keep gently moving your arms and legs, and change position about every 30 minutes.",
+        "Call an ambulance if the person may have hurt their head, back, neck or hip, or cannot get up. Do not try to lift them yourself. See a doctor after any fall, or if you are worried about your balance.",
+        "To prevent falls: be active every day and do strength and balance exercises at least twice a week; wear well-fitting non-slip shoes; use rails, a non-slip bath mat and a personal alarm; remove clutter, loose rugs and wires; have regular eye and hearing tests; and ask a pharmacist whether any medicine affects your balance."
+      ]
+    },
+    {
+      "id": "nhs-activity-65",
+      "title": "Physical activity for adults aged 65 and over (NHS)",
+      "org": "NHS (UK)",
+      "source": "https://www.nhs.uk/live-well/exercise/physical-activity-guidelines-older-adults/",
+      "tags": ["exercise", "activity", "walking", "minutes", "strength", "balance", "sitting", "older adults", "fitness"],
+      "passages": [
+        "Adults aged 65 and over should be active every day, even if it is only light activity such as household tasks or slow walking.",
+        "Aim for 150 minutes a week of moderate activity (you can talk but not sing), or 75 minutes of vigorous activity, or a mix of both.",
+        "Do activities that improve strength, balance and flexibility on at least 2 days a week, for example yoga, tai chi, resistance bands, carrying shopping or heavy gardening.",
+        "Cut down on time spent sitting or lying down and break up long periods of sitting with some movement. If you have been inactive or have a health condition, talk to your doctor before starting."
+      ]
+    },
+    {
+      "id": "nhs-knee-recovery",
+      "title": "Recovering from a knee replacement (NHS)",
+      "org": "NHS (UK)",
+      "source": "https://www.nhs.uk/conditions/knee-replacement/recovery/",
+      "tags": ["knee", "knee replacement", "surgery", "recovery", "crutches", "walking aid", "physiotherapy", "driving", "swelling", "rehab"],
+      "passages": [
+        "Most people go home 1 to 4 days after a knee replacement, once they can move around safely with crutches. Physiotherapists help you start walking soon after the operation.",
+        "Start with crutches or a walking frame, move to one crutch and then a stick as you gain confidence, and try walking without an aid from about 6 weeks if you feel ready.",
+        "Doing the physiotherapist's exercises early helps long-term strength and movement. Keep the leg raised when you can to reduce swelling, and wear compression stockings, usually for at least 6 weeks.",
+        "For the first 6 weeks avoid crossing your legs, twisting, kneeling and long periods of standing, and do not put a pillow under the knee. Avoid heavy tasks such as vacuuming or carrying shopping for about 3 months.",
+        "Wait at least 6 weeks before driving after a total knee replacement (3 weeks after a partial one) and check with your doctor first. Most people return to normal activities in about 6 to 12 weeks; full recovery can take several months or longer. A follow-up appointment is usually around 6 weeks after surgery."
+      ]
+    },
+    {
+      "id": "nhs-osteoarthritis",
+      "title": "Osteoarthritis of the knee: symptoms and self-care (NHS)",
+      "org": "NHS (UK)",
+      "source": "https://www.nhs.uk/conditions/osteoarthritis/",
+      "tags": ["knee pain", "arthritis", "osteoarthritis", "stiffness", "joint pain", "weight", "exercise"],
+      "passages": [
+        "Osteoarthritis commonly affects the knees and causes joint pain, stiffness and difficulty moving the joint; some people have swelling or a grating sound when the joint moves.",
+        "Regular exercise helps mild symptoms, and a structured programme with a physiotherapist is used for more severe symptoms. Losing weight, if overweight, reduces strain on the knees. Suitable footwear and aids for daily tasks also help.",
+        "See a doctor if joint symptoms persist, so the cause can be confirmed and treatment prescribed. Morning stiffness lasting more than 30 minutes may point to a different condition."
+      ]
+    },
+    {
+      "id": "nhs-stroke",
+      "title": "Stroke warning signs: act FAST (NHS)",
+      "org": "NHS (UK)",
+      "source": "https://www.nhs.uk/conditions/stroke/symptoms/",
+      "tags": ["stroke", "face drooping", "arm weakness", "slurred speech", "numbness", "emergency", "FAST", "confusion"],
+      "passages": [
+        "FAST signs of a stroke: Face may droop on one side; Arms - the person may not be able to lift both arms; Speech may be slurred or confused; Time - call an ambulance straight away if you see any of these.",
+        "Other stroke signs include sudden weakness or numbness on one side of the body, loss of sight or blurred vision, difficulty finding words, confusion, dizziness or falling, and a sudden severe headache.",
+        "Get emergency help even if the symptoms go away after a short time, or if you had stroke signs in the last 24 hours. Do not drive yourself to hospital."
+      ]
+    },
+    {
+      "id": "nhs-heart-attack",
+      "title": "Heart attack symptoms and what to do (NHS)",
+      "org": "NHS (UK)",
+      "source": "https://www.nhs.uk/conditions/heart-attack/symptoms/",
+      "tags": ["heart attack", "chest pain", "chest tightness", "shortness of breath", "sweating", "aspirin", "emergency", "arm pain", "jaw pain"],
+      "passages": [
+        "Heart attack symptoms include chest pain that feels tight, crushing or squeezing and may spread to the arms, neck or jaw; shortness of breath; feeling sick; sweating; and pale or grey skin.",
+        "Call an ambulance immediately for tight or squeezing chest pain, chest pain spreading to the arms, neck or jaw, severe difficulty breathing, or if someone collapses. Do not drive yourself to hospital.",
+        "While waiting for help, sit and rest with your back supported. If you have aspirin and are not allergic to it, the NHS advises taking a 300mg dose. Use GTN spray if it has been prescribed for angina."
+      ]
+    },
+    {
+      "id": "nhs-blood-pressure",
+      "title": "High blood pressure: readings, symptoms and lifestyle (NHS)",
+      "org": "NHS (UK)",
+      "source": "https://www.nhs.uk/conditions/high-blood-pressure-hypertension/",
+      "tags": ["blood pressure", "hypertension", "high blood pressure", "salt", "reading", "mmhg", "home monitor"],
+      "passages": [
+        "A blood pressure reading of 140/90 or higher taken at a clinic, or 135/85 or higher taken at home, is usually considered high.",
+        "High blood pressure usually has no symptoms, so regular checks are the only way to know. Rarely it causes headaches, blurred vision or chest pain.",
+        "Lifestyle steps that help: cut down on salt, eat a balanced diet, be active for at least 150 minutes a week, lose weight if overweight, keep alcohol to 14 units a week or less, limit caffeine, and do not smoke."
+      ]
+    },
+    {
+      "id": "who-hypertension",
+      "title": "Hypertension key facts (WHO)",
+      "org": "World Health Organization",
+      "source": "https://www.who.int/news-room/fact-sheets/detail/hypertension",
+      "tags": ["blood pressure", "hypertension", "salt", "medicine", "adherence", "risk factors"],
+      "passages": [
+        "Hypertension is diagnosed when readings on two different days show systolic pressure of 140 mmHg or more and/or diastolic pressure of 90 mmHg or more.",
+        "Risk rises with too much salt, too few fruits and vegetables, inactivity, tobacco, alcohol and excess weight, and with age over 65, family history, diabetes or kidney disease.",
+        "To prevent and control it, the WHO advises eating less than 5 grams of salt a day (about 2 grams of sodium), at least 150 minutes of moderate activity a week, muscle strengthening on 2 or more days, and a healthy weight.",
+        "Take blood pressure medicines exactly as prescribed - do not skip or share them - attend follow-up appointments, and check your blood pressure regularly."
+      ]
+    },
+    {
+      "id": "who-diabetes",
+      "title": "Type 2 diabetes: complications, prevention and care (WHO)",
+      "org": "World Health Organization",
+      "source": "https://www.who.int/news-room/fact-sheets/detail/diabetes",
+      "tags": ["diabetes", "type 2 diabetes", "blood sugar", "glucose", "feet", "eyes", "kidneys", "metformin"],
+      "passages": [
+        "Over time, type 2 diabetes can damage blood vessels and nerves, raising the risk of heart attack, stroke and kidney failure, causing vision loss, and leading to foot ulcers that may result in amputation.",
+        "A healthy weight, about 150 minutes of moderate exercise a week, a diet low in sugar and saturated fat, and not smoking help prevent or delay type 2 diabetes.",
+        "Management centres on a healthy lifestyle; some people also need medicines such as metformin or insulin, and often blood pressure medicines and statins. Regular foot care, kidney checks and eye examinations are part of ongoing care."
+      ]
+    },
+    {
+      "id": "nhs-hypo",
+      "title": "Low blood sugar (hypo): signs and treatment (NHS)",
+      "org": "NHS (UK)",
+      "source": "https://www.nhs.uk/conditions/low-blood-sugar-hypoglycaemia/",
+      "tags": ["hypo", "hypoglycaemia", "low blood sugar", "diabetes", "shaking", "sweating", "glucose", "dizzy", "confused"],
+      "passages": [
+        "Low blood sugar (a 'hypo') is a level below 4 mmol/L. Signs include hunger, sweating, shaking, dizziness, tingling lips, a fast heartbeat, tiredness, blurred vision and confusion.",
+        "To treat a hypo: have a fast-acting sugary drink or snack, such as a small glass of fruit juice or a non-diet fizzy drink, or 5 glucose tablets. Recheck after 10 to 15 minutes, and repeat if still below 4 mmol/L.",
+        "Once you feel better and your level is above 4 mmol/L, eat a slower-acting snack such as biscuits or a sandwich, or your next meal.",
+        "If someone is unconscious, do not give them food or drink: put them in the recovery position and call an ambulance unless glucagon is available and they recover within 10 minutes."
+      ]
+    },
+    {
+      "id": "nhs-paracetamol",
+      "title": "Paracetamol for adults: safe dosing (NHS)",
+      "org": "NHS (UK)",
+      "source": "https://www.nhs.uk/medicines/paracetamol-for-adults/",
+      "tags": ["paracetamol", "acetaminophen", "panadol", "painkiller", "pain relief", "dose", "overdose", "liver"],
+      "passages": [
+        "The usual adult dose is one or two 500mg tablets at a time, at least 4 hours apart, with no more than 8 tablets (4g) in 24 hours.",
+        "Do not take other medicines that also contain paracetamol, such as some cold and flu remedies, at the same time. Do not take it for more than 3 days without a doctor's advice.",
+        "People weighing under 50kg, or with liver or kidney problems, or who drink heavily, may need a lower dose - check with a pharmacist or doctor.",
+        "If you have taken more than the recommended dose, get medical advice urgently even if you feel well, because paracetamol can damage the liver."
+      ]
+    },
+    {
+      "id": "nhs-ibuprofen",
+      "title": "Ibuprofen for adults: dosing and who should check first (NHS)",
+      "org": "NHS (UK)",
+      "source": "https://www.nhs.uk/medicines/ibuprofen-for-adults/",
+      "tags": ["ibuprofen", "brufen", "nsaid", "painkiller", "anti-inflammatory", "stomach", "kidney", "blood thinner", "dose"],
+      "passages": [
+        "Take ibuprofen with or after food. For 200mg tablets the usual adult dose is 1 or 2 up to 3 times a day, at least 4 hours apart, no more than 6 tablets (1,200mg) in 24 hours. Use the lowest dose for the shortest time.",
+        "Check with a doctor or pharmacist before taking ibuprofen if you have or had a stomach ulcer, have asthma, heart, liver or kidney disease, have had a stroke, or take blood thinners such as warfarin, steroids, antidepressants or blood pressure medicines.",
+        "Rare but serious side effects include stomach bleeding (black, tar-like stools or vomiting blood), kidney problems (swollen ankles, blood in urine) and severe allergic reactions. They are more likely at high doses or with long-term use."
+      ]
+    },
+    {
+      "id": "nhs-dehydration",
+      "title": "Dehydration: signs and what to do (NHS)",
+      "org": "NHS (UK)",
+      "source": "https://www.nhs.uk/conditions/dehydration/",
+      "tags": ["dehydration", "thirst", "drink", "water", "fluids", "dark urine", "dizzy", "heat", "older adults"],
+      "passages": [
+        "Signs of dehydration include thirst, headache, dizziness, tiredness, a dry mouth, and dark, strong-smelling urine passed less often.",
+        "Older adults are more at risk, especially with diabetes, vomiting or diarrhoea, hot weather, fever, or water tablets (diuretics). They should drink regularly; water-rich foods such as soup or melon also help.",
+        "Get urgent medical advice for unusual drowsiness, dizziness on standing that does not go away, very little or very dark urine, or a fast heart rate or breathing. Call an ambulance for confusion, difficulty breathing, or pale, grey or blotchy skin."
+      ]
+    },
+    {
+      "id": "aha-heart-rate",
+      "title": "Resting heart rate and checking your pulse (American Heart Association)",
+      "org": "American Heart Association",
+      "source": "https://www.heart.org/en/healthy-living/fitness/fitness-basics/target-heart-rates",
+      "tags": ["heart rate", "pulse", "resting heart rate", "bpm", "beats per minute", "check-in"],
+      "passages": [
+        "For most adults, a normal resting heart rate is 60 to 100 beats per minute; very fit people can be as low as 40.",
+        "To check your pulse, place two fingertips on the inside of your wrist on the thumb side, count the beats for 30 seconds and multiply by 2.",
+        "Stress, anxiety, activity and some medicines change heart rate. People with a heart condition or on heart medicines should ask their care team what rate is right for them."
+      ]
+    }
+  ]
+}

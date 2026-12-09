@@ -1,6 +1,6 @@
 import { color } from "../styles/tokens.js";
 import { appLocale } from "../i18n/translator.js";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useToast } from "../context/ToastContext.jsx";
@@ -23,6 +23,88 @@ const CAT = {
   brief: { color: "var(--color-accent)", bg: "var(--color-primary-subtle)" },
 };
 
+const KIND = {
+  review: { color: "var(--color-primary)", bg: "var(--color-primary-subtle)" },
+  evidence: { color: "var(--chart-5)", bg: "var(--color-surface-muted)" },
+  proposal: { color: "var(--color-warning-text)", bg: "var(--color-warning-subtle)" },
+  emergency: { color: "var(--color-danger-text)", bg: "var(--color-danger-subtle)" },
+};
+
+// Reply text with [n] turned into links to the numbered sources.
+function CitedText({ text }) {
+  return text.split(/\n{2,}/).map((para, i) => (
+    <p key={i} style={{ margin: i ? "10px 0 0" : 0, lineHeight: 1.6, whiteSpace: "pre-line" }}>
+      {para.split(/(\[\d+\])/g).map((part, j) => {
+        const m = part.match(/^\[(\d+)\]$/);
+        return m ? (
+          <sup key={j}>
+            <a href={`#source-${m[1]}`} className="cite" aria-label={`Source ${m[1]}`}
+              onClick={(e) => { e.preventDefault(); document.getElementById(`source-${m[1]}`)?.scrollIntoView({ behavior: "smooth", block: "center" }); }}>
+              [{m[1]}]
+            </a>
+          </sup>
+        ) : (
+          <span key={j}>{part}</span>
+        );
+      })}
+    </p>
+  ));
+}
+
+function Sources({ sources }) {
+  if (!sources?.length)
+    return (
+      <p className="muted" style={{ fontSize: 12.5, marginTop: 12 }}>
+        No medical source was needed or found for this answer. For health decisions, check with your doctor or pharmacist.
+      </p>
+    );
+  return (
+    <div style={{ marginTop: 14, borderTop: "1px solid var(--color-border)", paddingTop: 12 }}>
+      <div className="card-sub" style={{ fontWeight: 700, marginBottom: 6 }}>📚 Sources</div>
+      <ol style={{ margin: 0, paddingLeft: 20, display: "grid", gap: 8 }}>
+        {sources.map((s) => (
+          <li key={s.n} id={`source-${s.n}`} style={{ fontSize: 13.5 }}>
+            <a href={s.url} target="_blank" rel="noreferrer" style={{ fontWeight: 600 }}>{s.title}</a>
+            {s.quotes?.slice(0, 2).map((q) => (
+              <div key={q} className="muted" style={{ fontSize: 12.5, marginTop: 3, borderLeft: "3px solid var(--color-border)", paddingLeft: 8 }}>
+                “{q}”
+              </div>
+            ))}
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+function ProposalCard({ action, busy, onDecide }) {
+  const done = action.status !== "pending";
+  return (
+    <div className="card" style={{ borderLeft: "4px solid var(--color-warning-text)", padding: 16 }}>
+      <div className="row between" style={{ alignItems: "start", gap: 10 }}>
+        <div style={{ minWidth: 0 }}>
+          <div style={{ fontWeight: 700 }}>✋ {action.summary}</div>
+          {action.why && <div className="muted" style={{ fontSize: 13, marginTop: 3 }}>{action.why}</div>}
+          {done && <div style={{ fontSize: 13, marginTop: 6, fontWeight: 600 }}>{action.result}</div>}
+        </div>
+        {done ? (
+          <StatusChip status={action.status === "done" ? "done" : "skipped"} />
+        ) : (
+          <span className="badge" style={{ background: "var(--color-warning-subtle)", color: "var(--color-warning-text)" }}>Needs your OK</span>
+        )}
+      </div>
+      {!done && (
+        <div className="row wrap" style={{ gap: 8, marginTop: 12 }}>
+          <button className="btn secondary" disabled={busy} onClick={() => onDecide(action, true)}>
+            {busy ? "Working…" : "Confirm"}
+          </button>
+          <button className="btn ghost" disabled={busy} onClick={() => onDecide(action, false)}>Not now</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function StatusChip({ status }) {
   if (status === "proposed")
     return <span className="badge" style={{ background: "var(--color-warning-subtle)", color: "var(--color-warning-text)" }}>Needs your OK</span>;
@@ -40,6 +122,28 @@ export default function CareCoordinator() {
   const [steps, setSteps] = useState([]);
   const [error, setError] = useState("");
   const [confirming, setConfirming] = useState(false);
+  const [agent, setAgent] = useState(null); // Claude care agent answer
+  const [pending, setPending] = useState([]); // proposals waiting for the patient
+  const [busyId, setBusyId] = useState(null);
+
+  useEffect(() => {
+    if (user?.role !== "patient") return;
+    api.agentActions(user.id).then(setPending).catch(() => {});
+  }, [user?.id, user?.role]);
+
+  async function decide(action, yes) {
+    setBusyId(action.id);
+    try {
+      const res = yes ? await api.agentConfirm(action.id) : await api.agentDecline(action.id);
+      setPending((list) => list.map((a) => (a.id === res.id ? res : a)));
+      if (res.status === "done") toast.success(res.result);
+      else if (res.status === "failed") toast.error(res.result);
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setBusyId(null);
+    }
+  }
 
   async function run(e) {
     e?.preventDefault();
@@ -48,7 +152,18 @@ export default function CareCoordinator() {
     setError("");
     setResult(null);
     setSteps([]);
+    setAgent(null);
     try {
+      try {
+        const res = await api.agentRun(user.id, message.trim());
+        setAgent(res);
+        if (res.proposals?.length)
+          setPending((list) => [...res.proposals, ...list.filter((a) => !res.proposals.some((p) => p.id === a.id))]);
+        return;
+      } catch (err) {
+        // Agent offline (no Claude key) → fall back to the rule-based coordinator.
+        if (err.status && ![404, 503].includes(err.status)) throw err;
+      }
       const res = await api.coordinatorRun(user.id, message.trim());
       setResult(res);
       setSteps(res.steps || []);
@@ -100,7 +215,7 @@ export default function CareCoordinator() {
         <h1 className="card-title" style={{ fontSize: 26 }}>AI Care Coordinator</h1>
         <p className="muted">
           Tell it what's going on in one sentence. It reviews your record, decides what needs to
-          happen, and does the safe steps for you — asking first before anything that can't be undone.
+          happen, and prepares the next steps. Health facts come with sources from the WHO and NHS, and nothing is booked or sent until you tap Confirm.
         </p>
       </div>
 
@@ -146,7 +261,58 @@ export default function CareCoordinator() {
 
       {running && (
         <div className="card">
-          <p className="muted">🧠 Planning across your medications, trends, carer and doctor…</p>
+          <p className="muted">🧠 Checking your record and the medical guidance…</p>
+        </div>
+      )}
+
+      {agent && (
+        <>
+          {agent.emergency && (
+            <div className="card" role="alert" style={{ background: "var(--color-danger-subtle)", color: "var(--color-danger-text)", fontWeight: 700 }}>
+              🚨 If this is an emergency, call 998 (ambulance) now. Your care circle has been alerted.
+            </div>
+          )}
+          <motion.div className="card" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
+            style={{ borderLeft: "4px solid var(--color-primary)" }}>
+            <div className="card-sub" style={{ color: color["primary"], fontWeight: 700, marginBottom: 8 }}>
+              Sanadi care agent · answers checked against WHO / NHS guidance
+            </div>
+            <div className="lead"><CitedText text={agent.reply} /></div>
+            <Sources sources={agent.sources} />
+          </motion.div>
+
+          {agent.steps?.length > 0 && (
+            <div className="card">
+              <h2 className="card-title" style={{ marginBottom: 6 }}>What it checked</h2>
+              <div style={{ display: "grid" }}>
+                {agent.steps.map((s, i) => {
+                  const c = KIND[s.kind] || KIND.review;
+                  return (
+                    <motion.div key={i} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: i * 0.12, duration: 0.25 }}
+                      style={{ display: "grid", gridTemplateColumns: "auto minmax(0,1fr)", gap: 12, alignItems: "center",
+                        padding: "10px 0", borderTop: i ? "1px solid var(--color-border)" : "none" }}>
+                      <div style={{ width: 36, height: 36, borderRadius: 10, background: c.bg, display: "grid", placeItems: "center", fontSize: 16 }}>{s.icon}</div>
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontWeight: 700, color: c.color === KIND.review.color ? "var(--color-foreground)" : c.color }}>{s.title}</div>
+                        <div className="muted" style={{ fontSize: 13 }}>{s.detail}</div>
+                      </div>
+                    </motion.div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </>
+      )}
+
+      {pending.length > 0 && (
+        <div className="grid" style={{ gap: 10 }}>
+          <h2 className="card-title">Waiting for your OK</h2>
+          <p className="muted" style={{ marginTop: -6, fontSize: 13 }}>Nothing changes until you tap Confirm.</p>
+          {pending.map((a) => (
+            <ProposalCard key={a.id} action={a} busy={busyId === a.id} onDecide={decide} />
+          ))}
         </div>
       )}
 

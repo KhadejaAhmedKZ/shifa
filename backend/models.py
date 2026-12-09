@@ -403,3 +403,24 @@ class AccessLog(Base):
     viewer_role: Mapped[str] = mapped_column(String(20))
     what: Mapped[str] = mapped_column(String(120))
     at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, index=True)
+
+
+class AgentAction(Base):
+    """A change the care agent proposed and the patient must approve first.
+
+    Reading the record is free; booking, alerting or escalating waits here as
+    ``pending`` until the patient confirms or declines it.
+    """
+
+    __tablename__ = "agent_actions"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    patient_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    kind: Mapped[str] = mapped_column(String(40))
+    payload: Mapped[str] = mapped_column(Text, default="{}")  # JSON
+    summary: Mapped[str] = mapped_column(String(300))
+    why: Mapped[str] = mapped_column(String(400), default="")
+    status: Mapped[str] = mapped_column(String(20), default="pending")  # pending|done|declined|failed
+    result: Mapped[str] = mapped_column(String(300), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)

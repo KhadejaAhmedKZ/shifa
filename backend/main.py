@@ -12,6 +12,7 @@ from backend.utils.access import authorize
 
 from backend.ai.llm import ai
 from backend.api import (
+    agent_routes,
     body_routes,
     care_market_routes,
     checkin_routes,
@@ -124,6 +125,7 @@ async def language_middleware(request, call_next):
 
 
 for module in (
+    agent_routes,
     chat_routes,
     coordinator_routes,
     care_market_routes,
