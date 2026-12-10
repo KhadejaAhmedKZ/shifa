@@ -2,10 +2,12 @@ import { color } from "../styles/tokens.js";
 import { appLocale } from "../i18n/translator.js";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
+import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useToast } from "../context/ToastContext.jsx";
 import { api } from "../api/client.js";
 import { ErrorNote } from "../components/ui.jsx";
+import AnswerCard from "../components/agent/AnswerCard.jsx";
 
 // One sentence in → a whole plan out. These seed the demo.
 const EXAMPLES = [
@@ -70,7 +72,8 @@ function Videos({ videos }) {
     <div className="card">
       <h2 className="card-title" style={{ marginBottom: 4 }}>🎬 Watch a short explainer</h2>
       <p className="muted" style={{ fontSize: 12.5, marginTop: 0 }}>
-        From official health organisations, matched to the sources above.
+        From official health organisations, matched to the sources above.{" "}
+        <Link to="/library">See all videos in the Health Library →</Link>
       </p>
       <div style={{ display: "grid", gap: 16, gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", marginTop: 10 }}>
         {videos.map((v) => <VideoCard key={v.id} v={v} />)}
@@ -94,53 +97,6 @@ function Memories({ items, onForget }) {
         ))}
       </ul>
     </details>
-  );
-}
-
-// Reply text with [n] turned into links to the numbered sources.
-function CitedText({ text }) {
-  return text.split(/\n{2,}/).map((para, i) => (
-    <p key={i} style={{ margin: i ? "10px 0 0" : 0, lineHeight: 1.6, whiteSpace: "pre-line" }}>
-      {para.split(/(\[\d+\])/g).map((part, j) => {
-        const m = part.match(/^\[(\d+)\]$/);
-        return m ? (
-          <sup key={j}>
-            <a href={`#source-${m[1]}`} className="cite" aria-label={`Source ${m[1]}`}
-              onClick={(e) => { e.preventDefault(); document.getElementById(`source-${m[1]}`)?.scrollIntoView({ behavior: "smooth", block: "center" }); }}>
-              [{m[1]}]
-            </a>
-          </sup>
-        ) : (
-          <span key={j}>{part}</span>
-        );
-      })}
-    </p>
-  ));
-}
-
-function Sources({ sources, related }) {
-  if (!sources?.length)
-    return (
-      <p className="muted" style={{ fontSize: 12.5, marginTop: 12 }}>
-        No medical source was needed or found for this answer. For health decisions, check with your doctor or pharmacist.
-      </p>
-    );
-  return (
-    <div style={{ marginTop: 14, borderTop: "1px solid var(--color-border)", paddingTop: 12 }}>
-      <div className="card-sub" style={{ fontWeight: 700, marginBottom: 6 }}>{related ? "📚 Related guidance" : "📚 Sources"}</div>
-      <ol style={{ margin: 0, paddingLeft: 20, display: "grid", gap: 8 }}>
-        {sources.map((s) => (
-          <li key={s.n} id={`source-${s.n}`} style={{ fontSize: 13.5 }}>
-            <a href={s.url} target="_blank" rel="noreferrer" style={{ fontWeight: 600 }}>{s.title}</a>
-            {s.quotes?.slice(0, 2).map((q) => (
-              <div key={q} className="muted" style={{ fontSize: 12.5, marginTop: 3, borderLeft: "3px solid var(--color-border)", paddingLeft: 8 }}>
-                “{q}”
-              </div>
-            ))}
-          </li>
-        ))}
-      </ol>
-    </div>
   );
 }
 
@@ -183,7 +139,8 @@ function StatusChip({ status }) {
 export default function CareCoordinator() {
   const { user } = useAuth();
   const toast = useToast();
-  const [message, setMessage] = useState(EXAMPLES[0]);
+  const [params] = useSearchParams();
+  const [message, setMessage] = useState(() => params.get("ask") || EXAMPLES[0]);
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState(null);
   const [steps, setSteps] = useState([]);
@@ -380,16 +337,7 @@ export default function CareCoordinator() {
               🚨 If this is an emergency, call 998 (ambulance) now. Your care circle has been alerted.
             </div>
           )}
-          <motion.div className="card" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
-            style={{ borderLeft: "4px solid var(--color-primary)" }}>
-            <div className="card-sub" style={{ color: color["primary"], fontWeight: 700, marginBottom: 8 }}>
-              {agent.agent === "rules-only"
-                ? "Sanadi care review · AI offline, based on your record"
-                : "Sanadi care agent · answers checked against WHO / NHS guidance"}
-            </div>
-            <div className="lead"><CitedText text={agent.reply} /></div>
-            <Sources sources={agent.sources} related={agent.agent === "rules-only"} />
-          </motion.div>
+          <AnswerCard answer={agent} />
 
           {signals && (
             <div className="card">

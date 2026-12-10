@@ -19,6 +19,7 @@ import BodyMap from "./pages/BodyMap.jsx";
 import Monitoring from "./pages/Monitoring.jsx";
 import Privacy from "./pages/Privacy.jsx";
 import Learning from "./pages/Learning.jsx";
+import HealthLibrary from "./pages/HealthLibrary.jsx";
 import Accessibility from "./pages/Accessibility.jsx";
 import CheckIn from "./pages/CheckIn.jsx";
 import Exercise from "./pages/Exercise.jsx";
@@ -98,6 +99,7 @@ export default function App() {
         <Route path="/check-in/about" element={<HowItWorks />} />
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/learn" element={<Learning />} />
+        <Route path="/library" element={<HealthLibrary />} />
         <Route path="/analytics" element={<RequireRole role="patient"><LazyPage><Analytics /></LazyPage></RequireRole>} />
         <Route path="/care/rehabilitation" element={<RequireRole role="patient"><LazyPage><Rehab /></LazyPage></RequireRole>} />
         {/* Role portals */}

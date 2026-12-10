@@ -27,6 +27,7 @@ import {
   Dumbbell,
   Sparkles,
   PersonStanding,
+  LibraryBig,
 } from "lucide-react";
 
 // Sections: one sidebar entry each; `tabs` are the pages inside the section.
@@ -88,6 +89,7 @@ export const NAV = {
       items: [
         { to: "/monitoring", icon: ShieldAlert, label: "Safety Monitor" },
         { to: "/care", icon: HeartPulse, label: "Specialized Care", matchPrefix: "/care/", exclude: ["/care/rehabilitation"] },
+        { to: "/library", icon: LibraryBig, label: "Health Library" },
         { to: "/learn", icon: GraduationCap, label: "Learning Hub" },
       ],
     },
@@ -107,6 +109,7 @@ export const NAV = {
       items: [
         { to: "/home-care", icon: HeartHandshake, label: "Book Home Care" },
         { to: "/deliveries", icon: Truck, label: "Medication Delivery" },
+        { to: "/library", icon: LibraryBig, label: "Health Library" },
         { to: "/learn", icon: GraduationCap, label: "Learning Hub" },
       ],
     },
@@ -120,6 +123,7 @@ export const NAV = {
         { to: "/provider/escalations", icon: ShieldAlert, label: "Urgent Reviews" },
         { to: "/provider/analytics", icon: BarChart3, label: "Population Analytics" },
         { to: "/chat", icon: MessageCircleMore, label: "Clinical Copilot" },
+        { to: "/library", icon: LibraryBig, label: "Health Library" },
         { to: "/learn", icon: GraduationCap, label: "Learning Hub" },
       ],
     },

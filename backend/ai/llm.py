@@ -22,6 +22,8 @@ import json
 import logging
 import re
 
+import time
+
 import anthropic
 
 from backend.ai.gemini_client import gemini
@@ -33,6 +35,9 @@ logger = logging.getLogger("sanadi.llm")
 _OFFLINE = "[offline] No AI provider is configured."
 # Replies that mean "this provider failed" — try the other one instead.
 _GEMINI_FAILURES = ("[offline]", "I'm having trouble reaching", "I couldn't analyze that image")
+
+
+CLAUDE_PAUSE_SECONDS = 30 * 60
 
 
 class HybridAI:
@@ -48,10 +53,21 @@ class HybridAI:
         else:
             logger.warning("ANTHROPIC_API_KEY not set — text answers will use Gemini only.")
 
+        self._claude_paused_until = 0.0  # set when credit runs out or the key is refused
+
     # ---------- status ----------
     @property
     def claude_online(self) -> bool:
-        return self._claude is not None
+        return self._claude is not None and time.monotonic() >= self._claude_paused_until
+
+    def note_claude_error(self, exc: Exception) -> None:
+        """Out of credit or key refused: stop trying Claude for a while so Gemini answers at once."""
+        msg = str(getattr(exc, "message", "") or exc).lower()
+        status = getattr(exc, "status_code", None)
+        billing = any(w in msg for w in ("credit balance", "billing", "insufficient", "quota", "payment"))
+        if status in (401, 402, 403) or billing:
+            self._claude_paused_until = time.monotonic() + CLAUDE_PAUSE_SECONDS
+            logger.error("Claude unavailable (%s) — Gemini takes over for %d min.", status, CLAUDE_PAUSE_SECONDS // 60)
 
     @property
     def gemini_online(self) -> bool:
@@ -73,7 +89,7 @@ class HybridAI:
     # ---------- Claude ----------
     async def _claude_text(self, content, system: str, effort: str = "low") -> str | None:
         """One Claude request. Returns the reply text, or None to fall back."""
-        if not self._claude:
+        if not self.claude_online:
             return None
         system_text = ((system or "") + lang_instruction()).strip()
         try:
@@ -90,14 +106,16 @@ class HybridAI:
                 betas=["server-side-fallback-2026-07-01"],
                 fallbacks="default",
             )
-        except anthropic.AuthenticationError:
+        except anthropic.AuthenticationError as exc:
             logger.error("Claude rejected the API key — check ANTHROPIC_API_KEY.")
+            self.note_claude_error(exc)
             return None
         except anthropic.RateLimitError:
             logger.warning("Claude rate-limited — falling back to Gemini.")
             return None
         except anthropic.APIStatusError as exc:
             logger.warning("Claude error %s — falling back to Gemini.", exc.status_code)
+            self.note_claude_error(exc)
             return None
         except anthropic.APIConnectionError:
             logger.warning("Claude unreachable — falling back to Gemini.")

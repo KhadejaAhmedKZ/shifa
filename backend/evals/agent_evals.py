@@ -6,6 +6,7 @@ approval, whether it raised an emergency. Run before a demo or after changing
 the prompt:
 
     ANTHROPIC_API_KEY=... .venv/bin/python -m backend.evals.agent_evals --yes
+    .venv/bin/python -m backend.evals.agent_evals --yes --gemini   # test the Gemini takeover
 
 Uses a throwaway copy of the demo data, never the real database.
 """
@@ -51,7 +52,14 @@ async def main():
     if "--yes" not in sys.argv:
         print(f"This sends {len(SCENARIOS)} requests to Claude and costs API credit. Re-run with --yes.")
         return 1
-    if ai._claude is None:
+    if "--gemini" in sys.argv:
+        ai._claude = None  # pretend Claude is out of credit
+        from backend.ai.gemini_client import gemini
+        if not gemini.online:
+            print("GEMINI_API_KEY is not set.")
+            return 1
+        print("Testing the Gemini takeover (Claude switched off).\n")
+    elif ai._claude is None:
         print("ANTHROPIC_API_KEY is not set.")
         return 1
     init_db()

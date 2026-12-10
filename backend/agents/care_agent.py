@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from datetime import datetime, timedelta
 
 import anthropic
@@ -25,6 +26,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from backend.ai import knowledge, memory
+from backend.ai.gemini_client import gemini
 from backend.ai.llm import ai
 from backend.models import AgentAction, AgentMemory, LabResult, User
 from backend.services import (
@@ -55,7 +57,24 @@ How you work:
 - Memory: when the patient tells you something lasting that will help future care (who they live with, a preference like morning visits, a goal, something they find hard), save it with remember_about_patient. Never save passwords, ID numbers or other sensitive numbers. Use what you remember naturally.
 - The library uses UK sources: where they mention 999 or NHS 111, use 998 (ambulance) or the patient's doctor or care team instead.
 
-Style: the reader may be in their 70s or 80s. Use short sentences and plain words, no jargon, no tables. Lead with the answer, then at most a few short points. Use the patient's first name now and then. Be kind and calm."""
+How to write the answer (very important):
+The reader may be 80, may not have finished school, and has no medical knowledge. Write so a 10-year-old would understand.
+- Short sentences, about 12 words or fewer. Everyday words only.
+- Say what the sources mean in your own simple words. Never copy long sentences from them.
+- If you must use a medical word, explain it right away in brackets, e.g. "AF (your heart beats in an uneven way)".
+- Talk to them as "you". Be kind, calm and never scary. Use their first name once.
+- No tables, no long lists, no percentages unless they really help.
+- Always use exactly this layout, with these headings in this order, and leave out a section only if it truly has nothing:
+## In short
+One or two sentences that answer the question.
+## What you can do
+2 to 4 short steps, each starting with "- " and an action word (Take, Drink, Rest, Call...).
+## Get help straight away if
+1 to 3 short warning signs, each starting with "- ", ending with who to call (998 for an ambulance in the UAE, or your doctor).
+## Good to know
+One or two short sentences, optional.
+Keep the four "## " headings exactly in English as written above, even when you reply in Arabic or Urdu; write everything under them in the reply language.
+If you prepared something for their approval, say so in "What you can do" (e.g. "- Tap Confirm below to book the visit")."""
 
 
 def _tool(name: str, description: str, properties: dict | None = None) -> dict:
@@ -272,18 +291,30 @@ class CareAgent:
 
     # ------------------------------------------------------------ loop
     async def run(self, message: str, review: dict | None = None) -> dict | None:
-        """One patient message through the agent. None means Claude is unavailable.
-        With ``review`` (from care_signals) the agent runs a proactive care review instead."""
-        client = ai._claude
-        if client is None:
-            return None
+        """One patient message through the agent: Claude first, Gemini if Claude is
+        unavailable (no key, out of credit, outage). None means no AI is available.
+        With ``review`` (from care_signals) the agent runs a proactive care review."""
+        context = self._context(message, review)
+        if ai.claude_online:
+            result = await self._run_claude(context, message)
+            if result is not None:
+                return result
+        if gemini.online:
+            try:
+                return await self._run_gemini(context, message)
+            except Exception:  # never crash the chat; the page falls back further
+                logger.exception("Gemini care agent failed")
+                return self._finish("", [], message, engine="gemini") if self.steps else None
+        return None
+
+    def _context(self, message: str, review: dict | None) -> str:
         history = memory.format_history(memory.load_history(self.db, self.patient.id))
         remembered = self.db.scalars(
             select(AgentMemory).where(AgentMemory.patient_id == self.patient.id).order_by(AgentMemory.created_at).limit(30)
         ).all()
         notes = "\n".join(f"- {r.fact}" for r in remembered) or "(nothing yet)"
         first_name = (self.patient.name or "").split(" ")[0]
-        context = (
+        return (
             f"Patient: {first_name} ({patient_service.patient_summary(self.patient)})\n"
             f"Today (UTC): {datetime.utcnow():%A %d %B %Y, %H:%M}\n"
             f"What you remember about them:\n{notes}\n\n"
@@ -291,14 +322,30 @@ class CareAgent:
             + (
                 "PROACTIVE CARE REVIEW. The patient tapped 'Review my week'. The app found these signals "
                 f"in their record:\n{json.dumps(review['signals'], indent=1)}\n"
-                "Check the record tools for the signals that matter, explain in a few short points what looks "
-                "good and what needs attention (with cited guidance), and propose at most 2 helpful next steps. "
+                "Check the record tools for the signals that matter, explain simply what looks good and what "
+                "needs attention (with cited guidance), and propose at most 2 helpful next steps. "
                 "If nothing needs attention, say so warmly and suggest one small healthy habit."
                 if review else f"Patient's message: {message}"
             )
         )
+
+    def _call_tool(self, name: str, args: dict):
+        """Run one tool safely and record the step. Returns (content, is_error)."""
+        try:
+            content, detail = self._run_tool(name, args)
+            is_error = isinstance(content, str) and content.startswith("Error:")
+        except Exception as exc:  # a broken tool must not break the chat
+            logger.exception("Tool %s failed", name)
+            content, detail, is_error = f"Error: {exc.__class__.__name__}", "Couldn't read this part", True
+        self.steps.append(_step(name, args, detail))
+        return content, is_error
+
+    # ------------------------------------------------------------ Claude
+    async def _run_claude(self, context: str, message: str) -> dict | None:
+        client = ai._claude
         messages: list = [{"role": "user", "content": context}]
         response = None
+        steps_before = len(self.steps)  # e.g. the offline safety screen
         for _ in range(MAX_TURNS):
             try:
                 response = await client.beta.messages.create(
@@ -313,10 +360,13 @@ class CareAgent:
                 )
             except (anthropic.APIStatusError, anthropic.APIConnectionError) as exc:
                 logger.warning("Care agent call failed: %s", exc)
-                return None if response is None else self._finish(None, message)
+                ai.note_claude_error(exc)
+                if response is None and len(self.steps) == steps_before:
+                    return None  # nothing happened yet: let Gemini answer from scratch
+                return self._finish("", [], message)
 
             if response.stop_reason == "refusal":
-                return self._finish(None, message)
+                return self._finish("", [], message)
             # Keep the assistant turn exactly as returned (thinking blocks included).
             messages.append({"role": "assistant", "content": response.content})
             if response.stop_reason != "tool_use":
@@ -326,26 +376,73 @@ class CareAgent:
             for block in response.content:
                 if block.type != "tool_use":
                     continue
-                try:
-                    content, detail = self._run_tool(block.name, dict(block.input or {}))
-                    is_error = isinstance(content, str) and content.startswith("Error:")
-                except Exception as exc:  # a broken tool must not break the chat
-                    logger.exception("Tool %s failed", block.name)
-                    content, detail, is_error = f"Error: {exc.__class__.__name__}", "Couldn't read this part", True
-                self.steps.append(_step(block.name, block.input or {}, detail))
+                content, is_error = self._call_tool(block.name, dict(block.input or {}))
                 is_blocks = isinstance(content, list) and content and all(isinstance(b, dict) and "type" in b for b in content)
                 if not isinstance(content, str) and not is_blocks:
                     content = json.dumps(content, default=str)
                 results.append({"type": "tool_result", "tool_use_id": block.id, "content": content, **({"is_error": True} if is_error else {})})
             messages.append({"role": "user", "content": results})
-        return self._finish(response, message)
+        reply, sources = _reply_with_citations(response)
+        return self._finish(reply, sources, message)
 
-    def _finish(self, response, message: str) -> dict:
-        reply, sources = _reply_with_citations(response) if response is not None else ("", [])
+    # ------------------------------------------------------------ Gemini (takeover)
+    async def _run_gemini(self, context: str, message: str) -> dict:
+        from google.genai import types
+
+        labels: dict[str, int] = {}  # source url -> S number
+        passages: dict[str, list[str]] = {}
+        titles: dict[str, str] = {}
+
+        def as_text(content) -> str:
+            if isinstance(content, str):
+                return content
+            if isinstance(content, list) and content and all(isinstance(b, dict) and b.get("type") == "search_result" for b in content):
+                parts = []
+                for b in content:
+                    body = " ".join(c["text"] for c in b["content"])
+                    if not str(b["source"]).startswith("http"):
+                        parts.append(f"{b['title']}: {body}")
+                        continue
+                    n = labels.setdefault(b["source"], len(labels) + 1)
+                    passages[b["source"]] = [c["text"] for c in b["content"]]
+                    titles[b["source"]] = b["title"]
+                    parts.append(f"[S{n}] {b['title']}\n{body}")
+                return "\n\n".join(parts)
+            return json.dumps(content, default=str)
+
+        config = types.GenerateContentConfig(
+            system_instruction=SYSTEM + GEMINI_CITING + lang_instruction(),
+            tools=[types.Tool(function_declarations=[_gemini_decl(t) for t in TOOLS])],
+            automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
+            temperature=0.3,
+        )
+        contents = [types.Content(role="user", parts=[types.Part(text=context)])]
+        text = ""
+        for _ in range(MAX_TURNS):
+            resp = await _gemini_call(model=gemini._model, contents=contents, config=config)
+            cand = (resp.candidates or [None])[0]
+            parts = list(getattr(getattr(cand, "content", None), "parts", None) or [])
+            calls = [p.function_call for p in parts if getattr(p, "function_call", None)]
+            if not calls:
+                text = "".join(getattr(p, "text", None) or "" for p in parts).strip()
+                break
+            contents.append(cand.content)
+            replies = []
+            for fc in calls:
+                content, is_error = self._call_tool(fc.name, dict(fc.args or {}))
+                replies.append(types.Part(function_response=types.FunctionResponse(
+                    name=fc.name, response={"error" if is_error else "result": as_text(content)})))
+            contents.append(types.Content(role="user", parts=replies))
+        reply, sources = _gemini_citations(text, labels, titles, passages)
+        return self._finish(reply, sources, message, engine="gemini")
+
+    def _finish(self, reply: str, sources: list, message: str, engine: str = "claude") -> dict:
+        failed = not reply
         if not reply:
             reply = ("I couldn't finish that just now. Please try again in a moment"
                      + (" — and if this is urgent, call 998." if not self.emergency else ". If you are in danger, call 998 now."))
-        memory.save_turn(self.db, self.patient.id, message, reply, agents_used=json.dumps(["care_agent"]))
+        if not failed:  # a failed turn in the history makes later replies apologise for it
+            memory.save_turn(self.db, self.patient.id, message, reply, agents_used=json.dumps(["care_agent", engine]))
         return {
             "reply": reply,
             "sources": sources,
@@ -353,11 +450,74 @@ class CareAgent:
             "steps": self.steps,
             "proposals": self.proposals,
             "emergency": self.emergency,
-            "agent": "claude-care-agent",
+            "agent": "claude-care-agent" if engine == "claude" else "gemini-care-agent",
         }
 
 
 # ------------------------------------------------------------ helpers
+GEMINI_CITING = """
+
+Citing sources: search results come back labelled [S1], [S2]... Right after a sentence that uses one, write its label, e.g. "Drink small sips often. [S2]". Only use labels you were given; never invent sources."""
+
+
+async def _gemini_call(**kw):
+    """Gemini's free tier allows ~15 requests a minute; wait briefly and retry once on 429."""
+    import asyncio
+    for attempt in range(3):
+        try:
+            return await gemini._client.aio.models.generate_content(**kw)
+        except Exception as exc:
+            if getattr(exc, "code", None) != 429 or attempt == 2:
+                raise
+            m = re.search(r"retry in ([\d.]+)s", str(exc))
+            await asyncio.sleep(min(float(m.group(1)) if m else 5.0, 20.0))
+
+
+def _gemini_decl(tool: dict):
+    from google.genai import types
+
+    def conv(schema: dict) -> dict:
+        out = {}
+        t = schema.get("type")
+        if isinstance(t, list):  # e.g. ["integer", "null"]
+            t = next((x for x in t if x != "null"), "string")
+        if t:
+            out["type"] = t.upper()
+        if "description" in schema:
+            out["description"] = schema["description"]
+        if "properties" in schema:
+            out["properties"] = {k: conv(v) for k, v in schema["properties"].items()}
+        if schema.get("required"):
+            out["required"] = schema["required"]
+        return out
+
+    params = tool["input_schema"]
+    return types.FunctionDeclaration(
+        name=tool["name"], description=tool["description"],
+        parameters=conv(params) if params.get("properties") else None,
+    )
+
+
+def _gemini_citations(text: str, labels: dict, titles: dict, passages: dict) -> tuple[str, list[dict]]:
+    """Turn Gemini's [S2] labels into the same numbered [n] markers + sources as Claude's."""
+    by_label = {n: url for url, n in labels.items()}
+    order: dict[str, int] = {}
+
+    def swap(m):
+        marks = []
+        for num in re.findall(r"S(\d+)", m.group(0)):
+            url = by_label.get(int(num))
+            if url:
+                n = order.setdefault(url, len(order) + 1)
+                if f"[{n}]" not in marks:
+                    marks.append(f"[{n}]")
+        return "".join(marks)
+
+    reply = re.sub(r"\[\s*S\d+(?:\s*[,;]\s*S?\d+)*\s*\]", swap, text or "")
+    sources = [{"n": n, "title": titles[url], "url": url, "quotes": passages[url][:1]} for url, n in order.items()]
+    return reply.strip(), sources
+
+
 def _step(name: str, args: dict, detail: str) -> dict:
     if name in READ_LABELS:
         icon, title = READ_LABELS[name]

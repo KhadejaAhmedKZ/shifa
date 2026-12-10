@@ -14,6 +14,7 @@ os.environ["SEED_ON_START"] = "false"
 from fastapi.testclient import TestClient  # noqa: E402
 
 from backend.ai import knowledge  # noqa: E402
+from backend.ai.gemini_client import gemini  # noqa: E402
 from backend.ai.llm import ai  # noqa: E402
 from backend.main import app  # noqa: E402
 from backend.seed import seed  # noqa: E402
@@ -93,12 +94,43 @@ class LibraryGrowthTests(unittest.TestCase):
             self.assertIn(want, [e.id for e in knowledge.search(q)], q)
 
     def test_videos_are_from_official_channels(self):
-        official = {"NHS", "NHS 24", "NHS Essex", "Southport and Ormskirk Hospital NHS Trust", "World Health Organization",
-                    "British Heart Foundation", "Diabetes UK", "British Red Cross", "Alzheimer's Society",
-                    "Royal Osteoporosis Society", "Chartered Society of Physiotherapy"}
+        # every channel was checked with YouTube oEmbed (author_name) before adding
+        official = {
+            'Age UK',
+            "Alzheimer's Society",
+            'British Heart Foundation',
+            'British Red Cross',
+            'Chartered Society of Physiotherapy',
+            'Chesterfield Royal Hospital (NHS)',
+            'Dartmouth Health',
+            'Diabetes UK',
+            'Every Mind Matters (NHS)',
+            "Leicester's Hospitals (NHS)",
+            'Lung Health Foundation',
+            'Mayo Clinic',
+            'Moorfields Eye Hospital',
+            'NHS',
+            'NHS 24',
+            'NHS Adult Hearing Services',
+            'NHS Ayrshire & Arran',
+            'NHS England',
+            'NHS Essex',
+            'NHS Fife',
+            'NHS Greater Glasgow and Clyde',
+            'NHS Tayside',
+            'RNIB',
+            'Royal Osteoporosis Society',
+            'Shropshire Community Health NHS Trust',
+            'Southport and Ormskirk Hospital NHS Trust',
+            'Thrombosis UK',
+            'University of West London',
+            'West Midlands Ambulance Service (NHS)',
+            'Worcestershire Acute Hospitals NHS Trust',
+            'World Health Organization',
+        }
         _, entries = knowledge.library()
         vids = [v for e in entries for v in e.videos]
-        self.assertGreaterEqual(len(vids), 20)
+        self.assertGreaterEqual(len({v["id"] for v in vids}), 50)
         for v in vids:
             self.assertIn(v["channel"], official)
             self.assertRegex(v["id"], r"^[A-Za-z0-9_-]{11}$")
@@ -125,9 +157,14 @@ class AgentLoopTests(unittest.TestCase):
 
     def setUp(self):
         self._real = ai._claude
+        self._real_gemini = gemini._client
+        gemini._client = None  # tests never call the real Gemini
+        ai._claude_paused_until = 0.0
 
     def tearDown(self):
         ai._claude = self._real
+        gemini._client = self._real_gemini
+        ai._claude_paused_until = 0.0
 
     def run_agent(self, turns, message="How am I doing?"):
         fake = FakeClaude(turns)
@@ -277,6 +314,51 @@ class AgentLoopTests(unittest.TestCase):
         self.assertEqual(r.json()["agent"], "claude-care-agent")
         self.assertIn("PROACTIVE CARE REVIEW", fake.requests[0]["messages"][0]["content"])
         self.assertEqual(client.post("/agent/review", headers=self.care_h, json={"patient_id": self.sara["id"]}).status_code, 403)
+
+    def test_gemini_takes_over_when_claude_is_out_of_credit(self):
+        import anthropic
+        import httpx
+
+        class Broke:
+            def __init__(self):
+                self.beta = NS(messages=NS(create=self._create))
+                self.calls = 0
+
+            async def _create(self, **kw):
+                self.calls += 1
+                req = httpx.Request("POST", "https://api.anthropic.com/v1/messages")
+                raise anthropic.BadRequestError(
+                    "Your credit balance is too low to access the Anthropic API.",
+                    response=httpx.Response(400, request=req), body=None)
+
+        class FakeGemini:
+            def __init__(self, turns):
+                self.turns = list(turns)
+                self.aio = NS(models=NS(generate_content=self._gen))
+
+            async def _gen(self, **kw):
+                return self.turns.pop(0)
+
+        def g(parts):
+            return NS(candidates=[NS(content=NS(role="model", parts=parts))])
+
+        broke = Broke()
+        ai._claude = broke
+        gemini._client = FakeGemini([
+            g([NS(text=None, function_call=NS(name="search_medical_guidance", args={"query": "stroke signs"}))]),
+            g([NS(text="## In short\nCall 998 now if a face droops. [S1]", function_call=None)]),
+        ])
+        r = client.post("/agent/run", headers=self.sara_h, json={"patient_id": self.sara["id"], "message": "stroke signs?"})
+        body = r.json()
+        self.assertEqual(body["agent"], "gemini-care-agent", r.text)
+        self.assertIn("[1]", body["reply"])
+        self.assertNotIn("[S1]", body["reply"])
+        self.assertTrue(body["sources"][0]["url"].startswith("https://www.nhs.uk/"))
+        self.assertTrue(body["videos"])
+        # Claude is now paused: the next message goes straight to Gemini
+        gemini._client = FakeGemini([g([NS(text="Hello", function_call=None)])])
+        client.post("/agent/run", headers=self.sara_h, json={"patient_id": self.sara["id"], "message": "hi"})
+        self.assertEqual(broke.calls, 1)
 
     def test_offline_returns_503_for_fallback(self):
         ai._claude = None
