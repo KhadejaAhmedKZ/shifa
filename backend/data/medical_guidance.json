@@ -456,7 +456,14 @@
         "People weighing under 50kg, or with liver or kidney problems, or who drink heavily, may need a lower dose - check with a pharmacist or doctor.",
         "If you have taken more than the recommended dose, get medical advice urgently even if you feel well, because paracetamol can damage the liver."
       ],
-      "videos": []
+      "videos": [
+        {
+          "id": "2324zMLFYC8",
+          "title": "Can I take ibuprofen and paracetamol together?",
+          "channel": "NHS",
+          "url": "https://www.youtube.com/watch?v=2324zMLFYC8"
+        }
+      ]
     },
     {
       "id": "nhs-ibuprofen",
@@ -479,7 +486,14 @@
         "Check with a doctor or pharmacist before taking ibuprofen if you have or had a stomach ulcer, have asthma, heart, liver or kidney disease, have had a stroke, or take blood thinners such as warfarin, steroids, antidepressants or blood pressure medicines.",
         "Rare but serious side effects include stomach bleeding (black, tar-like stools or vomiting blood), kidney problems (swollen ankles, blood in urine) and severe allergic reactions. They are more likely at high doses or with long-term use."
       ],
-      "videos": []
+      "videos": [
+        {
+          "id": "2324zMLFYC8",
+          "title": "Can I take ibuprofen and paracetamol together?",
+          "channel": "NHS",
+          "url": "https://www.youtube.com/watch?v=2324zMLFYC8"
+        }
+      ]
     },
     {
       "id": "nhs-dehydration",
@@ -529,7 +543,14 @@
         "To check your pulse, place two fingertips on the inside of your wrist on the thumb side, count the beats for 30 seconds and multiply by 2.",
         "Stress, anxiety, activity and some medicines change heart rate. People with a heart condition or on heart medicines should ask their care team what rate is right for them."
       ],
-      "videos": []
+      "videos": [
+        {
+          "id": "K2qfMYlNNYo",
+          "title": "How to check your pulse",
+          "channel": "British Heart Foundation",
+          "url": "https://www.youtube.com/watch?v=K2qfMYlNNYo"
+        }
+      ]
     },
     {
       "id": "nhs-heat",
@@ -720,7 +741,20 @@
         "Avoid tea, coffee, alcohol and smoking for at least 6 hours before bed, avoid exercise within 4 hours of bed, and avoid naps.",
         "Pharmacy sleep aids should only be used for 1 to 2 weeks at most; check with your doctor first, and see a doctor if sleep problems last for months."
       ],
-      "videos": []
+      "videos": [
+        {
+          "id": "s2lwUIKsRWg",
+          "title": "Tips for better sleep",
+          "channel": "Mayo Clinic",
+          "url": "https://www.youtube.com/watch?v=s2lwUIKsRWg"
+        },
+        {
+          "id": "k7_Fi0G5GsM",
+          "title": "Do you practice good sleep hygiene?",
+          "channel": "Mayo Clinic",
+          "url": "https://www.youtube.com/watch?v=k7_Fi0G5GsM"
+        }
+      ]
     },
     {
       "id": "nhs-loneliness",
@@ -923,7 +957,14 @@
         "Common side effects are feeling sick, diarrhoea, tummy pain and loss of appetite; they usually ease after a couple of weeks. Long-term use can lower vitamin B12.",
         "Vomiting, diarrhoea or fever can cause dehydration while on metformin; talk to a pharmacist or doctor if this happens."
       ],
-      "videos": []
+      "videos": [
+        {
+          "id": "rF7LfWuXH80",
+          "title": "How do drugs work: insulin and metformin",
+          "channel": "British Pharmacological Society",
+          "url": "https://www.youtube.com/watch?v=rF7LfWuXH80"
+        }
+      ]
     },
     {
       "id": "nhs-statins",
@@ -1051,7 +1092,20 @@
         "Eat more fibre gradually, drink plenty of water, take a daily walk, and try resting your feet on a low stool on the toilet. It may take a few days to a few weeks to improve.",
         "Ask a pharmacist about laxatives if this does not help. See a doctor if there is blood in your poo, weight loss you can't explain, or tummy pain."
       ],
-      "videos": []
+      "videos": [
+        {
+          "id": "3Kmc_tHqtOE",
+          "title": "Constipation: causes and symptoms",
+          "channel": "Mayo Clinic",
+          "url": "https://www.youtube.com/watch?v=3Kmc_tHqtOE"
+        },
+        {
+          "id": "E6M4qvp9FKc",
+          "title": "Constipation: diet and habit changes that help",
+          "channel": "Mayo Clinic",
+          "url": "https://www.youtube.com/watch?v=E6M4qvp9FKc"
+        }
+      ]
     },
     {
       "id": "nhs-pressure-sores",
@@ -1100,7 +1154,14 @@
         "People who are rarely outdoors, live in a care home or cover most of their skin when outside should consider a 10 microgram supplement every day all year.",
         "Do not take more than 100 micrograms (4,000 IU) a day, and ask your doctor if you have a medical condition that may affect this."
       ],
-      "videos": []
+      "videos": [
+        {
+          "id": "Q9I_833Zymg",
+          "title": "Why you need vitamin D and how to get it",
+          "channel": "Mayo Clinic",
+          "url": "https://www.youtube.com/watch?v=Q9I_833Zymg"
+        }
+      ]
     },
     {
       "id": "who-ageing",
@@ -1186,7 +1247,14 @@
         "Signs include blurred vision, trouble seeing at night, glare, halos around lights and colours looking faded. Stronger glasses and brighter reading light can help for a while.",
         "See an optician if you have symptoms. Cataract surgery is done under local anaesthetic and you can usually go home the same day."
       ],
-      "videos": []
+      "videos": [
+        {
+          "id": "IBCSwUYKSF0",
+          "title": "Do you have cataracts?",
+          "channel": "Mayo Clinic",
+          "url": "https://www.youtube.com/watch?v=IBCSwUYKSF0"
+        }
+      ]
     },
     {
       "id": "nhs-flu-vaccine",
@@ -1206,7 +1274,14 @@
         "People aged 65 or over, people with certain long-term conditions, pregnant women, care home residents and main carers are among those who can get it.",
         "You should not have it if you had a severe allergic reaction (anaphylaxis) to a previous dose. If you have a high temperature, wait until you feel better."
       ],
-      "videos": []
+      "videos": [
+        {
+          "id": "56qUvC-nkSI",
+          "title": "Flu season is here: how flu vaccines are made",
+          "channel": "World Health Organization",
+          "url": "https://www.youtube.com/watch?v=56qUvC-nkSI"
+        }
+      ]
     },
     {
       "id": "nhs-copd",
@@ -1323,7 +1398,14 @@
         "Free sugars should be less than 10% of daily energy — about 50 g, or 12 level teaspoons — and less than 5% gives extra benefit.",
         "Eat at least 400 g of fruit and vegetables and at least 25 g of fibre a day. Saturated fat should be no more than 10% of energy."
       ],
-      "videos": []
+      "videos": [
+        {
+          "id": "XMcab1MFaLc",
+          "title": "A healthy diet, a healthier world",
+          "channel": "World Health Organization",
+          "url": "https://www.youtube.com/watch?v=XMcab1MFaLc"
+        }
+      ]
     },
     {
       "id": "nhs-kidney-disease",
@@ -1349,6 +1431,12 @@
           "title": "Mayo Clinic explains hypertension",
           "channel": "Mayo Clinic",
           "url": "https://www.youtube.com/watch?v=r5XTTeP039Q"
+        },
+        {
+          "id": "8jcL3TlgF4A",
+          "title": "Understanding chronic kidney disease",
+          "channel": "Mayo Clinic",
+          "url": "https://www.youtube.com/watch?v=8jcL3TlgF4A"
         }
       ]
     },
@@ -1403,7 +1491,14 @@
         "Take prescribed medicine as soon as possible. Rest and raise the limb, use an ice pack in a towel for up to 20 minutes at a time, and drink plenty of water.",
         "Get urgent advice if the pain is getting worse, you have a very high temperature, or you feel sick or can't eat."
       ],
-      "videos": []
+      "videos": [
+        {
+          "id": "QXNCYw3A6GU",
+          "title": "Gout explained",
+          "channel": "Mayo Clinic",
+          "url": "https://www.youtube.com/watch?v=QXNCYw3A6GU"
+        }
+      ]
     },
     {
       "id": "nhs-shingles",
@@ -1423,7 +1518,14 @@
         "Paracetamol, keeping the rash clean and dry, loose clothing and a cool compress can help. See a pharmacist within 3 days of the rash appearing, as antiviral medicine usually needs to start within 3 days.",
         "Get urgent advice if the rash is near the eye or you have vision changes. Everyone aged 70 to 79, and people who turned 65 on or after 1 September 2023, can get the shingles vaccine (2 doses)."
       ],
-      "videos": []
+      "videos": [
+        {
+          "id": "JZowCN09OZY",
+          "title": "Let's talk about the shingles vaccine",
+          "channel": "NHS North East London",
+          "url": "https://www.youtube.com/watch?v=JZowCN09OZY"
+        }
+      ]
     },
     {
       "id": "nhs-dizziness",
@@ -1444,7 +1546,14 @@
         "Lie down until it passes, then get up slowly. Rest, drink plenty of fluids, and avoid driving, climbing ladders or using machinery while dizzy.",
         "See a GP if it won't go away or keeps coming back. Get help quickly if dizziness comes with trouble speaking, double vision, a weak or numb face, arm or leg, or fainting."
       ],
-      "videos": []
+      "videos": [
+        {
+          "id": "utVcWuhPj3s",
+          "title": "Vertigo explained",
+          "channel": "Mayo Clinic",
+          "url": "https://www.youtube.com/watch?v=utVcWuhPj3s"
+        }
+      ]
     },
     {
       "id": "nhs-incontinence",
@@ -1465,7 +1574,14 @@
         "Pelvic floor exercises, bladder training, cutting down caffeine and alcohol and keeping a healthy weight can help.",
         "Drink less in the hours before bed but still drink enough during the day. See a GP about any type of incontinence — it is common and treatable."
       ],
-      "videos": []
+      "videos": [
+        {
+          "id": "JFJtUtKQCuM",
+          "title": "How to do pelvic floor exercises",
+          "channel": "NHS",
+          "url": "https://www.youtube.com/watch?v=JFJtUtKQCuM"
+        }
+      ]
     },
     {
       "id": "nhs-amd",
@@ -1539,7 +1655,14 @@
         "Stand up slowly, eat small meals often, drink more water and avoid standing still for a long time.",
         "See a GP if you keep getting symptoms such as dizziness or fainting."
       ],
-      "videos": []
+      "videos": [
+        {
+          "id": "dhTdG2C5c9g",
+          "title": "Orthostatic hypotension (dizzy when standing up)",
+          "channel": "NHS Greater Glasgow and Clyde",
+          "url": "https://www.youtube.com/watch?v=dhTdG2C5c9g"
+        }
+      ]
     },
     {
       "id": "nhs-cellulitis",
@@ -1559,7 +1682,14 @@
         "Raise the affected area, drink plenty of fluids and finish the full course of antibiotics. Most people get better in 7 to 10 days; contact a GP if not better 2 to 3 days after starting antibiotics.",
         "Call 999 for a very high temperature, a fast heartbeat or fast breathing, purple patches on the skin, confusion, or cold, clammy, pale skin."
       ],
-      "videos": []
+      "videos": [
+        {
+          "id": "RV4laheltxw",
+          "title": "Cellulitis: tips for care and prevention",
+          "channel": "Singapore General Hospital",
+          "url": "https://www.youtube.com/watch?v=RV4laheltxw"
+        }
+      ]
     },
     {
       "id": "nhs-chest-infection",
@@ -1607,7 +1737,283 @@
         "They can offer nicotine patches, gum, lozenges and sprays, as well as stop-smoking medicines, in one-to-one or group sessions.",
         "Your GP or pharmacist can refer you, or you can contact your local stop smoking service yourself."
       ],
-      "videos": []
+      "videos": [
+        {
+          "id": "eEhEhm4Pdhs",
+          "title": "How can I quit smoking?",
+          "channel": "Better Health (NHS)",
+          "url": "https://www.youtube.com/watch?v=eEhEhm4Pdhs"
+        },
+        {
+          "id": "ZnS72s711eA",
+          "title": "Don't wait to stop smoking",
+          "channel": "NHS Greater Glasgow and Clyde",
+          "url": "https://www.youtube.com/watch?v=ZnS72s711eA"
+        }
+      ]
+    },
+    {
+      "id": "nhs-headaches",
+      "title": "Headaches (NHS)",
+      "org": "NHS (UK)",
+      "source": "https://www.nhs.uk/conditions/headaches/",
+      "tags": [
+        "headache",
+        "headaches",
+        "migraine",
+        "tension headache",
+        "head pain",
+        "sore head"
+      ],
+      "passages": [
+        "Most headaches are not serious and go away on their own. Common causes are colds or flu, stress, not drinking enough water, too much alcohol, poor posture, eye strain, missed meals and taking painkillers too often.",
+        "To help: drink plenty of water, rest, try to relax, and take paracetamol or ibuprofen. Try not to skip meals or sit at a screen for a long time. A headache diary can help you spot what sets them off.",
+        "See a GP if a headache keeps coming back, gets worse, or does not get better with self-care. Get an urgent GP appointment or call NHS 111 if it comes with eye or vision problems, being sick, jaw pain when eating, or a sore scalp.",
+        "Call 999 or go to A&E for a sudden, extremely bad headache, a fit, weakness or numbness in the face or body, trouble speaking or walking, confusion, loss of sight, a rash that does not fade, a high temperature with a stiff neck, or a head injury in the last 3 months."
+      ],
+      "videos": [
+        {
+          "id": "TvOHtYq8oSI",
+          "title": "What are tension headaches? A GP explains",
+          "channel": "NHS 24",
+          "url": "https://www.youtube.com/watch?v=TvOHtYq8oSI"
+        },
+        {
+          "id": "E6lMGCoRBPA",
+          "title": "Migraine explained",
+          "channel": "Mayo Clinic",
+          "url": "https://www.youtube.com/watch?v=E6lMGCoRBPA"
+        }
+      ]
+    },
+    {
+      "id": "nhs-back-pain",
+      "title": "Back pain (NHS)",
+      "org": "NHS (UK)",
+      "source": "https://www.nhs.uk/conditions/back-pain/",
+      "tags": [
+        "back pain",
+        "lower back pain",
+        "backache",
+        "sciatica",
+        "slipped disc",
+        "bad back"
+      ],
+      "passages": [
+        "Back pain, especially low down, is very common and usually gets better within a few weeks. It is often caused by a strained or pulled muscle.",
+        "Keep moving and carry on with daily activities as much as you can. Long rest in bed makes it slower to heal. Ibuprofen can help; paracetamol on its own is not recommended for back pain. Heat or ice packs wrapped in a towel and gentle stretches may help.",
+        "See a GP if it has not improved after a few weeks, stops you doing everyday things, is worse at night, or comes with weight loss you cannot explain or a change in the shape of your back.",
+        "Call 999 or go to A&E if you have numbness, tingling or weakness in both legs, numbness around your bottom or genitals, trouble controlling your bladder or bowels, chest pain, or back pain after a serious accident."
+      ],
+      "videos": [
+        {
+          "id": "Js_lbPR9Twk",
+          "title": "Got back pain?",
+          "channel": "Mayo Clinic",
+          "url": "https://www.youtube.com/watch?v=Js_lbPR9Twk"
+        },
+        {
+          "id": "54kYEtvieUk",
+          "title": "Solving back pain problems",
+          "channel": "Mayo Clinic",
+          "url": "https://www.youtube.com/watch?v=54kYEtvieUk"
+        }
+      ]
+    },
+    {
+      "id": "nhs-common-cold",
+      "title": "Common cold (NHS)",
+      "org": "NHS (UK)",
+      "source": "https://www.nhs.uk/conditions/common-cold/",
+      "tags": [
+        "cold",
+        "common cold",
+        "runny nose",
+        "blocked nose",
+        "sneezing",
+        "sore throat",
+        "flu-like"
+      ],
+      "passages": [
+        "A cold is a virus that usually gets better by itself without seeing a GP. It builds up over 2 to 3 days and spreads through coughs and sneezes.",
+        "Rest, drink plenty of fluids and eat well. Gargling salt water, breathing in steam, and hot lemon with honey may ease symptoms. A pharmacist can suggest paracetamol, ibuprofen or decongestants. Do not use decongestant nasal sprays for more than a week.",
+        "Antibiotics do not work for colds. See a GP if a high temperature lasts more than 3 days, you get worse, symptoms do not improve after 10 days, you feel short of breath or have chest pain, or you have a long-term condition or a weak immune system."
+      ],
+      "videos": [
+        {
+          "id": "O__aRKuRVpk",
+          "title": "Is it an allergy or a common cold?",
+          "channel": "Mayo Clinic Health System",
+          "url": "https://www.youtube.com/watch?v=O__aRKuRVpk"
+        }
+      ]
+    },
+    {
+      "id": "nhs-cough",
+      "title": "Cough (NHS)",
+      "org": "NHS (UK)",
+      "source": "https://www.nhs.uk/conditions/cough/",
+      "tags": [
+        "cough",
+        "coughing",
+        "chesty cough",
+        "dry cough",
+        "phlegm",
+        "cough medicine"
+      ],
+      "passages": [
+        "Most coughs are caused by a cold or flu and clear up within 3 to 4 weeks. Smoking, heartburn, allergies and chest infections can also cause a cough.",
+        "Rest, drink plenty of fluids, and take paracetamol or ibuprofen if you feel achy. Hot lemon and honey may help. A pharmacist can suggest cough medicines, but they will not cure the cough.",
+        "See a GP if the cough lasts more than 3 weeks, you lose weight without trying, or you have a weak immune system.",
+        "Call 999 or get urgent help if you have chest pain, struggle to breathe, cough up blood, or the cough gets very bad very quickly."
+      ],
+      "videos": [
+        {
+          "id": "2hL-A0FFoec",
+          "title": "How to treat a cough yourself",
+          "channel": "NHS",
+          "url": "https://www.youtube.com/watch?v=2hL-A0FFoec"
+        },
+        {
+          "id": "15hD2BHRQfY",
+          "title": "Can honey help with coughs?",
+          "channel": "Mayo Clinic",
+          "url": "https://www.youtube.com/watch?v=15hD2BHRQfY"
+        }
+      ]
+    },
+    {
+      "id": "nhs-heartburn",
+      "title": "Heartburn and acid reflux (NHS)",
+      "org": "NHS (UK)",
+      "source": "https://www.nhs.uk/conditions/heartburn-and-acid-reflux/",
+      "tags": [
+        "heartburn",
+        "acid reflux",
+        "indigestion",
+        "reflux",
+        "gerd",
+        "burning chest",
+        "antacid",
+        "omeprazole"
+      ],
+      "passages": [
+        "Heartburn is a burning feeling in the chest when stomach acid comes up towards the throat. It can be set off by certain foods and drinks, being overweight, smoking, stress and some painkillers like ibuprofen.",
+        "Eat smaller meals more often, avoid foods that set it off, and do not eat in the 3 to 4 hours before bed. Raising the head of your bed by about 10 to 20cm can help. A pharmacist can suggest antacids.",
+        "See a GP if pharmacy medicines and changes do not help, you have heartburn most days, food gets stuck when you swallow, you keep being sick, or you lose weight without trying. Chest pain that feels heavy or tight could be your heart: call 999."
+      ],
+      "videos": [
+        {
+          "id": "bmxMgIbl_ik",
+          "title": "Help with heartburn",
+          "channel": "Mayo Clinic",
+          "url": "https://www.youtube.com/watch?v=bmxMgIbl_ik"
+        },
+        {
+          "id": "zFZETgXW_3U",
+          "title": "GERD is not just heartburn",
+          "channel": "Mayo Clinic",
+          "url": "https://www.youtube.com/watch?v=zFZETgXW_3U"
+        }
+      ]
+    },
+    {
+      "id": "nhs-cholesterol",
+      "title": "High cholesterol (NHS)",
+      "org": "NHS (UK)",
+      "source": "https://www.nhs.uk/conditions/high-cholesterol/",
+      "tags": [
+        "cholesterol",
+        "high cholesterol",
+        "ldl",
+        "hdl",
+        "lipids",
+        "fatty blood"
+      ],
+      "passages": [
+        "High cholesterol means too much of a fatty substance in your blood. It usually has no symptoms, so a blood test is the only way to know.",
+        "Over time it can block blood vessels and raise the risk of heart attack and stroke. The risk is higher if you are over 50, smoke, are overweight, or it runs in your family.",
+        "Eating healthily, being more active, stopping smoking and cutting down on alcohol can lower it. Some people also need medicine such as a statin."
+      ],
+      "videos": [
+        {
+          "id": "RnF3j-IvhQc",
+          "title": "Foods to reduce high cholesterol naturally",
+          "channel": "British Heart Foundation",
+          "url": "https://www.youtube.com/watch?v=RnF3j-IvhQc"
+        },
+        {
+          "id": "HeoJug40TL0",
+          "title": "High cholesterol: how to lower it",
+          "channel": "British Heart Foundation",
+          "url": "https://www.youtube.com/watch?v=HeoJug40TL0"
+        }
+      ]
+    },
+    {
+      "id": "nhs-asthma",
+      "title": "Asthma (NHS)",
+      "org": "NHS (UK)",
+      "source": "https://www.nhs.uk/conditions/asthma/",
+      "tags": [
+        "asthma",
+        "wheezing",
+        "inhaler",
+        "asthma attack",
+        "short of breath",
+        "reliever",
+        "blue inhaler"
+      ],
+      "passages": [
+        "Asthma is a common long-term condition that affects breathing. It cannot be cured, but good treatment stops most symptoms. Triggers include cold air, pollution, exercise, pollen, dust, mould and pets.",
+        "Always carry your reliever inhaler and use your inhalers the way your nurse showed you. Avoid your triggers, do not smoke, and get the flu jab. Check with a pharmacist before taking ibuprofen or aspirin.",
+        "See a GP if you need your reliever more often, symptoms wake you at night, or treatment is not working. After an asthma attack, see a GP within 2 days even if you feel better.",
+        "In an attack: sit up, stay calm, and take 1 puff of the blue reliever every 30 to 60 seconds, up to 10 puffs. Call 999 if you feel worse, are not better after 10 puffs, or do not have your inhaler."
+      ],
+      "videos": [
+        {
+          "id": "MVbXUdV5mHU",
+          "title": "How to use a pMDI inhaler",
+          "channel": "Asthma + Lung UK",
+          "url": "https://www.youtube.com/watch?v=MVbXUdV5mHU"
+        },
+        {
+          "id": "v0tIdlAPhBY",
+          "title": "How to use a spacer with a mask",
+          "channel": "Asthma + Lung UK",
+          "url": "https://www.youtube.com/watch?v=v0tIdlAPhBY"
+        }
+      ]
+    },
+    {
+      "id": "nhs-allergies",
+      "title": "Allergies and anaphylaxis (NHS)",
+      "org": "NHS (UK)",
+      "source": "https://www.nhs.uk/conditions/allergies/",
+      "tags": [
+        "allergy",
+        "allergies",
+        "hay fever",
+        "anaphylaxis",
+        "epipen",
+        "antihistamine",
+        "swelling",
+        "allergic reaction"
+      ],
+      "passages": [
+        "An allergy is when the body reacts to something that is usually harmless, like pollen, dust, pets, foods, insect stings or some medicines.",
+        "Avoid the thing you react to where you can. Antihistamines and steroid nose sprays can help milder allergies. See a GP if you think you have an allergy: they can arrange tests.",
+        "Call 999 if lips, tongue, mouth or throat suddenly swell, breathing is very hard or fast, the throat feels tight, skin or lips turn blue, grey or pale, or someone becomes confused, drowsy or faints. This may be anaphylaxis.",
+        "If someone has an adrenaline auto-injector, use it straight away, call 999, and have them lie down rather than stand. Use a second one after 5 minutes if they are not improving."
+      ],
+      "videos": [
+        {
+          "id": "mdLi1M1238U",
+          "title": "Getting to know your adrenaline auto-injectors",
+          "channel": "Anaphylaxis UK",
+          "url": "https://www.youtube.com/watch?v=mdLi1M1238U"
+        }
+      ]
     }
   ]
 }

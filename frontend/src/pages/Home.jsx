@@ -54,13 +54,19 @@ function EditableVital({ icon: Icon, label, suffix, accent, value, onSave, delay
       transition={{ delay, duration: 0.35 }}
       whileHover={{ y: -3 }}
       onClick={() => { if (!editing) { setDraft(value ?? ""); setEditing(true); } }}
+      onKeyDown={(e) => {
+        if (!editing && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); setDraft(value ?? ""); setEditing(true); }
+      }}
       title={`Tap to ${value ? "update" : "log"} your ${label.toLowerCase()}`}
+      // Keyboard and screen-reader users can open the tile too (it holds an input when editing).
+      role={editing ? undefined : "button"}
+      tabIndex={editing ? undefined : 0}
+      aria-label={editing ? undefined : `${label}: ${value ? `${value}${suffix}. Tap to update` : "not logged yet. Tap to add"}`}
     >
       <div className="stat-icon" style={{ background: accent + "1c", color: accent }} aria-hidden="true"><Icon size={22} strokeWidth={2} /></div>
       {editing ? (
         <input
           className="vital-input"
-          aria-label={`${label}${suffix ? ` (${suffix.trim()})` : ""}`}
           autoFocus
           inputMode="decimal"
           value={draft}

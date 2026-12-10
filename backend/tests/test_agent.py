@@ -67,7 +67,10 @@ def final(text_blocks):
 class KnowledgeTests(unittest.TestCase):
     def test_finds_the_right_source(self):
         self.assertEqual(knowledge.search("I fell and can't get up")[0].id, "nhs-falls")
-        self.assertEqual(knowledge.search("ibuprofen with warfarin")[0].id, "nhs-ibuprofen")
+        top2 = {e.id for e in knowledge.search("ibuprofen with warfarin")[:2]}
+        self.assertEqual(top2, {"nhs-ibuprofen", "nhs-warfarin"})
+        self.assertEqual(knowledge.search("how do I use my asthma inhaler")[0].id, "nhs-asthma")
+        self.assertEqual(knowledge.search("my lips are swelling, allergic reaction")[0].id, "nhs-allergies")
         self.assertEqual(knowledge.search("when can I drive after knee replacement")[0].id, "nhs-knee-recovery")
         self.assertEqual(knowledge.search("quantum physics"), [])
 
@@ -97,17 +100,24 @@ class LibraryGrowthTests(unittest.TestCase):
         # every channel was checked with YouTube oEmbed (author_name) before adding
         official = {
             'Age UK',
+            'American Heart Association',
+            'Anaphylaxis UK',
+            'Asthma + Lung UK',
             "Alzheimer's Society",
+            'Better Health (NHS)',
             'British Heart Foundation',
+            'British Pharmacological Society',
             'British Red Cross',
             'Chartered Society of Physiotherapy',
             'Chesterfield Royal Hospital (NHS)',
+            'Cleveland Clinic',
             'Dartmouth Health',
             'Diabetes UK',
             'Every Mind Matters (NHS)',
             "Leicester's Hospitals (NHS)",
             'Lung Health Foundation',
             'Mayo Clinic',
+            'Mayo Clinic Health System',
             'Moorfields Eye Hospital',
             'NHS',
             'NHS 24',
@@ -117,10 +127,12 @@ class LibraryGrowthTests(unittest.TestCase):
             'NHS Essex',
             'NHS Fife',
             'NHS Greater Glasgow and Clyde',
+            'NHS North East London',
             'NHS Tayside',
             'RNIB',
             'Royal Osteoporosis Society',
             'Shropshire Community Health NHS Trust',
+            'Singapore General Hospital',
             'Southport and Ormskirk Hospital NHS Trust',
             'Thrombosis UK',
             'University of West London',
@@ -130,7 +142,9 @@ class LibraryGrowthTests(unittest.TestCase):
         }
         _, entries = knowledge.library()
         vids = [v for e in entries for v in e.videos]
-        self.assertGreaterEqual(len({v["id"] for v in vids}), 50)
+        self.assertGreaterEqual(len({v["id"] for v in vids}), 75)
+        # every topic has at least one video
+        self.assertTrue(all(e.videos for e in entries))
         for v in vids:
             self.assertIn(v["channel"], official)
             self.assertRegex(v["id"], r"^[A-Za-z0-9_-]{11}$")

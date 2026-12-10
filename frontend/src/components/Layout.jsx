@@ -24,7 +24,15 @@ export default function Layout() {
 
   return (
     <div className={"app-shell" + (collapsed ? " sidebar-collapsed" : "")}>
-      <a className="skip-link" href="#main-content">Skip to main content</a>
+      {/* HashRouter owns the URL hash, so the skip link moves focus itself instead of
+          changing the hash (which would navigate to a "main-content" page). */}
+      <a
+        className="skip-link"
+        href="#main-content"
+        onClick={(e) => { e.preventDefault(); document.getElementById("main-content")?.focus(); }}
+      >
+        Skip to main content
+      </a>
       {open && <div className="scrim" onClick={() => setOpen(false)} />}
       <Sidebar
         open={open}
@@ -34,7 +42,7 @@ export default function Layout() {
       />
       <div className="main">
         <TopBar onMenu={() => setOpen((o) => !o)} />
-        <div className="content" id="main-content" tabIndex={-1}>
+        <main className="content" id="main-content" tabIndex={-1}>
           <SectionTabs />
           <AnimatePresence mode="wait">
             <motion.div
@@ -52,7 +60,7 @@ export default function Layout() {
               </ErrorBoundary>
             </motion.div>
           </AnimatePresence>
-        </div>
+        </main>
       </div>
       <AssistantWidget />
     </div>

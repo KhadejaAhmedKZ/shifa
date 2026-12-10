@@ -21,9 +21,9 @@ const MAP = {
   diabetes: ["diabetes", "hypo", "metformin"],
   medicines: ["paracetamol", "ibuprofen", "warfarin", "statins", "amlodipine"],
   mind: ["dementia", "depression", "loneliness", "anxiety", "insomnia", "sleep"],
-  move: ["knee", "hip", "falls", "activity", "osteoporosis", "gout", "pressure"],
+  move: ["knee", "hip", "falls", "activity", "osteoporosis", "gout", "pressure", "back-pain"],
   senses: ["hearing", "cataract", "amd", "glaucoma", "dizziness"],
-  lungs: ["copd", "chest-infection", "uti", "cellulitis", "flu", "shingles", "smoking"],
+  lungs: ["copd", "chest-infection", "uti", "cellulitis", "flu", "shingles", "smoking", "asthma", "common-cold", "cough", "allergies"],
 };
 
 export function categoryOf(entry) {
