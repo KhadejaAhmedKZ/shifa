@@ -209,6 +209,51 @@ class AgentLoopTests(unittest.TestCase):
         self.assertEqual(results["content"][1]["content"][0]["type"], "search_result")
         self.assertTrue(all(t["strict"] for t in fake.requests[0]["tools"]))
 
+    def stream(self, path, body):
+        import json as _json
+        with client.stream("POST", path, headers=self.sara_h, json=body) as r:
+            self.assertEqual(r.status_code, 200)
+            self.assertIn("ndjson", r.headers["content-type"])
+            return [_json.loads(line) for line in r.iter_lines() if line]
+
+    def test_steps_stream_live_in_order(self):
+        ai._claude = FakeClaude([
+            NS(stop_reason="tool_use", content=[
+                tool_use("t1", "get_medicines", {}),
+                tool_use("t2", "search_medical_guidance", {"query": "ibuprofen"}),
+            ]),
+            final([NS(type="text", text="Take it with food.", citations=None)]),
+        ])
+        events = self.stream("/agent/run/stream", {"patient_id": self.sara["id"], "message": "Can I take ibuprofen?"})
+        kinds = [(e["type"], e.get("state")) for e in events]
+        self.assertEqual(kinds, [
+            ("thinking", None), ("tool", "running"), ("tool", "done"), ("tool", "running"), ("tool", "done"),
+            ("thinking", None), ("result", None),
+        ])
+        self.assertEqual(events[1]["text"], "Checking your medicines")
+        self.assertIn("ibuprofen", events[3]["text"])
+        self.assertEqual(events[-1]["result"]["steps"][1]["tool"], "search_medical_guidance")
+        self.assertEqual(events[-1]["result"]["reply"], "Take it with food.")
+
+    def test_stream_reports_offline_as_error_event(self):
+        ai._claude = None
+        events = self.stream("/agent/run/stream", {"patient_id": self.sara["id"], "message": "hi"})
+        self.assertEqual(events[-1]["type"], "error")
+        self.assertEqual(events[-1]["status"], 503)
+
+    def test_stream_is_checked_like_run(self):
+        r = client.post("/agent/run/stream", headers=self.sara_h, json={"patient_id": self.other_id, "message": "hi"})
+        self.assertEqual(r.status_code, 403)
+        r = client.post("/agent/run/stream", headers=self.care_h, json={"patient_id": self.sara["id"], "message": "hi"})
+        self.assertEqual(r.status_code, 403)
+
+    def test_review_streams_and_works_offline(self):
+        ai._claude = None
+        events = self.stream("/agent/review/stream", {"patient_id": self.sara["id"]})
+        self.assertEqual(events[-1]["type"], "result")
+        self.assertEqual(events[-1]["result"]["agent"], "rules-only")
+        self.assertTrue(events[-1]["result"]["signals"])
+
     def test_changes_wait_for_patient_approval(self):
         r, _ = self.run_agent([
             NS(stop_reason="tool_use", content=[tool_use("t1", "propose_appointment", {

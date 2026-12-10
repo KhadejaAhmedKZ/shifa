@@ -719,3 +719,13 @@
 .chat-task-note { background: var(--color-warning-subtle); color: var(--color-foreground); border-radius: 12px; padding: 10px 14px; font-size: .9rem; }
 .linklike { background: none; border: 0; padding: 0; color: var(--color-primary-text); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
 .chat-input-bar .btn { white-space: nowrap; flex: none; }
+
+/* Live agent steps (what Sanad is doing right now) */
+.live-steps ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.live-steps li { display: grid; grid-template-columns: 20px 22px minmax(0, 1fr); align-items: start; gap: 6px; font-size: 14px; line-height: 1.4; }
+.live-steps li.running .live-text { color: var(--color-foreground); font-weight: 600; }
+.live-steps li.done .live-text { color: var(--color-muted-foreground); }
+.live-steps .live-mark { display: grid; place-items: center; width: 18px; height: 18px; margin-top: 1px; border-radius: 50%; }
+.live-steps li.done .live-mark { background: var(--color-success-subtle); color: var(--color-success-text); }
+.live-steps li.running .live-mark { color: var(--color-primary); }
+.live-steps .live-detail { font-weight: 400; }

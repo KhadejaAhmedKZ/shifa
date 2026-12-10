@@ -75,6 +75,55 @@ async function request(path, { method = "GET", body, token } = {}) {
   return data;
 }
 
+// Streams a care-agent run: onEvent gets each live step ({type: "thinking"|"tool", ...}).
+// Resolves with the final answer. An older backend without streaming (404) falls back
+// to the one-shot endpoint, so callers can always use this.
+async function agentStream(path, fallbackPath, body, onEvent) {
+  const headers = { "Content-Type": "application/json", "X-Lang": uiLang() };
+  const auth = storedToken();
+  if (auth) headers.Authorization = `Bearer ${auth}`;
+  let res;
+  try {
+    res = await fetch(`${BASE}${path}`, { method: "POST", headers, body: JSON.stringify(body) });
+  } catch {
+    throw new Error(NETWORK_ERROR_MSG);
+  }
+  if (res.status === 404) return request(fallbackPath, { method: "POST", body });
+  if (!res.ok || !res.body) {
+    const data = await parseBody(res);
+    if (res.status === 401 && auth) window.dispatchEvent(new Event(SESSION_EXPIRED));
+    const err = errorFrom(res, data);
+    err.status = res.status;
+    throw err;
+  }
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buf = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (value) buf += decoder.decode(value, { stream: true });
+    let nl;
+    while ((nl = buf.indexOf("\n")) >= 0) {
+      const line = buf.slice(0, nl).trim();
+      buf = buf.slice(nl + 1);
+      if (!line) continue;
+      let ev;
+      try { ev = JSON.parse(line); } catch { continue; }
+      if (ev.type === "result") return ev.result;
+      if (ev.type === "error") {
+        const err = new Error(typeof ev.detail === "string" ? ev.detail : "The care agent hit a problem.");
+        err.status = ev.status;
+        throw err;
+      }
+      try { onEvent?.(ev); } catch { /* a UI hiccup must not stop the answer */ }
+    }
+    if (done) break;
+  }
+  const err = new Error("The answer was cut off. Please try again.");
+  err.status = 502;
+  throw err;
+}
+
 export const api = {
   // Auth
   register: (payload) => request("/patients/register", { method: "POST", body: payload }),
@@ -88,6 +137,10 @@ export const api = {
   // AI Care Coordinator (agentic — plans & executes multi-step care from one message)
   // Care agent (Claude with tools + cited guidance + approve-before-acting)
   agentRun: (patient_id, message) => request("/agent/run", { method: "POST", body: { patient_id, message } }),
+  agentRunLive: (patient_id, message, onEvent) =>
+    agentStream("/agent/run/stream", "/agent/run", { patient_id, message }, onEvent),
+  agentReviewLive: (patient_id, onEvent) =>
+    agentStream("/agent/review/stream", "/agent/review", { patient_id }, onEvent),
   agentReview: (patient_id) => request("/agent/review", { method: "POST", body: { patient_id } }),
   agentMemory: (patient_id) => request(`/agent/memory/${patient_id}`),
   agentForget: (id) => request(`/agent/memory/${id}`, { method: "DELETE" }),

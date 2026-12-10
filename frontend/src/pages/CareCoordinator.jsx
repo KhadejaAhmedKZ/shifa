@@ -9,6 +9,7 @@ import { api } from "../api/client.js";
 import { ErrorNote } from "../components/ui.jsx";
 import AnswerCard from "../components/agent/AnswerCard.jsx";
 import Videos from "../components/agent/Videos.jsx";
+import LiveSteps, { reduceLive } from "../components/agent/LiveSteps.jsx";
 import { openAssistant } from "../components/assistant/AssistantWidget.jsx";
 
 // One sentence in → a whole plan out. These seed the demo.
@@ -106,6 +107,8 @@ export default function CareCoordinator() {
   const [busyId, setBusyId] = useState(null);
   const [memories, setMemories] = useState([]);
   const [signals, setSignals] = useState(null);
+  const [live, setLive] = useState(null); // live agent steps while it works
+  const onLive = (ev) => setLive((st) => reduceLive(st, ev));
 
   const loadMemories = () => api.agentMemory(user.id).then(setMemories).catch(() => {});
   useEffect(() => {
@@ -128,13 +131,15 @@ export default function CareCoordinator() {
     setResult(null);
     setAgent(null);
     try {
-      const res = await api.agentReview(user.id);
+      setLive({ items: [] });
+      const res = await api.agentReviewLive(user.id, onLive);
       setSignals(res.signals || []);
       showAgent(res);
     } catch (err) {
       setError(err.message);
     } finally {
       setRunning(false);
+      setLive(null);
     }
   }
 
@@ -173,7 +178,8 @@ export default function CareCoordinator() {
     setSignals(null);
     try {
       try {
-        showAgent(await api.agentRun(user.id, message.trim()));
+        setLive({ items: [] });
+        showAgent(await api.agentRunLive(user.id, message.trim(), onLive));
         return;
       } catch (err) {
         // Agent offline (no Claude key) → fall back to the rule-based coordinator.
@@ -186,6 +192,7 @@ export default function CareCoordinator() {
       setError(err.message);
     } finally {
       setRunning(false);
+      setLive(null);
     }
   }
 
@@ -285,7 +292,8 @@ export default function CareCoordinator() {
 
       {running && (
         <div className="card">
-          <p className="muted">🧠 Checking your record and the medical guidance…</p>
+          <h2 className="card-title" style={{ marginBottom: 10 }}>Working on it</h2>
+          <LiveSteps live={live} fallback="Checking your record and the medical guidance" />
         </div>
       )}
 

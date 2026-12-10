@@ -158,6 +158,20 @@ READ_LABELS = {
     "get_risk_summary": ("🩺", "Reviewed your care team's risk notes"),
     "check_medicine_safety": ("💊", "Checked your medicines against NHS guidance"),
 }
+# Shown while a tool is still running (the finished step uses READ_LABELS / _step).
+RUNNING_LABELS = {
+    "get_medicines": "Checking your medicines",
+    "get_appointments": "Checking your upcoming visits",
+    "get_checkin_trend": "Comparing your check-ins with your usual",
+    "get_symptoms": "Reading your recent symptoms",
+    "get_labs": "Looking at your lab results",
+    "get_rehab_progress": "Reviewing your exercise progress",
+    "get_risk_summary": "Reviewing your care team's notes",
+    "check_medicine_safety": "Checking your medicines against NHS guidance",
+    "search_medical_guidance": "Searching trusted health guidance",
+    "remember_about_patient": "Saving this for next time",
+    "emergency_alert": "Alerting your care circle",
+}
 PROPOSE_KINDS = {
     "propose_appointment": "appointment",
     "propose_carer_alert": "carer_alert",
@@ -173,6 +187,22 @@ class CareAgent:
         self.steps: list[dict] = []
         self.proposals: list[dict] = []
         self.emergency = False
+        self._review = False
+        self.on_event = None  # optional callback(dict): live progress for streaming UIs
+
+    def _emit(self, event: dict) -> None:
+        if self.on_event:
+            try:
+                self.on_event(event)
+            except Exception:  # a broken listener must not break the answer
+                logger.exception("Progress listener failed")
+
+    def _thinking(self, first: bool, review: bool = False) -> None:
+        if first:
+            text = "Looking over your week" if review else "Reading your question"
+        else:
+            text = "Reading what I found"
+        self._emit({"type": "thinking", "text": text})
 
     # ------------------------------------------------------------ tools
     def _run_tool(self, name: str, args: dict):
@@ -294,6 +324,7 @@ class CareAgent:
         """One patient message through the agent: Claude first, Gemini if Claude is
         unavailable (no key, out of credit, outage). None means no AI is available.
         With ``review`` (from care_signals) the agent runs a proactive care review."""
+        self._review = bool(review)
         context = self._context(message, review)
         if ai.claude_online:
             result = await self._run_claude(context, message)
@@ -331,13 +362,20 @@ class CareAgent:
 
     def _call_tool(self, name: str, args: dict):
         """Run one tool safely and record the step. Returns (content, is_error)."""
+        running = RUNNING_LABELS.get(name) or ("Preparing a step for your approval" if name in PROPOSE_KINDS else name)
+        if name == "search_medical_guidance" and args.get("query"):
+            running += f": “{args['query']}”"
+        self._emit({"type": "tool", "state": "running", "i": len(self.steps), "text": running,
+                    "icon": _step(name, args, "")["icon"]})
         try:
             content, detail = self._run_tool(name, args)
             is_error = isinstance(content, str) and content.startswith("Error:")
         except Exception as exc:  # a broken tool must not break the chat
             logger.exception("Tool %s failed", name)
             content, detail, is_error = f"Error: {exc.__class__.__name__}", "Couldn't read this part", True
-        self.steps.append(_step(name, args, detail))
+        step = _step(name, args, detail)
+        self.steps.append(step)
+        self._emit({"type": "tool", "state": "done", "i": len(self.steps) - 1, "step": step})
         return content, is_error
 
     # ------------------------------------------------------------ Claude
@@ -346,7 +384,8 @@ class CareAgent:
         messages: list = [{"role": "user", "content": context}]
         response = None
         steps_before = len(self.steps)  # e.g. the offline safety screen
-        for _ in range(MAX_TURNS):
+        for turn in range(MAX_TURNS):
+            self._thinking(turn == 0, self._review)
             try:
                 response = await client.beta.messages.create(
                     model=ai.claude_model,
@@ -418,7 +457,8 @@ class CareAgent:
         )
         contents = [types.Content(role="user", parts=[types.Part(text=context)])]
         text = ""
-        for _ in range(MAX_TURNS):
+        for turn in range(MAX_TURNS):
+            self._thinking(turn == 0, self._review)
             resp = await _gemini_call(model=gemini._model, contents=contents, config=config)
             cand = (resp.candidates or [None])[0]
             parts = list(getattr(getattr(cand, "content", None), "parts", None) or [])

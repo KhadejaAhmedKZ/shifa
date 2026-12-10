@@ -7,6 +7,7 @@ import { useVoice } from "../../hooks/useVoice.js";
 import { api } from "../../api/client.js";
 import Markdown from "../../components/Markdown.jsx";
 import AgentStatusBoard from "../../components/AgentStatusBoard.jsx";
+import LiveSteps, { reduceLive } from "../agent/LiveSteps.jsx";
 import AnswerCard from "../agent/AnswerCard.jsx";
 import Videos from "../agent/Videos.jsx";
 import { Link } from "react-router-dom";
@@ -94,6 +95,7 @@ export default function ChatPanel({ compact = false, onBusy }) {
   ]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
+  const [live, setLive] = useState(null); // live agent steps while Sanad works
   const [analyzingImage, setAnalyzingImage] = useState(false);
   const [pendingImage, setPendingImage] = useState(null); // { file, previewUrl }
   const scrollRef = useRef(null);
@@ -106,7 +108,7 @@ export default function ChatPanel({ compact = false, onBusy }) {
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
-  }, [messages, sending]);
+  }, [messages, sending, live]);
 
   useEffect(() => { onBusy?.(sending); }, [sending]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -163,7 +165,8 @@ export default function ChatPanel({ compact = false, onBusy }) {
         // Health questions go to the care agent: simple answer + sources + videos.
         // Older backend (404) or no AI key (503): the plain chat still answers.
         try {
-          const ans = await api.agentRun(user.id, msg);
+          setLive({ items: [] });
+          const ans = await api.agentRunLive(user.id, msg, (ev) => setLive((st) => reduceLive(st, ev)));
           const botMsg = { role: "bot", answer: ans, text: ans.reply, emergency: ans.emergency, time: timestamp() };
           setMessages((m) => [...m, botMsg]);
           if (settings.voiceEnabled || settings.screenReader) speak(ans.reply.replace(/##\s*/g, "").replace(/\[\d+\]/g, ""));
@@ -188,6 +191,7 @@ export default function ChatPanel({ compact = false, onBusy }) {
       setMessages((m) => [...m, { role: "bot", text: `⚠️ ${err.message}`, agents: [], time: timestamp() }]);
     } finally {
       setSending(false);
+      setLive(null);
     }
   }
 
@@ -269,11 +273,15 @@ export default function ChatPanel({ compact = false, onBusy }) {
         ))}
         {sending && (
           <motion.div className="msg bot" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-            <div className="typing-indicator">
-              <span /><span /><span />
-              <span style={{ marginLeft: 8 }}>{analyzingImage ? "Analyzing your photo…" : "Sanad is thinking…"}</span>
-            </div>
-            {isPatient && !compact && (
+            {live && !analyzingImage ? (
+              <LiveSteps live={live} />
+            ) : (
+              <div className="typing-indicator">
+                <span /><span /><span />
+                <span style={{ marginLeft: 8 }}>{analyzingImage ? "Analyzing your photo…" : "Sanad is thinking…"}</span>
+              </div>
+            )}
+            {isPatient && !compact && !live && (
               <div style={{ marginTop: 10 }}>
                 <AgentStatusBoard phase="thinking" />
               </div>

@@ -1,7 +1,11 @@
 """Care Agent API: Claude with tools, cited guidance, and approve-before-acting."""
+import asyncio
+import json
+import logging
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -9,11 +13,12 @@ from sqlalchemy.orm import Session
 from backend.agents.care_agent import CareAgent, care_signals, execute_action, serialize_action
 from backend.agents.safety_agent import _looks_critical
 from backend.ai import knowledge
-from backend.database import get_db
+from backend.database import SessionLocal, get_db
 from backend.models import AgentAction, AgentMemory, UserRole
 from backend.services import notification_service, patient_service
 from backend.utils.access import current_user
 
+logger = logging.getLogger("sanadi.agent_routes")
 router = APIRouter(prefix="/agent", tags=["care agent"])
 
 
@@ -22,44 +27,102 @@ class AgentRun(BaseModel):
     message: str = Field(min_length=1, max_length=2000)
 
 
-@router.post("/run")
-async def run(req: AgentRun, request: Request, db: Session = Depends(get_db)):
+def _start_run(req: AgentRun, request: Request, db: Session) -> tuple[CareAgent, str]:
     if current_user(request).role != UserRole.patient:
         raise HTTPException(status_code=403, detail="The care agent talks with the patient.")
     patient = patient_service.get_patient(db, req.patient_id)
     if not patient:
         raise HTTPException(status_code=404, detail="Patient not found")
-    message = req.message.strip()
-    agent = CareAgent(db, patient)
+    return CareAgent(db, patient), req.message.strip()
+
+
+async def _do_run(agent: CareAgent, message: str, db: Session) -> dict:
     # Offline safety net: critical phrases alert the care circle before any AI call.
     if _looks_critical(message):
         sent = notification_service.notify_caregivers(
-            db, patient_id=patient.id, title="🚨 Urgent: possible emergency",
-            body=f"{patient.name} reported: “{message}”", scope="safety",
+            db, patient_id=agent.patient.id, title="🚨 Urgent: possible emergency",
+            body=f"{agent.patient.name} reported: “{message}”", scope="safety",
         )
         agent.emergency = True
-        agent.steps.append({"tool": "safety_screen", "icon": "🚨", "title": "Safety check flagged this as urgent",
-                            "detail": f"Alerted {len(sent)} family carer(s) now", "kind": "emergency"})
+        step = {"tool": "safety_screen", "icon": "🚨", "title": "Safety check flagged this as urgent",
+                "detail": f"Alerted {len(sent)} family carer(s) now", "kind": "emergency"}
+        agent.steps.append(step)
+        agent._emit({"type": "tool", "state": "done", "i": 0, "step": step})
     result = await agent.run(message)
     if result is None:
         raise HTTPException(status_code=503, detail="The care agent is offline right now.")
     return result
 
 
+def _stream(agent: CareAgent, work, db: Session) -> StreamingResponse:
+    """Run the agent and send each step the moment it happens, as one JSON object per line.
+
+    Events: thinking {text} · tool {state: running|done, i, text|step} · result {result} · error {status, detail}.
+    """
+    queue: asyncio.Queue = asyncio.Queue()
+    agent.on_event = queue.put_nowait
+
+    async def runner():
+        try:
+            queue.put_nowait({"type": "result", "result": await work})
+        except HTTPException as exc:
+            queue.put_nowait({"type": "error", "status": exc.status_code, "detail": exc.detail})
+        except Exception:  # never leave the page waiting
+            logger.exception("Streaming agent run failed")
+            queue.put_nowait({"type": "error", "status": 500, "detail": "The care agent hit a problem. Please try again."})
+
+    async def lines():
+        task = asyncio.create_task(runner())
+        try:
+            while True:
+                event = await queue.get()
+                yield json.dumps(event, default=str) + "\n"
+                if event["type"] in ("result", "error"):
+                    break
+        finally:
+            if not task.done():
+                task.cancel()
+            db.close()  # this session belongs to the stream, not the request
+
+    return StreamingResponse(lines(), media_type="application/x-ndjson",
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
+@router.post("/run")
+async def run(req: AgentRun, request: Request, db: Session = Depends(get_db)):
+    agent, message = _start_run(req, request, db)
+    return await _do_run(agent, message, db)
+
+
+@router.post("/run/stream")
+async def run_stream(req: AgentRun, request: Request):
+    """Same as /run, but the steps arrive live while the agent works."""
+    db = SessionLocal()  # the request's own session closes before a stream is sent
+    try:
+        agent, message = _start_run(req, request, db)
+    except Exception:
+        db.close()
+        raise
+    return _stream(agent, _do_run(agent, message, db), db)
+
+
 class ReviewRun(BaseModel):
     patient_id: int
 
 
-@router.post("/review")
-async def review(req: ReviewRun, request: Request, db: Session = Depends(get_db)):
-    """Proactive weekly review: rules find signals, the agent explains them with sources."""
+def _start_review(req: ReviewRun, request: Request, db: Session) -> CareAgent:
     if current_user(request).role != UserRole.patient:
         raise HTTPException(status_code=403, detail="The care review is for the patient.")
     patient = patient_service.get_patient(db, req.patient_id)
     if not patient:
         raise HTTPException(status_code=404, detail="Patient not found")
-    found = care_signals(db, patient)
-    result = await CareAgent(db, patient).run("(Weekly care review)", review=found)
+    return CareAgent(db, patient)
+
+
+async def _do_review(agent: CareAgent, db: Session) -> dict:
+    """Proactive weekly review: rules find signals, the agent explains them with sources."""
+    found = care_signals(db, agent.patient)
+    result = await agent.run("(Weekly care review)", review=found)
     if result is None:  # offline: the rule-based findings still help
         attention = [s for s in found["signals"] if s["level"] == "attention"]
         result = {
@@ -78,6 +141,22 @@ async def review(req: ReviewRun, request: Request, db: Session = Depends(get_db)
         result["videos"] = knowledge.videos_for([e.source for e in seen])
     result["signals"] = found["signals"]
     return result
+
+
+@router.post("/review")
+async def review(req: ReviewRun, request: Request, db: Session = Depends(get_db)):
+    return await _do_review(_start_review(req, request, db), db)
+
+
+@router.post("/review/stream")
+async def review_stream(req: ReviewRun, request: Request):
+    db = SessionLocal()
+    try:
+        agent = _start_review(req, request, db)
+    except Exception:
+        db.close()
+        raise
+    return _stream(agent, _do_review(agent, db), db)
 
 
 @router.get("/memory/{patient_id}")
