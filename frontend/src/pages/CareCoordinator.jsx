@@ -2,18 +2,22 @@ import { color } from "../styles/tokens.js";
 import { appLocale } from "../i18n/translator.js";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useToast } from "../context/ToastContext.jsx";
 import { api } from "../api/client.js";
 import { ErrorNote } from "../components/ui.jsx";
 import AnswerCard from "../components/agent/AnswerCard.jsx";
+import Videos from "../components/agent/Videos.jsx";
+import { openAssistant } from "../components/assistant/AssistantWidget.jsx";
 
 // One sentence in → a whole plan out. These seed the demo.
+// The coordinator is for getting things done; health questions go to the AI chat (Sanad).
 const EXAMPLES = [
-  "I've been feeling dizzy for two days.",
-  "My knee pain is getting worse after physio.",
-  "I keep forgetting my evening medication.",
+  "Book a follow-up for my knee next week.",
+  "My knee pain is getting worse — ask my doctor to review it.",
+  "Tell my son I keep forgetting my evening pills.",
+  "Log that I felt dizzy this morning.",
 ];
 
 // Category → accent, matching the deck / brand palette.
@@ -32,55 +36,6 @@ const KIND = {
   emergency: { color: "var(--color-danger-text)", bg: "var(--color-danger-subtle)" },
   memory: { color: "var(--color-secondary)", bg: "var(--color-secondary-subtle)" },
 };
-
-// Official explainer video: thumbnail first, the player loads only when tapped.
-function VideoCard({ v }) {
-  const [play, setPlay] = useState(false);
-  return (
-    <div style={{ minWidth: 0 }}>
-      <div style={{ position: "relative", aspectRatio: "16 / 9", borderRadius: 12, overflow: "hidden", background: "#000" }}>
-        {play ? (
-          <iframe
-            src={`https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0`}
-            title={v.title}
-            allow="autoplay; encrypted-media; picture-in-picture"
-            allowFullScreen
-            style={{ position: "absolute", inset: 0, width: "100%", height: "100%", border: 0 }}
-          />
-        ) : (
-          <button type="button" onClick={() => setPlay(true)} aria-label={`Play video: ${v.title}`}
-            style={{ position: "absolute", inset: 0, width: "100%", height: "100%", border: 0, padding: 0, cursor: "pointer", background: "transparent" }}>
-            <img src={`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`} alt="" loading="lazy"
-              style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
-            <span style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%,-50%)", width: 64, height: 64,
-              borderRadius: "50%", background: "rgba(0,0,0,.65)", color: "#fff", display: "grid", placeItems: "center", fontSize: 26 }}>▶</span>
-          </button>
-        )}
-      </div>
-      <div style={{ fontWeight: 700, fontSize: 14, marginTop: 8 }}>{v.title}</div>
-      <div className="muted" style={{ fontSize: 12.5 }}>
-        Video by <strong>{v.channel}</strong> ·{" "}
-        <a href={v.url} target="_blank" rel="noreferrer">open on YouTube</a>
-      </div>
-    </div>
-  );
-}
-
-function Videos({ videos }) {
-  if (!videos?.length) return null;
-  return (
-    <div className="card">
-      <h2 className="card-title" style={{ marginBottom: 4 }}>🎬 Watch a short explainer</h2>
-      <p className="muted" style={{ fontSize: 12.5, marginTop: 0 }}>
-        From official health organisations, matched to the sources above.{" "}
-        <Link to="/library">See all videos in the Health Library →</Link>
-      </p>
-      <div style={{ display: "grid", gap: 16, gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", marginTop: 10 }}>
-        {videos.map((v) => <VideoCard key={v.id} v={v} />)}
-      </div>
-    </div>
-  );
-}
 
 function Memories({ items, onForget }) {
   if (!items.length) return null;
@@ -274,14 +229,18 @@ export default function CareCoordinator() {
       <div className="page-head">
         <h1 className="card-title" style={{ fontSize: 26 }}>AI Care Coordinator</h1>
         <p className="muted">
-          Tell it what's going on in one sentence. It reviews your record, decides what needs to
-          happen, and prepares the next steps. Health facts come with sources from the WHO and NHS, and nothing is booked or sent until you tap Confirm.
+          Tell it what you need done: book a visit, ask your doctor for a review, message your carer, or
+          log a symptom. It checks your record and prepares the steps, and nothing is booked or sent
+          until you tap Confirm.
+        </p>
+        <p className="muted" style={{ fontSize: 13, marginTop: 6 }}>
+          💬 Have a health question? <button type="button" className="linklike" onClick={() => openAssistant()}>Ask Sanad in the AI chat</button> for a simple answer with sources and videos.
         </p>
       </div>
 
       <form className="card" onSubmit={run}>
         <label className="card-sub" style={{ display: "block", marginBottom: 8 }}>
-          What's going on today?
+          What do you need done?
         </label>
         <textarea
           value={message}

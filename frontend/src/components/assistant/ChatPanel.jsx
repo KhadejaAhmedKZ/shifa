@@ -7,6 +7,9 @@ import { useVoice } from "../../hooks/useVoice.js";
 import { api } from "../../api/client.js";
 import Markdown from "../../components/Markdown.jsx";
 import AgentStatusBoard from "../../components/AgentStatusBoard.jsx";
+import AnswerCard from "../agent/AnswerCard.jsx";
+import Videos from "../agent/Videos.jsx";
+import { Link } from "react-router-dom";
 
 // Each role gets its own assistant: patients talk to the multi-agent
 // orchestrator; caregivers get a care-support companion grounded in their
@@ -14,14 +17,14 @@ import AgentStatusBoard from "../../components/AgentStatusBoard.jsx";
 const ROLE_CHAT = {
   patient: {
     welcome: (name) =>
-      `👋 ${name}\n\nI'm Sanad, your Sanadi AI helper. My specialist agents can help with medical questions, appointments, medications, rehabilitation and more. You can also attach a photo — like a rash, wound, or medication label — for the Clinical agent to review. What can I do for you?`,
-    agents: ["orchestrator"],
+      `👋 ${name}\n\nI'm Sanad. Ask me any health question and I'll explain it simply, show you where the advice comes from (NHS, WHO…) and find a short video when there is one. You can also send a photo, like a rash or a medicine label.\n\nTo book a visit or ask your doctor or carer for something, use the Care Coordinator.`,
+    agents: [],
     suggestions: [
-      "What does my medication do?",
-      "Book a checkup for next Monday at 10am",
-      "I have knee pain after physiotherapy",
-      "Show my recovery progress",
-      "Help me with breathing exercises",
+      "What are the signs of a stroke?",
+      "How can I lower my blood pressure?",
+      "Is ibuprofen safe with my medicines?",
+      "How can I sleep better?",
+      "Why is my knee still swollen after surgery?",
     ],
   },
   caregiver: {
@@ -157,6 +160,17 @@ export default function ChatPanel({ compact = false, onBusy }) {
     try {
       let res;
       if (isPatient) {
+        // Health questions go to the care agent: simple answer + sources + videos.
+        // Older backend (404) or no AI key (503): the plain chat still answers.
+        try {
+          const ans = await api.agentRun(user.id, msg);
+          const botMsg = { role: "bot", answer: ans, text: ans.reply, emergency: ans.emergency, time: timestamp() };
+          setMessages((m) => [...m, botMsg]);
+          if (settings.voiceEnabled || settings.screenReader) speak(ans.reply.replace(/##\s*/g, "").replace(/\[\d+\]/g, ""));
+          return;
+        } catch (err) {
+          if (err.status !== 404 && err.status !== 503) throw err;
+        }
         res = await api.chat(user.id, msg);
       } else {
         // Role assistants keep thread context via the last few turns
@@ -224,13 +238,24 @@ export default function ChatPanel({ compact = false, onBusy }) {
         {messages.map((m, i) => (
           <motion.div
             key={i}
-            className={`msg ${m.role}${m.emergency ? " emergency" : ""}`}
+            className={`msg ${m.role}${m.emergency ? " emergency" : ""}${m.answer ? " rich" : ""}`}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.25 }}
           >
             {m.image && <img src={m.image} alt="Attached" className="chat-msg-image" />}
-            {m.text && (m.role === "bot" ? <Markdown text={m.text} /> : <div>{m.text}</div>)}
+            {m.answer ? (
+              <div className="chat-answer">
+                <AnswerCard answer={m.answer} />
+                <Videos videos={m.answer.videos} compact={compact} />
+                {m.answer.proposals?.length > 0 && (
+                  <div className="chat-task-note">
+                    📋 I've prepared {m.answer.proposals.length === 1 ? "a step" : `${m.answer.proposals.length} steps`} for you.{" "}
+                    <Link to="/coordinator">Check and confirm in the Care Coordinator →</Link>
+                  </div>
+                )}
+              </div>
+            ) : m.text && (m.role === "bot" ? <Markdown text={m.text} /> : <div>{m.text}</div>)}
             {!compact && m.role === "bot" && m.agents?.length > 0 && (
               <div className="mt" style={{ marginTop: 10 }}>
                 <AgentStatusBoard phase="done" activeAgents={m.agents} />

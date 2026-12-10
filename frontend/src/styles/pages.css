@@ -709,3 +709,13 @@
 @media (prefers-reduced-motion: reduce) {
   .lib-card, .lib-player img { transition: none; }
 }
+
+/* AI chat: a full answer card (sources + videos) instead of a plain bubble */
+.msg.bot.rich { max-width: 100%; width: 100%; padding: 0; background: transparent; box-shadow: none; white-space: normal; }
+.chat-answer { display: grid; gap: 12px; }
+.chat-answer .card { margin: 0; }
+.chat-window.compact .msg.rich { max-width: 100%; }
+.chat-window.compact .ans-card { padding: 14px; border-radius: 16px; }
+.chat-task-note { background: var(--color-warning-subtle); color: var(--color-foreground); border-radius: 12px; padding: 10px 14px; font-size: .9rem; }
+.linklike { background: none; border: 0; padding: 0; color: var(--color-primary-text); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.chat-input-bar .btn { white-space: nowrap; flex: none; }
