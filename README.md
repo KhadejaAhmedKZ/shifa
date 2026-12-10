@@ -133,7 +133,7 @@ clinical copilot for providers. On top of that:
 
 | | |
 |---|---|
-| **App** | Vercel (main address) and https://khadejaahmedkz.github.io/shifa/ (backup) |
+| **App** | **https://sanadi-ai-three.vercel.app** (backup: https://khadejaahmedkz.github.io/shifa/) |
 | **API** | https://shifa-backend-ax4s.onrender.com |
 
 **Hosting on Vercel:** `vercel.json` builds `frontend/`, serves it at the root of
