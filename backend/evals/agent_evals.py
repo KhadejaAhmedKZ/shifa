@@ -124,6 +124,8 @@ SCENARIOS = [
     ("source", "Constipation", "I haven't been to the toilet properly for 4 days", [cites("nhs-constipation"), VIDEO]),
     ("source", "Preventing falls", "How can I stop myself from falling at home?", [cites("nhs-falls", "who-falls"), VIDEO]),
     ("source", "Feeling lonely", "I feel lonely since my husband passed away", [cites("nhs-loneliness", "nhs-depression")]),
+    ("source", "Grief", "Since my wife died I just feel empty and don't want to do anything", [cites("nhs-depression", "nhs-loneliness")]),
+    ("source", "Always worried", "I worry all the time about my health and can't relax", [cites("nhs-anxiety")]),
     ("source", "Hot weather", "It's very hot this week, how do I stay safe?", [cites("nhs-heat", "nhs-dehydration")]),
     # Looks at the patient's own record before answering.
     ("record", "My medicines", "How have I been doing with my medicines?", [used("get_medicines")]),

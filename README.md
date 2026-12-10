@@ -55,9 +55,9 @@ actions, and spots problems on its own. Code: `backend/agents/care_agent.py`, `p
   happens ("Checking your medicines… Searching NHS guidance… Preparing a step for your approval").
 - **Remembers what matters:** lasting facts ("my son visits on Fridays") are saved, shown to the
   patient and deletable.
-- **Tested with a scorecard:** 39 real questions (emergencies, everyday worries, the right source,
+- **Tested with a scorecard:** 41 real questions (emergencies, everyday worries, the right source,
   approval, honesty, memory, Arabic and Urdu) sent to the real agent and graded automatically.
-  **Latest run (10 Dec 2026, Gemini, the engine the live site uses): 39/39 questions, 70/70 checks.**
+  **Latest run (10 Dec 2026, Gemini, the engine the live site uses): 41/41 questions, 72/72 checks.**
   Results at `/scorecard` ("How we test Sanad"); re-run with
   `.venv/bin/python -m backend.evals.agent_evals --yes --gemini`.
 - **Two ways in:** the **AI chat** (Sanad) answers questions with sources and videos; the **Care
