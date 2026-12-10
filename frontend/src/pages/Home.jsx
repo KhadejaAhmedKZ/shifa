@@ -9,6 +9,7 @@ import { useLocalStorage } from "../hooks/useLocalStorage.js";
 import { api } from "../api/client.js";
 import ProgressRing from "../components/ProgressRing.jsx";
 import AnimatedCounter from "../components/AnimatedCounter.jsx";
+import ProactiveCards from "../components/agent/ProactiveCards.jsx";
 import { SkeletonStatGrid, SkeletonCard } from "../components/Skeleton.jsx";
 import { extractVital, computeHealthScore } from "../utils/wellness.js";
 
@@ -96,13 +97,14 @@ export default function Home() {
   const [myVitals, setMyVitals] = useLocalStorage(`shifa_vitals_${user?.id ?? "anon"}`, {});
   const isPatient = user?.role === "patient";
 
+  const [reloadKey, setReloadKey] = useState(0);
   useEffect(() => {
     if (!isPatient) { setLoading(false); return; }
     Promise.all([api.dashboard(user.id), api.rehabProgress(user.id).catch(() => null)])
       .then(([d, r]) => { setDash(d); setRehab(r); })
       .catch(() => {})
       .finally(() => setLoading(false));
-  }, [user, isPatient]);
+  }, [user, isPatient, reloadKey]);
 
   if (user?.role === "caregiver") return <Navigate to="/caregiver" replace />;
   if (user?.role === "provider") return <Navigate to="/provider" replace />;
@@ -149,6 +151,8 @@ export default function Home() {
           <Link to="/coordinator" className="btn secondary lg">Care Coordinator</Link>
         </div>
       </motion.section>
+
+      {isPatient && <ProactiveCards patientId={user.id} onChange={() => setReloadKey((k) => k + 1)} />}
 
       <section aria-labelledby="today-h">
         <h2 id="today-h" className="section-title">Today</h2>
@@ -220,13 +224,13 @@ export default function Home() {
                 <div className="stat-label">{s.label}</div>
               </div>
             ))}
-            {SELF_VITALS.map((v, i) => (
+            {SELF_VITALS.map(({ key: vitalKey, ...v }, i) => (
               <EditableVital
-                key={v.key}
+                key={vitalKey}
                 {...v}
                 delay={(stats.length + i) * 0.04}
-                value={myVitals[v.key]}
-                onSave={(val) => setMyVitals({ ...myVitals, [v.key]: val })}
+                value={myVitals[vitalKey]}
+                onSave={(val) => setMyVitals({ ...myVitals, [vitalKey]: val })}
               />
             ))}
           </div>

@@ -3,6 +3,7 @@
 Run with:  uvicorn backend.main:app --reload
 Docs at:   http://localhost:8000/docs
 """
+import asyncio
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Depends
@@ -48,7 +49,13 @@ async def lifespan(app: FastAPI):
         "Sanadi AI starting — AI providers: %s",
         ai.status(),
     )
+    # Proactive agent: scans every patient every few hours and drafts suggestions.
+    from backend.agents import proactive
+    from backend.database import SessionLocal
+
+    scanner = asyncio.create_task(proactive.run_forever(SessionLocal))
     yield
+    scanner.cancel()
     logger.info("Sanadi AI shutting down.")
 
 

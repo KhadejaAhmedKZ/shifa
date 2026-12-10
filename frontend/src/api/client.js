@@ -91,6 +91,7 @@ export const api = {
   agentReview: (patient_id) => request("/agent/review", { method: "POST", body: { patient_id } }),
   agentMemory: (patient_id) => request(`/agent/memory/${patient_id}`),
   agentForget: (id) => request(`/agent/memory/${id}`, { method: "DELETE" }),
+  agentProactive: (patient_id) => request(`/agent/proactive/${patient_id}`),
   agentActions: (patient_id) => request(`/agent/actions/${patient_id}`),
   agentConfirm: (id) => request(`/agent/actions/${id}/confirm`, { method: "POST" }),
   agentDecline: (id) => request(`/agent/actions/${id}/decline`, { method: "POST" }),

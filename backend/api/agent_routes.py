@@ -99,6 +99,20 @@ def forget(memory_id: int, request: Request, db: Session = Depends(get_db)):
     return {"ok": True}
 
 
+@router.get("/proactive/{patient_id}")
+def proactive_suggestions(patient_id: int, request: Request, db: Session = Depends(get_db)):
+    """What Sanadi noticed by itself. Opening the app triggers a fresh scan."""
+    from backend.agents import proactive
+
+    me = current_user(request)
+    patient = patient_service.get_patient(db, patient_id)
+    if not patient:
+        raise HTTPException(status_code=404, detail="Patient not found")
+    if me.role == UserRole.patient and me.id == patient_id:
+        proactive.scan_patient(db, patient, notify=False)  # they're looking right now
+    return {"suggestions": proactive.proactive_feed(db, patient_id), "checked_at": datetime.utcnow().isoformat() + "Z"}
+
+
 @router.get("/actions/{patient_id}")
 def actions(patient_id: int, status: str = "pending", db: Session = Depends(get_db)):
     q = select(AgentAction).where(AgentAction.patient_id == patient_id)
