@@ -82,7 +82,8 @@
 .search-results button:hover { background: var(--surface-2); }
 
 .dropdown-panel {
-  position: absolute; top: 48px; left: 0; width: 300px; background: var(--surface); border: 1px solid var(--border);
+  /* opens toward the middle of the page (right-aligned to its button), never past the screen edge */
+  position: absolute; top: 48px; right: 0; left: auto; width: 300px; max-width: calc(100vw - 24px); background: var(--surface); border: 1px solid var(--border);
   border-radius: 16px; box-shadow: var(--shadow-lg); padding: 12px; z-index: 300; max-height: 380px; overflow-y: auto;
 }
 .dropdown-title { font-weight: 800; font-size: .85rem; padding: 4px 4px 10px; font-family: var(--font-display); }
@@ -133,7 +134,8 @@ html[lang="ur"] body { line-height: 1.75; }
 [dir="rtl"] .sidebar { border-right: 0; border-left: 1px solid var(--border); }
 [dir="rtl"] .topbar-search .search-ico { left: auto; right: 13px; }
 [dir="rtl"] .topbar-search input { padding: 9px 34px 9px 12px; }
-[dir="rtl"] .search-results, [dir="rtl"] .dropdown-panel { left: auto; right: 0; }
+[dir="rtl"] .search-results { left: auto; right: 0; }
+[dir="rtl"] .dropdown-panel { right: auto; left: 0; }
 [dir="rtl"] .dot-badge, [dir="rtl"] .sidebar-badge { right: auto; left: -4px; }
 /* charts, maths and the camera views keep their natural left-to-right layout */
 [dir="rtl"] .recharts-wrapper, [dir="rtl"] .recharts-responsive-container { direction: ltr; }

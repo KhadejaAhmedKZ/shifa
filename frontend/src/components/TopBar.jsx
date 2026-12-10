@@ -175,7 +175,7 @@ export default function TopBar({ onMenu }) {
             {profileOpen && (
               <motion.div
                 className="dropdown-panel"
-                style={{ right: 0, minWidth: 190 }}
+                style={{ minWidth: 190 }}
                 initial={{ opacity: 0, y: -8, scale: 0.97 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -8, scale: 0.97 }}
