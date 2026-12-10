@@ -499,13 +499,18 @@ def _gemini_decl(tool: dict):
 
 
 def _gemini_citations(text: str, labels: dict, titles: dict, passages: dict) -> tuple[str, list[dict]]:
-    """Turn Gemini's [S2] labels into the same numbered [n] markers + sources as Claude's."""
+    """Turn Gemini's [S2] labels into the same numbered [n] markers + sources as Claude's.
+
+    Gemini sometimes writes plain [2] instead of [S2], so both are accepted; markers
+    for sources it was never given are dropped. If it used a source without marking
+    it, the sources it read are still listed, so the patient can see where the
+    advice came from (and the matching videos)."""
     by_label = {n: url for url, n in labels.items()}
     order: dict[str, int] = {}
 
     def swap(m):
         marks = []
-        for num in re.findall(r"S(\d+)", m.group(0)):
+        for num in re.findall(r"\d+", m.group(0)):
             url = by_label.get(int(num))
             if url:
                 n = order.setdefault(url, len(order) + 1)
@@ -513,7 +518,14 @@ def _gemini_citations(text: str, labels: dict, titles: dict, passages: dict) -> 
                     marks.append(f"[{n}]")
         return "".join(marks)
 
-    reply = re.sub(r"\[\s*S\d+(?:\s*[,;]\s*S?\d+)*\s*\]", swap, text or "")
+    def repl(m):
+        marks = swap(m)
+        return (" " + marks) if marks and m.group(0)[0].isspace() else marks
+
+    reply = re.sub(r"\s?\[\s*S?\d+(?:\s*[,;]\s*S?\d+)*\s*\]", repl, text or "")
+    if not order:
+        for url, _ in sorted(labels.items(), key=lambda kv: kv[1]):
+            order[url] = len(order) + 1
     sources = [{"n": n, "title": titles[url], "url": url, "quotes": passages[url][:1]} for url, n in order.items()]
     return reply.strip(), sources
 

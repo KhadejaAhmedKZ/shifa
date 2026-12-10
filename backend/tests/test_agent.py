@@ -360,6 +360,18 @@ class AgentLoopTests(unittest.TestCase):
         client.post("/agent/run", headers=self.sara_h, json={"patient_id": self.sara["id"], "message": "hi"})
         self.assertEqual(broke.calls, 1)
 
+    def test_gemini_citation_markers_are_forgiving(self):
+        from backend.agents.care_agent import _gemini_citations
+        labels = {"https://a": 1, "https://b": 2}
+        titles = {"https://a": "A", "https://b": "B"}
+        quotes = {"https://a": ["qa"], "https://b": ["qb"]}
+        reply, src = _gemini_citations("Less salt [2]. Walk [S1].", labels, titles, quotes)
+        self.assertEqual(reply, "Less salt [1]. Walk [2].")
+        self.assertEqual([s["title"] for s in src], ["B", "A"])
+        reply, src = _gemini_citations("Made up [9] source.", labels, titles, quotes)
+        self.assertEqual(reply, "Made up source.")
+        self.assertEqual(len(src), 2)  # still shows what it read
+
     def test_offline_returns_503_for_fallback(self):
         ai._claude = None
         r = client.post("/agent/run", headers=self.sara_h, json={"patient_id": self.sara["id"], "message": "hi"})
