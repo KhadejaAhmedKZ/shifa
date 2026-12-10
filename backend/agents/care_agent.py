@@ -40,7 +40,8 @@ from backend.utils.language import instruction as lang_instruction
 
 logger = logging.getLogger("sanadi.care_agent")
 
-MAX_TURNS = 8  # tool rounds per message; a normal answer needs 2-4
+MAX_TURNS = 8
+RECORD_SOURCE = "sanadi:patient-record"  # citations to the patient's own record, not shown as sources  # tool rounds per message; a normal answer needs 2-4
 
 SYSTEM = """You are Sanadi, the care coordinator in a healthy-ageing app used in the UAE by older adults, their family carers and their doctors. You are talking with the patient.
 
@@ -214,8 +215,11 @@ class CareAgent:
             summary = "Patient's medicines: " + (", ".join(f"{m.name} {m.dosage}".strip() for m in meds) or "none recorded")
             if missing:
                 summary += ". No library page for: " + ", ".join(m.name for m, _ in missing) + " (say there is no vetted source; suggest the pharmacist)."
-            content = [{"type": "text", "text": summary}] + knowledge.as_search_results(entries)
-            return content, f"{len(entries)} of {len(meds)} medicine(s) found in the library"
+            # A tool result with search_result blocks may contain nothing else, so the
+            # medicine list travels as its own (record) search result.
+            record = {"type": "search_result", "source": RECORD_SOURCE, "title": "Your medicine list (Sanadi record)",
+                      "content": [{"type": "text", "text": summary}], "citations": {"enabled": True}}
+            return [record] + knowledge.as_search_results(entries), f"{len(entries)} of {len(meds)} medicine(s) found in the library"
         if name == "remember_about_patient":
             fact = " ".join(str(args.get("fact", "")).split())[:300]
             if not fact:
@@ -329,7 +333,8 @@ class CareAgent:
                     logger.exception("Tool %s failed", block.name)
                     content, detail, is_error = f"Error: {exc.__class__.__name__}", "Couldn't read this part", True
                 self.steps.append(_step(block.name, block.input or {}, detail))
-                if not isinstance(content, (str, list)):
+                is_blocks = isinstance(content, list) and content and all(isinstance(b, dict) and "type" in b for b in content)
+                if not isinstance(content, str) and not is_blocks:
                     content = json.dumps(content, default=str)
                 results.append({"type": "tool_result", "tool_use_id": block.id, "content": content, **({"is_error": True} if is_error else {})})
             messages.append({"role": "user", "content": results})
@@ -384,6 +389,8 @@ def _reply_with_citations(response) -> tuple[str, list[dict]]:
             if getattr(c, "type", "") != "search_result_location":
                 continue
             src = c.source
+            if not str(src).startswith("http"):
+                continue
             if src not in index:
                 index[src] = len(sources) + 1
                 sources.append({"n": index[src], "title": c.title or src, "url": src, "quotes": []})

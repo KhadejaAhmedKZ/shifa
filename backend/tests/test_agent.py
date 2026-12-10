@@ -32,6 +32,19 @@ def tool_use(id_, name, inp):
     return NS(type="tool_use", id=id_, name=name, input=inp)
 
 
+def _check_like_api(messages):
+    """The same tool_result rules the real API enforces (400s found by the live evals)."""
+    for m in messages:
+        if m["role"] != "user" or isinstance(m["content"], str):
+            continue
+        for block in m["content"]:
+            c = block.get("content")
+            if isinstance(c, list):
+                assert all(isinstance(b, dict) and "type" in b for b in c), "tool_result blocks need a type"
+                kinds = {b["type"] for b in c}
+                assert "search_result" not in kinds or kinds == {"search_result"}, "search_result can't mix with other blocks"
+
+
 class FakeClaude:
     """Plays back scripted turns and records every request."""
 
@@ -41,6 +54,7 @@ class FakeClaude:
         self.beta = NS(messages=NS(create=self._create))
 
     async def _create(self, **kw):
+        _check_like_api(kw["messages"])
         self.requests.append({**kw, "messages": list(kw["messages"])})  # snapshot
         return self.turns.pop(0)
 
@@ -199,6 +213,19 @@ class AgentLoopTests(unittest.TestCase):
         r = client.post("/agent/run", headers=self.care_h, json={"patient_id": self.sara["id"], "message": "hi"})
         self.assertEqual(r.status_code, 403)
 
+    def test_list_results_are_sent_as_text(self):
+        _, fake = self.run_agent([
+            NS(stop_reason="tool_use", content=[tool_use("t1", "get_appointments", {}), tool_use("t2", "get_labs", {})]),
+            final([NS(type="text", text="ok", citations=None)]),
+        ])
+        for block in fake.requests[1]["messages"][-1]["content"]:
+            self.assertIsInstance(block["content"], str)
+
+    def test_record_citations_are_not_listed_as_sources(self):
+        cite = NS(type="search_result_location", source="sanadi:patient-record", title="Your medicine list", cited_text="x")
+        r, _ = self.run_agent([final([NS(type="text", text="You take ibuprofen.", citations=[cite])])])
+        self.assertEqual(r.json()["sources"], [])
+
     def test_loop_is_capped(self):
         from backend.agents.care_agent import MAX_TURNS
         turns = [NS(stop_reason="tool_use", content=[tool_use(f"t{i}", "get_symptoms", {})]) for i in range(MAX_TURNS)]
@@ -220,8 +247,8 @@ class AgentLoopTests(unittest.TestCase):
             final([NS(type="text", text="Here is what to watch.", citations=None)]),
         ], "Is it safe to add a painkiller?")
         content = fake.requests[1]["messages"][-1]["content"][0]["content"]
-        self.assertEqual(content[0]["type"], "text")
-        self.assertIn("search_result", [b["type"] for b in content[1:]] or ["search_result"])
+        self.assertTrue(all(b["type"] == "search_result" for b in content))
+        self.assertEqual(content[0]["source"], "sanadi:patient-record")
         self.assertEqual(r.json()["steps"][0]["tool"], "check_medicine_safety")
 
     def test_memory_saved_used_and_deletable(self):
