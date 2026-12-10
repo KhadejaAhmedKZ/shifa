@@ -133,8 +133,13 @@ clinical copilot for providers. On top of that:
 
 | | |
 |---|---|
-| **App** | _not deployed yet — run locally (see below)_ |
-| **API** | _local: http://localhost:8000_ |
+| **App** | Vercel (main address) and https://khadejaahmedkz.github.io/shifa/ (backup) |
+| **API** | https://shifa-backend-ax4s.onrender.com |
+
+**Hosting on Vercel:** `vercel.json` builds `frontend/`, serves it at the root of
+its own address, and forwards `/api/*` to the Render backend (so no CORS setup is
+needed). Import the GitHub repo in Vercel and keep the default settings; every
+push to `main` redeploys both Vercel and GitHub Pages.
 
 Demo accounts (password `demo1234` for all):
 
