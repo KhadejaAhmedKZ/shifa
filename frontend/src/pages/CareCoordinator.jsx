@@ -2,7 +2,7 @@ import { color } from "../styles/tokens.js";
 import { appLocale } from "../i18n/translator.js";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useToast } from "../context/ToastContext.jsx";
 import { api } from "../api/client.js";
@@ -275,7 +275,7 @@ export default function CareCoordinator() {
         </div>
         <div className="row between" style={{ marginTop: 14, alignItems: "center" }}>
           <span className="muted" style={{ fontSize: 12 }}>
-            Prototype · synthetic data · decision-support only
+            Prototype · synthetic data · decision-support only · <Link to="/scorecard">How we test Sanad</Link>
           </span>
           <div className="row wrap" style={{ gap: 8 }}>
             <button type="button" className="btn ghost" disabled={running} onClick={reviewWeek}>

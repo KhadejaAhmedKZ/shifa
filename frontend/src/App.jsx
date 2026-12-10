@@ -18,6 +18,7 @@ import FindCare from "./pages/FindCare.jsx";
 import BodyMap from "./pages/BodyMap.jsx";
 import Monitoring from "./pages/Monitoring.jsx";
 import Privacy from "./pages/Privacy.jsx";
+import Scorecard from "./pages/Scorecard.jsx";
 import Learning from "./pages/Learning.jsx";
 import HealthLibrary from "./pages/HealthLibrary.jsx";
 import Accessibility from "./pages/Accessibility.jsx";
@@ -98,6 +99,7 @@ export default function App() {
         <Route path="/exercise" element={<RequireRole role="patient"><Exercise /></RequireRole>} />
         <Route path="/check-in/about" element={<HowItWorks />} />
         <Route path="/privacy" element={<Privacy />} />
+        <Route path="/scorecard" element={<Scorecard />} />
         <Route path="/learn" element={<Learning />} />
         <Route path="/library" element={<HealthLibrary />} />
         <Route path="/analytics" element={<RequireRole role="patient"><LazyPage><Analytics /></LazyPage></RequireRole>} />

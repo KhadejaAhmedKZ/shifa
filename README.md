@@ -35,6 +35,36 @@
 
 The longevity checks are the first section on the patient dashboard.
 
+### 3. Sanad, the care agent (agentic AI)
+Sanad is an AI agent, not just a chatbot: it looks things up, decides what to check, prepares
+actions, and spots problems on its own. Code: `backend/agents/care_agent.py`, `proactive.py`.
+- **Uses tools on the patient's own record:** medicines and missed doses, visits, check-in trend,
+  symptoms, labs, rehab progress, risk score. It can only ever see the signed-in patient.
+- **Answers from trusted sources:** 62 health topics summarised from NHS, WHO and the American
+  Heart Association, with 91 official explainer videos (NHS, WHO, Mayo Clinic, British Heart
+  Foundation, Asthma + Lung UK…). Every health fact in an answer links to its source. If there is
+  no vetted source, it says so. Browse it all at `/library`.
+- **Asks before it acts:** booking a visit, messaging the carer, asking the doctor or logging a
+  symptom is only *prepared*; nothing happens until the patient taps Confirm. Emergencies are the
+  exception: carers are alerted at once and the reply says to call 998.
+- **Notices problems by itself:** every 6 hours, and whenever the patient opens the app, it scans
+  for missed doses, rising pain, check-in changes, lab results out of range and missing
+  follow-ups, then shows **"Sanadi noticed"** cards on the home page with a suggested step. It never
+  nags: a declined suggestion stays quiet for a week.
+- **Shows its work live:** while it works, the chat and Care Coordinator show each step as it
+  happens ("Checking your medicines… Searching NHS guidance… Preparing a step for your approval").
+- **Remembers what matters:** lasting facts ("my son visits on Fridays") are saved, shown to the
+  patient and deletable.
+- **Tested with a scorecard:** 39 real questions (emergencies, everyday worries, the right source,
+  approval, honesty, memory, Arabic and Urdu) sent to the real agent and graded automatically.
+  **Latest run (10 Dec 2026, Gemini, the engine the live site uses): 39/39 questions, 70/70 checks.**
+  Results at `/scorecard` ("How we test Sanad"); re-run with
+  `.venv/bin/python -m backend.evals.agent_evals --yes --gemini`.
+- **Two ways in:** the **AI chat** (Sanad) answers questions with sources and videos; the **Care
+  Coordinator** gets tasks done.
+- **Keeps working:** Claude runs the agent; if Claude is out of credit or down, the same agent
+  runs on Gemini with the same tools and rules. With no AI at all, the rule-based checks still work.
+
 ### Two AI models working together
 - **Claude** (`claude-opus-5-5`) answers text and reasoning: AI chat, care coordinator,
   check-in explanations, AI Coach, doctor summaries. **Gemini** analyses photos (meals, images).
@@ -80,6 +110,9 @@ cd .. && .venv/bin/python -m unittest discover -s backend/tests -t .   # Claude/
 3. Read the explanation (switch to العربية, tap **Read aloud**) and the drift flag on the trend.
 4. Log in as `care@example.com` (or `doctor@example.com`) → the trend card and drift alert.
 5. Back as Sara → **Exercise** → a few squats → **Ask the coach about this session**.
+6. Sara's **Home** → **"Sanadi noticed"** cards (found by the agent on its own) → tap **Yes, do it**.
+7. Open the chat → ask "Can I take ibuprofen with my medicines?" → watch the live steps, then the
+   answer with NHS sources and a video. Then **How we test Sanad** in the sidebar for the scorecard.
 
 ### Run it locally
 ```bash
@@ -264,7 +297,7 @@ locked out of all of them. Sanadi AI addresses this directly:
 ### Technical Execution — 25%
 
 - **Actually deployed and working**, not a local demo: FastAPI backend on
-  Render, React frontend on GitHub Pages, CI/CD via GitHub Actions, verified
+  Render, React frontend on Vercel (with GitHub Pages as a backup), CI/CD via GitHub Actions, verified
   end-to-end against the live stack (not just localhost) at every stage of
   development.
 - **Engineering under real constraints.** The free Gemini tier caps requests

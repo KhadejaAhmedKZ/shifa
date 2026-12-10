@@ -27,6 +27,7 @@ const TITLES = {
   "/body-map": "Body Map",
   "/monitoring": "AI Safety Monitor",
   "/privacy": "Security & Privacy",
+  "/scorecard": "Scorecard",
   "/learn": "Learning Hub",
   "/analytics": "Analytics",
   "/care": "Specialized Care",

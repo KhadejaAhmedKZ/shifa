@@ -729,3 +729,23 @@
 .live-steps li.done .live-mark { background: var(--color-success-subtle); color: var(--color-success-text); }
 .live-steps li.running .live-mark { color: var(--color-primary); }
 .live-steps .live-detail { font-weight: 400; }
+
+/* Sanad's scorecard */
+.score-hero { display: flex; flex-wrap: wrap; gap: 20px 40px; align-items: end; margin-top: 14px; }
+.score-big { font-size: 56px; line-height: 1; font-weight: 800; color: var(--color-primary); font-variant-numeric: tabular-nums; }
+.score-cats { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.score-bar { height: 8px; border-radius: 99px; background: var(--color-surface-muted); overflow: hidden; margin-top: 6px; }
+.score-bar span { display: block; height: 100%; border-radius: 99px; }
+.score-list { display: grid; }
+.score-item { border-top: 1px solid var(--color-border); }
+.score-item:first-child { border-top: none; }
+.score-item summary { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; align-items: start; padding: 12px 0; cursor: pointer; list-style: none; }
+.score-item summary::-webkit-details-marker { display: none; }
+.score-item summary svg { margin-top: 2px; }
+.score-q { min-width: 0; }
+.score-body { padding: 0 0 14px 30px; font-size: 14px; }
+.score-body p { margin: 6px 0; }
+.score-checks { list-style: none; padding: 0; margin: 0 0 6px; display: grid; gap: 3px; }
+.score-checks .ok { color: var(--color-success-text); }
+.score-checks .no { color: var(--color-danger-text); font-weight: 600; }
+.score-body blockquote { margin: 8px 0 0; padding: 10px 12px; border-inline-start: 3px solid var(--color-border); background: var(--color-surface-muted); border-radius: 8px; white-space: pre-wrap; }

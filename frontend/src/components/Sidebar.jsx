@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { HeartPulse, ChevronsLeft, ChevronsRight, LogOut } from "lucide-react";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useNotifications } from "../hooks/useNotifications.js";
-import { Lock } from "lucide-react";
+import { Lock, ClipboardCheck } from "lucide-react";
 import { NAV, AccessibilityIcon, isItemActive } from "../nav.js";
 
 function Item({ onNavigate, collapsed, ...item }) {
@@ -60,6 +60,7 @@ export default function Sidebar({ open, onNavigate, collapsed, onToggleCollapse 
         <div style={{ position: "relative" }}>
           <Item to="/accessibility" icon={AccessibilityIcon} label="Accessibility" onNavigate={onNavigate} collapsed={collapsed} />
           <Item to="/privacy" icon={Lock} label="Security & Privacy" onNavigate={onNavigate} collapsed={collapsed} />
+          <Item to="/scorecard" icon={ClipboardCheck} label="How we test Sanad" onNavigate={onNavigate} collapsed={collapsed} />
           {notifications.length > 0 && (
             <motion.span
               className="sidebar-badge"
