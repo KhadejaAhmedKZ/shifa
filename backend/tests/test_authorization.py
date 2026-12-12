@@ -202,6 +202,11 @@ API_ROUTES = [r for r in app.routes if isinstance(r, APIRoute)]
 
 
 class DenyByDefault(unittest.TestCase):
+    def test_route_list_is_complete(self):
+        """Route-walking tests are only meaningful if app.routes lists every route
+        (FastAPI 0.137+ groups included routers; see requirements.txt)."""
+        self.assertGreater(len(API_ROUTES), 100)
+
     def test_every_route_has_a_rule(self):
         missing = sorted({r.path for r in API_ROUTES} - set(access.RULES))
         self.assertEqual(missing, [], "Give these routes a rule in backend/utils/access.py RULES")

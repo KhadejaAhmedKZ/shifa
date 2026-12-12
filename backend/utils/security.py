@@ -4,7 +4,7 @@ from __future__ import annotations
 import secrets
 import time
 
-from jose import JWTError, jwt
+import jwt  # PyJWT (replaced python-jose, whose ecdsa dependency has an unfixed advisory)
 from passlib.context import CryptContext
 
 from backend.config import settings
@@ -65,7 +65,7 @@ def create_access_token(subject: str | int, extra: dict | None = None, sid: str 
     return jwt.encode(payload, settings.jwt_secret, algorithm=settings.jwt_algorithm)
 
 
-_REQUIRED = {"require_exp": True, "require_iat": True, "require_sub": True, "require_jti": True,
+_REQUIRED = {"require": ["exp", "iat", "sub", "jti"],
              "verify_exp": True, "verify_iat": True, "verify_signature": True}
 
 
@@ -78,7 +78,7 @@ def decode_token(token: str, purpose: str | None = None) -> dict | None:
         if header.get("alg") != settings.jwt_algorithm:
             return None
         claims = jwt.decode(token, settings.jwt_secret, algorithms=[settings.jwt_algorithm], options=_REQUIRED)
-    except JWTError:
+    except jwt.PyJWTError:
         return None
     if not str(claims.get("sub", "")).isdigit() or claims["iat"] > _now() + CLOCK_SKEW:
         return None

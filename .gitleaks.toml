@@ -3,6 +3,6 @@
 useDefault = true
 
 [allowlist]
-description = "Public demo password and placeholder values in example files"
-regexes = ['''demo1234''', '''your-[a-z-]+-here''', '''change-me''', '''sanadi-development-only-key-not-secret-0000''']
+description = "Public demo password, placeholders, the public dev key and the RFC 6238 test secret"
+regexes = ['''demo1234''', '''your-[a-z-]+-here''', '''change-me''', '''sanadi-development-only-key-not-secret-0000''', '''GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ''']
 paths = ['''\.env\.example$''']

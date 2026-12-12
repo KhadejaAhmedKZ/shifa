@@ -11,7 +11,7 @@ os.environ.setdefault("DATABASE_URL", f"sqlite:///{_db.name}")
 os.environ.setdefault("SEED_ON_START", "false")
 
 from fastapi.testclient import TestClient  # noqa: E402
-from jose import jwt  # noqa: E402
+import jwt  # noqa: E402
 
 from backend.config import MissingSecretError, Settings, check_secrets, settings  # noqa: E402
 from backend.database import SessionLocal, init_db  # noqa: E402
@@ -78,8 +78,13 @@ class JWTChecks(unittest.TestCase):  # item 10
         self.assertIsNotNone(decode_token(jwt.encode(good, settings.jwt_secret, algorithm="HS256")))
         # Another algorithm with the same secret, "none", and a wrong secret.
         self.assertIsNone(decode_token(jwt.encode(good, settings.jwt_secret, algorithm="HS512")))
-        unsigned = jwt.encode(good, "", algorithm="HS256").rsplit(".", 1)[0] + "."
-        self.assertIsNone(decode_token(unsigned.replace(unsigned.split(".")[0], "eyJhbGciOiJub25lIn0")))
+        import base64
+        import json as _json
+
+        def b64(d):
+            return base64.urlsafe_b64encode(_json.dumps(d).encode()).rstrip(b"=").decode()
+        unsigned = b64({"alg": "none", "typ": "JWT"}) + "." + b64(good) + "."
+        self.assertIsNone(decode_token(unsigned))
         self.assertIsNone(decode_token(jwt.encode(good, "another-secret-that-is-long-enough!!", algorithm="HS256")))
         for missing in ("iat", "exp", "sub", "jti"):
             bad = {k: v for k, v in good.items() if k != missing}
