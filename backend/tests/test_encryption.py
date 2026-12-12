@@ -151,6 +151,15 @@ class FieldEncryption(unittest.TestCase):
 
 
 class DataKeyConfig(unittest.TestCase):
+    def test_bare_generated_value_is_key_k1(self):
+        from backend.config import _data_key_problems
+        from backend.utils.crypto import parse_keys
+
+        generated = "Zm9vYmFyYmF6cXV4" * 3 + "+/=="  # shape of a Render-generated base64 value
+        self.assertEqual(parse_keys(generated), [("k1", generated)])
+        self.assertEqual(parse_keys("k2:" + "n" * 40 + "," + generated), [("k2", "n" * 40), ("k1", generated)])
+        self.assertEqual(_data_key_problems(generated, required=True), [])
+
     STRONG = "x" * 40
 
     def make(self, **kw):
