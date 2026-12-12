@@ -18,7 +18,7 @@
     "react-dom": "^18.3.1",
     "react-router-dom": "^7.18.7",
     "recharts": "^3.9.1",
-    "vitallens": "^0.5.1"
+    "vitallens": "^0.6.0"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.4",
