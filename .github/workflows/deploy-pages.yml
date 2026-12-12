@@ -36,7 +36,7 @@ jobs:
           # https://shifa-backend.onrender.com
           VITE_API_URL: ${{ vars.VITE_API_URL }}
         run: npm run build
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: frontend/dist
 
