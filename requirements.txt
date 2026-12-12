@@ -13,7 +13,7 @@ pydantic-settings==2.7.1
 email-validator==2.2.0
 
 # --- AI ---
-anthropic>=2.16  # Claude: chat, reasoning, explanations
+anthropic>=2.19.0  # Claude: chat, reasoning, explanations
 google-genai==1.75.0  # Gemini: photo analysis + backup care agent
 
 # --- Utilities ---
