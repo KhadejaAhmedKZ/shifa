@@ -11,10 +11,10 @@ router = APIRouter(prefix="/rehab", tags=["rehabilitation"])
 
 class SessionLog(BaseModel):
     patient_id: int
-    exercise: str
+    exercise: str = Field(max_length=80)
     reps_completed: int = Field(ge=0, le=1000)
     reps_target: int = Field(gt=0, le=1000)
-    difficulty: str = "easy"
+    difficulty: str = Field("easy", max_length=20)
     pain_level: int | None = Field(default=None, ge=0, le=10)
     accuracy: int | None = Field(default=None, ge=0, le=100)
 

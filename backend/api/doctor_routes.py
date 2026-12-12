@@ -2,7 +2,7 @@
 from datetime import datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -20,6 +20,7 @@ from backend.models import (
     UserRole,
 )
 from backend.services import (
+    care_team,
     appointment_service,
     escalation_service,
     medication_service,
@@ -31,9 +32,12 @@ router = APIRouter(prefix="/providers", tags=["providers"])
 
 
 @router.get("/patients")
-def all_patients(db: Session = Depends(get_db)):
-    """Roster with rule-based risk triage, highest risk first."""
-    patients = db.query(User).filter(User.role == UserRole.patient).all()
+def all_patients(request: Request, db: Session = Depends(get_db)):
+    """Roster of this doctor's patients (assigned, or under emergency access),
+    with rule-based risk triage, highest risk first."""
+    me = current_user(request)
+    patients = care_team.visible_patients(db, me)
+    assigned = {p.id for p in patients if care_team.is_assigned(db, me.id, p.id)}
     rows = []
     for p in patients:
         risk = risk_service.compute_risk(db, p.id)
@@ -46,6 +50,7 @@ def all_patients(db: Session = Depends(get_db)):
                 "risk_score": risk["score"],
                 "risk_level": risk["level"],
                 "risk_reasons": risk["reasons"],
+                "emergency_access": p.id not in assigned,
             }
         )
     rows.sort(key=lambda r: r["risk_score"], reverse=True)
@@ -53,8 +58,9 @@ def all_patients(db: Session = Depends(get_db)):
 
 
 @router.get("/appointments/queue")
-def appointment_queue(days: int = 7, db: Session = Depends(get_db)):
-    """Upcoming scheduled appointments across all patients, soonest first."""
+def appointment_queue(request: Request, days: int = 7, db: Session = Depends(get_db)):
+    """Upcoming scheduled appointments of this doctor's patients, soonest first."""
+    mine = care_team.visible_patient_ids(db, current_user(request).id)
     now = datetime.utcnow()
     window_end = now + timedelta(days=days)
     rows = db.scalars(
@@ -63,6 +69,7 @@ def appointment_queue(days: int = 7, db: Session = Depends(get_db)):
             Appointment.status == AppointmentStatus.scheduled,
             Appointment.scheduled_for >= now,
             Appointment.scheduled_for <= window_end,
+            Appointment.patient_id.in_(mine),
         )
         .order_by(Appointment.scheduled_for)
     ).all()
@@ -145,8 +152,55 @@ class EscalationStatusUpdate(BaseModel):
 
 
 @router.get("/escalations")
-def escalations(include_resolved: bool = False, db: Session = Depends(get_db)):
-    return escalation_service.list_escalations(db, include_resolved)
+def escalations(request: Request, include_resolved: bool = False, db: Session = Depends(get_db)):
+    mine = care_team.visible_patient_ids(db, current_user(request).id)
+    return [e for e in escalation_service.list_escalations(db, include_resolved) if e["patient_id"] in mine]
+
+
+# ---------- Emergency ("break-glass") access (item 11) ----------
+class BreakGlassRequest(BaseModel):
+    patient_email: str = Field(min_length=3, max_length=254)
+    reason: str = Field(min_length=care_team.REASON_MIN, max_length=care_team.REASON_MAX)
+
+
+@router.post("/break-glass", status_code=201)
+def open_break_glass(payload: BreakGlassRequest, request: Request, db: Session = Depends(get_db)):
+    """Open time-limited access to a patient outside this doctor's care team.
+
+    Needs a written reason; logged, shown to the patient, and they are notified."""
+    me = current_user(request)
+    reason = " ".join(payload.reason.split())
+    if len(reason) < care_team.REASON_MIN:
+        raise HTTPException(422, f"Please write a reason of at least {care_team.REASON_MIN} characters.")
+    patient = db.scalar(select(User).where(User.email == payload.patient_email.strip().lower(),
+                                           User.role == UserRole.patient))
+    if not patient:
+        raise HTTPException(404, "No patient with that email.")
+    if care_team.is_assigned(db, me.id, patient.id):
+        return {"patient_id": patient.id, "patient_name": patient.name, "already_on_care_team": True}
+    row = care_team.active_break_glass(db, me.id, patient.id) or care_team.open_break_glass(db, me, patient, reason)
+    return {**care_team.serialize_access(row, {patient.id: patient.name, me.id: me.name}),
+            "already_on_care_team": False}
+
+
+@router.get("/break-glass")
+def my_break_glass(request: Request, db: Session = Depends(get_db)):
+    """This doctor's emergency accesses that are still open."""
+    from backend.models import BreakGlassAccess
+
+    me = current_user(request)
+    rows = db.scalars(select(BreakGlassAccess).where(
+        BreakGlassAccess.provider_id == me.id, BreakGlassAccess.ended_at.is_(None),
+        BreakGlassAccess.expires_at > datetime.utcnow())).all()
+    names = {u.id: u.name for u in db.scalars(select(User).where(User.id.in_([r.patient_id for r in rows])))}
+    return [care_team.serialize_access(r, names) for r in rows]
+
+
+@router.post("/break-glass/{access_id}/end")
+def end_break_glass(access_id: int, request: Request, db: Session = Depends(get_db)):
+    if not care_team.end_break_glass(db, current_user(request).id, access_id):
+        raise HTTPException(404, "No open emergency access with that id.")
+    return {"ended": True}
 
 
 @router.post("/escalations/{escalation_id}/status")

@@ -749,3 +749,37 @@
 .score-checks .ok { color: var(--color-success-text); }
 .score-checks .no { color: var(--color-danger-text); font-weight: 600; }
 .score-body blockquote { margin: 8px 0 0; padding: 10px 12px; border-inline-start: 3px solid var(--color-border); background: var(--color-surface-muted); border-radius: 8px; white-space: pre-wrap; }
+
+/* ---------- Sign-in security (two-step sign-in, password reset) ---------- */
+.btn-link { background: none; border: 0; padding: 10px 2px; color: var(--primary); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; min-height: 44px; }
+.btn-link:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
+.forgot-link { margin: 4px 0 8px; text-align: right; font-size: .95rem; }
+.forgot-link a { display: inline-block; padding: 8px 2px; }
+.security-row { display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.security-row > div:first-child { flex: 1; min-width: 220px; }
+.security-row p { margin: 4px 0 0; }
+.pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 999px; font-size: .85rem; font-weight: 600; background: var(--surface-2); color: var(--muted); }
+.pill.ok { background: var(--secondary-100); color: var(--secondary-700, var(--secondary)); }
+.steps-list { padding-left: 20px; line-height: 1.6; }
+.steps-list li { margin-bottom: 10px; }
+.setup-key, .recovery-codes code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1.1rem; letter-spacing: .04em; }
+.setup-key { margin: 8px 0; padding: 10px 14px; background: var(--surface-2); border-radius: 10px; word-break: break-all; }
+.recovery-codes { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px 18px; padding-left: 24px; }
+.reset-wrap { min-height: 100dvh; display: grid; place-items: center; padding: 24px; background: var(--surface-2); }
+.reset-card { width: min(460px, 100%); }
+.reset-card h1 { display: flex; align-items: center; gap: 10px; font-size: 1.5rem; }
+.device-list { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 6px; }
+.device-list .pill { margin-left: 8px; }
+.pill.warn { background: var(--warning-100, #fff4e0); color: var(--warning-700, #8a5300); margin-left: 8px; }
+.break-glass textarea { width: 100%; min-height: 72px; }
+.break-glass .active-list { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; }
+.break-glass .active-list li { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+
+/* Item 22: consent at sign-up, data controls */
+.consent-box { border: 1px solid var(--border, #e5e7eb); border-radius: 12px; padding: 12px 14px; margin-top: 12px; font-size: 0.92rem; }
+.consent-box summary { font-weight: 600; cursor: pointer; }
+.consent-box ul { margin: 8px 0 4px; padding-left: 18px; line-height: 1.5; }
+.consent-check { display: flex; gap: 10px; align-items: flex-start; margin-top: 8px; cursor: pointer; }
+.consent-check input { width: 20px; height: 20px; margin-top: 2px; flex: none; }
+.data-controls .danger-zone { border-top: 1px solid var(--border, #e5e7eb); margin-top: 14px; padding-top: 14px; }
+.btn.danger { background: #b42318; color: #fff; }

@@ -1,5 +1,6 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { cspString } from "./csp.js";
 
 // In dev: base "/" and a proxy to the local FastAPI backend on :8000
 // (override with SANADI_API=http://localhost:8010 if that port is taken).
@@ -18,6 +19,19 @@ export default defineConfig(({ command }) => ({
     react(),
     // Share previews (og:url / og:image) point at whichever site was built.
     { name: "site-url", transformIndexHtml: (html) => html.replaceAll(PAGES_URL, siteUrl) },
+    // Item 27: GitHub Pages cannot send headers, so its build carries the policy
+    // as a <meta> tag. Vercel sends it as a real header (vercel.json). Not used
+    // by the dev server, whose hot reload needs inline scripts.
+    {
+      name: "csp-meta",
+      apply: "build",
+      transformIndexHtml: (html) => {
+        let api = "";
+        try { api = process.env.VITE_API_URL ? new URL(process.env.VITE_API_URL).origin : ""; } catch { /* relative */ }
+        const tag = `<meta http-equiv="Content-Security-Policy" content="${cspString(api, { meta: true })}" />`;
+        return html.replace("<meta charset=\"UTF-8\" />", `<meta charset="UTF-8" />\n    ${tag}`);
+      },
+    },
   ],
   base: command === "build" && !onVercel ? "/shifa/" : "/",
   server: {

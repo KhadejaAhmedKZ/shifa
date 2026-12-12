@@ -2,13 +2,20 @@
 
 * ``/checkin/vitallens/*`` — a thin proxy to the VitalLens API. The browser
   never sees ``VITALLENS_API_KEY``; we add it server-side. Frames are relayed
-  in memory and never written to disk.
+  in memory and never written to disk. Signed-in users only (a bearer token,
+  or the short scan pass cookie from ``/checkin/scan-pass``, because the
+  camera library cannot add our header), rate-limited per user, and each
+  upload is size-capped (item 15).
 * ``/checkin`` — store a check-in result (numbers only) and analyse it against
   the person's own baseline.
 * ``/checkin/{id}/explain`` — the companion explains the result in plain
   English or Arabic and suggests one habit for the week.
 """
 from __future__ import annotations
+
+import threading
+import time
+from collections import defaultdict, deque
 
 import requests
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
@@ -22,6 +29,8 @@ from backend.database import get_db
 from backend.models import CheckIn
 from backend.services import checkin_service, patient_service
 from backend.utils import language
+from backend.utils.access import SCAN_COOKIE, current_user
+from backend.utils.security import create_step_token
 
 router = APIRouter(prefix="/checkin", tags=["checkin"])
 
@@ -54,13 +63,57 @@ def config():
 
 
 # ---------- VitalLens proxy ----------
+SCAN_PASS_MINUTES = 10
+_calls: dict[int, deque] = defaultdict(deque)
+_calls_lock = threading.Lock()
+
+
+@router.post("/scan-pass")
+def scan_pass(request: Request, response: Response):
+    """A 10-minute HttpOnly cookie that lets the camera library use the proxy."""
+    me = current_user(request)
+    token = create_step_token(me.id, "vitals", minutes=SCAN_PASS_MINUTES,
+                              extra={"sid": getattr(request.state, "session_id", None)})
+    response.set_cookie(SCAN_COOKIE, token, max_age=SCAN_PASS_MINUTES * 60, httponly=True,
+                        secure=settings.cookie_secure, samesite="strict", path="/")
+    return {"ok": True, "minutes": SCAN_PASS_MINUTES}
+
+
+def _rate_limit(user_id: int) -> None:
+    """At most VITALS_REQUESTS_PER_MINUTE proxy calls per user per minute."""
+    now = time.monotonic()
+    with _calls_lock:
+        q = _calls[user_id]
+        while q and now - q[0] > 60:
+            q.popleft()
+        if len(q) >= settings.vitals_requests_per_minute:
+            raise HTTPException(status_code=429, detail="Too many scan requests. Please wait a minute.",
+                                headers={"Retry-After": str(max(1, int(60 - (now - q[0]))))})
+        q.append(now)
+
+
+async def _read_capped(request: Request) -> bytes:
+    """The upload, refused once it passes VITALS_MAX_UPLOAD_MB (even if chunked)."""
+    limit = settings.vitals_max_upload_mb * 1024 * 1024
+    declared = request.headers.get("content-length", "")
+    if declared.isdigit() and int(declared) > limit:
+        raise HTTPException(status_code=413, detail="That upload is too large.")
+    body = bytearray()
+    async for chunk in request.stream():
+        body.extend(chunk)
+        if len(body) > limit:
+            raise HTTPException(status_code=413, detail="That upload is too large.")
+    return bytes(body)
+
+
 async def _relay(method: str, path: str, request: Request) -> Response:
+    _rate_limit(current_user(request).id)
     key = _vitallens_key()
     if not key:
         raise HTTPException(status_code=503, detail="VITALLENS_API_KEY is not configured")
     headers = {k: v for k, v in request.headers.items() if _forwardable(k)}
     headers["x-api-key"] = key
-    body = await request.body() if method == "POST" else None
+    body = await _read_capped(request) if method == "POST" else None
     url = f"{settings.vitallens_api_base.rstrip('/')}/{path}"
 
     def call():
@@ -117,7 +170,7 @@ class MovementUpdate(BaseModel):
 
 
 class ExplainRequest(BaseModel):
-    lang: str = "en"  # "en" | "ar"
+    lang: str = Field("en", max_length=10)  # "en" | "ar"
 
 
 @router.post("", status_code=201)
@@ -155,9 +208,12 @@ def history(patient_id: int, db: Session = Depends(get_db)):
 
 
 @router.get("/drift")
-def drift(db: Session = Depends(get_db)):
-    """Provider view: every patient currently drifting from their baseline."""
-    return checkin_service.drifting_patients(db)
+def drift(request: Request, db: Session = Depends(get_db)):
+    """Doctor view: their patients currently drifting from their own baseline."""
+    from backend.services import care_team
+
+    mine = care_team.visible_patient_ids(db, current_user(request).id)
+    return [d for d in checkin_service.drifting_patients(db) if d["patient_id"] in mine]
 
 
 # ---------- Companion explanation ----------

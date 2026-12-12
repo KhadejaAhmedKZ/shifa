@@ -133,18 +133,24 @@ async def education(caregiver_id: int, patient_id: int, db: Session = Depends(ge
     if not scopes:
         raise HTTPException(status_code=403, detail="No permission for this patient")
 
-    symptoms = patient_service.recent_symptoms(db, patient_id)
-    symptom_text = (
-        "; ".join(
-            f"{s.description} (pain {s.pain_level}/10)" if s.pain_level is not None else s.description
-            for s in symptoms
+    # Conditions and symptoms are only used if the patient shared "symptoms" (item 14).
+    if "symptoms" in scopes:
+        symptoms = patient_service.recent_symptoms(db, patient_id)
+        symptom_text = (
+            "; ".join(
+                f"{s.description} (pain {s.pain_level}/10)" if s.pain_level is not None else s.description
+                for s in symptoms
+            )
+            or "none recorded recently"
         )
-        or "none recorded recently"
-    )
+        about = (f"They care for a patient with: {patient.conditions or 'no recorded conditions'}. "
+                 f"Recent symptoms: {symptom_text}.\n\n")
+    else:
+        about = ("The patient has not shared their conditions or symptoms with this carer, so give "
+                 "general guidance for caring for an older adult at home and do not guess any condition.\n\n")
     prompt = (
         "You are writing for a worried PRIMARY CARER — a trusted family member or support person (not a clinician). "
-        f"They care for a patient with: {patient.conditions or 'no recorded conditions'}. "
-        f"Recent symptoms: {symptom_text}.\n\n"
+        + about +
         "Write a short, warm, plain-language guide in markdown with exactly these sections:\n"
         "## Is this normal?\n(reassure honestly: which of these feelings/symptoms are "
         "expected for this condition and recovery stage)\n"

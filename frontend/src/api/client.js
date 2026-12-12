@@ -38,35 +38,64 @@ function errorFrom(res, data) {
   return new Error(typeof message === "string" ? message : JSON.stringify(message));
 }
 
-export const SESSION_KEY = "shifa_session";
 export const SESSION_EXPIRED = "sanadi:session-expired";
+// Not secret: only says "this browser has a session", so a reload knows to try
+// the HttpOnly refresh cookie. Tokens are never written to storage.
+export const HAS_SESSION = "sanadi_has_session";
+const CSRF = { "X-Sanadi-CSRF": "1" };
+const AUTH_PATHS = /^\/(patients\/login|auth\/(refresh|logout|mfa\/verify|password-reset))/;
 
-// The signed-in token, read fresh for every call (so every page sends it).
-function storedToken() {
-  try { return JSON.parse(localStorage.getItem(SESSION_KEY) || "null")?.token || null; } catch { return null; }
+// The 15-minute access token lives only in this page's memory.
+let accessToken = null;
+export const setAccessToken = (t) => { accessToken = t || null; };
+export const hasAccessToken = () => !!accessToken;
+
+// One refresh at a time, shared by every call that hit an expired token.
+let refreshing = null;
+export function refreshSession() {
+  if (!refreshing) {
+    refreshing = fetch(`${BASE}/auth/refresh`, { method: "POST", headers: CSRF, credentials: "same-origin" })
+      .then(async (res) => {
+        const data = await parseBody(res);
+        if (!res.ok || !data?.access_token) throw errorFrom(res, data);
+        setAccessToken(data.access_token);
+        return data;
+      })
+      .finally(() => { refreshing = null; });
+  }
+  return refreshing;
 }
 
-async function request(path, { method = "GET", body, token } = {}) {
-  const headers = { "Content-Type": "application/json", "X-Lang": uiLang() };
-  const auth = token || storedToken();
-  if (auth) headers.Authorization = `Bearer ${auth}`;
-
+async function send(path, { method = "GET", body, headers: extra = {}, retried = false } = {}) {
+  const isForm = typeof FormData !== "undefined" && body instanceof FormData;
+  const headers = { "X-Lang": uiLang(), ...extra };
+  if (!isForm && body !== undefined) headers["Content-Type"] = "application/json";
+  if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
   let res;
   try {
     res = await fetch(`${BASE}${path}`, {
-      method,
-      headers,
-      body: body ? JSON.stringify(body) : undefined,
+      method, headers, credentials: "same-origin",
+      body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
     });
   } catch {
     throw new Error(NETWORK_ERROR_MSG);
   }
-
-  const data = await parseBody(res);
-  // Session ended (expired or signed out elsewhere): tell the app once.
-  if (res.status === 401 && auth && !path.startsWith("/patients/login")) {
-    window.dispatchEvent(new Event(SESSION_EXPIRED));
+  // Access token ran out: get a new one with the refresh cookie, then retry once.
+  if (res.status === 401 && !retried && !AUTH_PATHS.test(path)) {
+    try {
+      await refreshSession();
+      return send(path, { method, body, headers: extra, retried: true });
+    } catch {
+      setAccessToken(null);
+      window.dispatchEvent(new Event(SESSION_EXPIRED));
+    }
   }
+  return res;
+}
+
+async function request(path, options = {}) {
+  const res = await send(path, options);
+  const data = await parseBody(res);
   if (!res.ok) {
     const err = errorFrom(res, data);
     err.status = res.status;
@@ -79,19 +108,10 @@ async function request(path, { method = "GET", body, token } = {}) {
 // Resolves with the final answer. An older backend without streaming (404) falls back
 // to the one-shot endpoint, so callers can always use this.
 async function agentStream(path, fallbackPath, body, onEvent) {
-  const headers = { "Content-Type": "application/json", "X-Lang": uiLang() };
-  const auth = storedToken();
-  if (auth) headers.Authorization = `Bearer ${auth}`;
-  let res;
-  try {
-    res = await fetch(`${BASE}${path}`, { method: "POST", headers, body: JSON.stringify(body) });
-  } catch {
-    throw new Error(NETWORK_ERROR_MSG);
-  }
+  const res = await send(path, { method: "POST", body });
   if (res.status === 404) return request(fallbackPath, { method: "POST", body });
   if (!res.ok || !res.body) {
     const data = await parseBody(res);
-    if (res.status === 401 && auth) window.dispatchEvent(new Event(SESSION_EXPIRED));
     const err = errorFrom(res, data);
     err.status = res.status;
     throw err;
@@ -127,7 +147,26 @@ async function agentStream(path, fallbackPath, body, onEvent) {
 export const api = {
   // Auth
   register: (payload) => request("/patients/register", { method: "POST", body: payload }),
+  myData: () => request("/auth/my-data"),
+  deleteAccount: (password) => request("/auth/delete-account", { method: "POST", body: { password, confirm: "DELETE" } }),
   login: (payload) => request("/patients/login", { method: "POST", body: payload }),
+  // Sign-in security: password reset/change and authenticator-app (two-step) sign-in.
+  resetRequest: (email) => request("/auth/password-reset/request", { method: "POST", body: { email } }),
+  resetConfirm: (token, new_password) =>
+    request("/auth/password-reset/confirm", { method: "POST", body: { token, new_password } }),
+  changePassword: (current_password, new_password) =>
+    request("/auth/password/change", { method: "POST", body: { current_password, new_password } }),
+  mfaVerify: (body) => request("/auth/mfa/verify", { method: "POST", body }),
+  refresh: () => refreshSession(),
+  logout: () => request("/auth/logout", { method: "POST", headers: CSRF }),
+  logoutAll: () => request("/auth/logout-all", { method: "POST" }),
+  sessions: () => request("/auth/sessions"),
+  mfaStatus: () => request("/auth/mfa/status"),
+  mfaSetup: (mfa_token) => request("/auth/mfa/setup", { method: "POST", body: mfa_token ? { mfa_token } : {} }),
+  mfaEnable: (code, mfa_token) =>
+    request("/auth/mfa/enable", { method: "POST", body: mfa_token ? { code, mfa_token } : { code } }),
+  mfaDisable: (password, code) => request("/auth/mfa/disable", { method: "POST", body: { password, code } }),
+  mfaNewCodes: (code) => request("/auth/mfa/recovery-codes", { method: "POST", body: { code } }),
 
   // Chat
   chat: (patient_id, message) =>
@@ -170,15 +209,7 @@ export const api = {
     form.append("patient_id", patient_id);
     form.append("message", message || "");
     form.append("image", file);
-    let res;
-    try {
-      res = await fetch(`${BASE}/chat/image`, { method: "POST", body: form, headers: { "X-Lang": uiLang() } });
-    } catch {
-      throw new Error(NETWORK_ERROR_MSG);
-    }
-    const data = await parseBody(res);
-    if (!res.ok) throw errorFrom(res, data);
-    return data;
+    return request("/chat/image", { method: "POST", body: form });
   },
 
   // Patient
@@ -204,6 +235,11 @@ export const api = {
 
   // Providers
   allPatients: () => request("/providers/patients"),
+  breakGlass: (patient_email, reason) => request("/providers/break-glass", { method: "POST", body: { patient_email, reason } }),
+  myBreakGlass: () => request("/providers/break-glass"),
+  endBreakGlass: (id) => request(`/providers/break-glass/${id}/end`, { method: "POST" }),
+  careTeam: (pid) => request(`/patients/${pid}/care-team`),
+  scanPass: () => request("/checkin/scan-pass", { method: "POST" }),
   aiSummary: (id) => request(`/providers/patients/${id}/summary`),
   appointmentQueue: (days = 7) => request(`/providers/appointments/queue?days=${days}`),
   caseInsights: (id) => request(`/providers/patients/${id}/case-insights`),
@@ -249,12 +285,7 @@ export const api = {
     form.append("patient_id", patient_id);
     form.append("note", note || "");
     form.append("image", file);
-    let res;
-    try { res = await fetch(`${BASE}/meals/image`, { method: "POST", body: form, headers: { "X-Lang": uiLang() } }); }
-    catch { throw new Error(NETWORK_ERROR_MSG); }
-    const data = await parseBody(res);
-    if (!res.ok) throw errorFrom(res, data);
-    return data;
+    return request("/meals/image", { method: "POST", body: form });
   },
 
   // Lab results

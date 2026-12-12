@@ -29,7 +29,7 @@ from sqlalchemy.orm import Session
 from backend.agents.decisions import tracking
 from backend.agents.orchestrator import Orchestrator, SPECIALISTS
 from backend.agents.visit_plan import prepare_visit, recipients, local
-from backend.ai import knowledge, memory
+from backend.ai import knowledge, memory, privacy
 from backend.ai.gemini_client import gemini
 from backend.ai.llm import ai
 from backend.models import AgentAction, AgentMemory, LabResult, User
@@ -463,7 +463,8 @@ class CareAgent:
     # ------------------------------------------------------------ Claude
     async def _run_claude(self, context: str, message: str) -> dict | None:
         client = ai._claude
-        messages: list = [{"role": "user", "content": context}]
+        red = privacy.current()  # item 20: identifiers never leave in clear
+        messages: list = [{"role": "user", "content": red.mask(context)}]
         response = None
         steps_before = len(self.steps)  # e.g. the offline safety screen
         for turn in range(MAX_TURNS):
@@ -472,7 +473,7 @@ class CareAgent:
                 response = await client.beta.messages.create(
                     model=ai.claude_model,
                     max_tokens=16000,
-                    system=SYSTEM + lang_instruction(),
+                    system=SYSTEM + privacy.PLACEHOLDER_NOTE + lang_instruction(),
                     tools=TOOLS,
                     messages=messages,
                     output_config={"effort": "medium"},
@@ -497,14 +498,15 @@ class CareAgent:
             for block in response.content:
                 if block.type != "tool_use":
                     continue
-                content, is_error = self._call_tool(block.name, dict(block.input or {}))
+                content, is_error = self._call_tool(block.name, red.unmask_obj(dict(block.input or {})))
                 is_blocks = isinstance(content, list) and content and all(isinstance(b, dict) and "type" in b for b in content)
                 if not isinstance(content, str) and not is_blocks:
-                    content = json.dumps(content, default=str)
+                    content = json.dumps(content, default=str, ensure_ascii=False)
+                content = red.mask_obj(content)
                 results.append({"type": "tool_result", "tool_use_id": block.id, "content": content, **({"is_error": True} if is_error else {})})
             messages.append({"role": "user", "content": results})
         reply, sources = _reply_with_citations(response)
-        return self._finish(reply, sources, message)
+        return self._finish(red.unmask(reply), red.unmask_obj(sources), message)
 
     # ------------------------------------------------------------ Gemini (takeover)
     async def _run_gemini(self, context: str, message: str) -> dict:
@@ -531,13 +533,14 @@ class CareAgent:
                 return "\n\n".join(parts)
             return json.dumps(content, default=str)
 
+        red = privacy.current()  # item 20
         config = types.GenerateContentConfig(
-            system_instruction=SYSTEM + GEMINI_CITING + lang_instruction(),
+            system_instruction=SYSTEM + GEMINI_CITING + privacy.PLACEHOLDER_NOTE + lang_instruction(),
             tools=[types.Tool(function_declarations=[_gemini_decl(t) for t in TOOLS])],
             automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
             temperature=0.3,
         )
-        contents = [types.Content(role="user", parts=[types.Part(text=context)])]
+        contents = [types.Content(role="user", parts=[types.Part(text=red.mask(context))])]
         text = ""
         for turn in range(MAX_TURNS):
             self._thinking(turn == 0, self._review)
@@ -551,12 +554,12 @@ class CareAgent:
             contents.append(cand.content)
             replies = []
             for fc in calls:
-                content, is_error = self._call_tool(fc.name, dict(fc.args or {}))
+                content, is_error = self._call_tool(fc.name, red.unmask_obj(dict(fc.args or {})))
                 replies.append(types.Part(function_response=types.FunctionResponse(
-                    name=fc.name, response={"error" if is_error else "result": as_text(content)})))
+                    name=fc.name, response={"error" if is_error else "result": red.mask(as_text(content))})))
             contents.append(types.Content(role="user", parts=replies))
-        reply, sources = _gemini_citations(text, labels, titles, passages)
-        return self._finish(reply, sources, message, engine="gemini")
+        reply, sources = _gemini_citations(red.unmask(text), labels, titles, passages)
+        return self._finish(reply, red.unmask_obj(sources), message, engine="gemini")
 
     def _finish(self, reply: str, sources: list, message: str, engine: str = "claude") -> dict:
         # Tool results are authoritative. A generated sentence is never proof

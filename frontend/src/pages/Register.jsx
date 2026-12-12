@@ -9,6 +9,7 @@ import {
 import UAEPassLogo from "../components/UAEPassLogo.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { ErrorNote } from "../components/ui.jsx";
+import { PASSWORD_MIN, PASSWORD_MAX } from "../utils/passwordRules.js";
 
 const ROLES = [
   { id: "patient", label: "Patient", icon: User },
@@ -26,10 +27,11 @@ const ROLE_INFO = {
 };
 
 function PasswordRules({ password }) {
+  // Length matters most (NIST): no forced symbols or numbers. A short sentence
+  // is easy to remember. The server also refuses passwords seen in data breaches.
   const rules = [
-    { ok: password.length >= 8, text: "At least 8 characters" },
-    { ok: /[a-z]/i.test(password), text: "A letter" },
-    { ok: /\d/.test(password), text: "A number" },
+    { ok: password.length >= PASSWORD_MIN, text: `At least ${PASSWORD_MIN} characters` },
+    { ok: password.length > 0 && password.length <= PASSWORD_MAX, text: "Tip: a short sentence you will remember" },
   ];
   return (
     <ul id="pw-rules" className="pw-rules" aria-live="polite">
@@ -40,6 +42,32 @@ function PasswordRules({ password }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+// Item 22: say plainly what is stored, who can see it and which AI services
+// are used, before the account exists. The server refuses sign-up without it.
+function ConsentBox({ checked, onChange }) {
+  return (
+    <div className="consent-box">
+      <details open>
+        <summary>How Sanadi uses your information</summary>
+        <ul>
+          <li><b>What we store:</b> your profile, medicines, visits, symptoms, check-in readings, chats with the care
+            assistant and messages. Health details are encrypted in our database.</li>
+          <li><b>Who can see it:</b> you; doctors assigned to your care (and, in an emergency, a doctor who must give
+            a reason that is logged and shown to you); and only the family carers you invite, for the topics you choose.</li>
+          <li><b>AI services:</b> Anthropic (Claude) and Google (Gemini) help answer questions. Names, emails, phone
+            numbers and ID numbers are replaced with placeholders before anything is sent. Rouast Labs (VitalLens)
+            reads camera check-ins.</li>
+          <li><b>Your control:</b> you can download all your data or delete your account at any time from Privacy.</li>
+        </ul>
+      </details>
+      <label className="consent-check">
+        <input type="checkbox" checked={checked} onChange={onChange} required />
+        <span>I have read this and agree to Sanadi storing and using my information as described.</span>
+      </label>
+    </div>
   );
 }
 
@@ -54,6 +82,7 @@ export default function Register() {
     invite_code: "",
     conditions: "",
     accessibility_needs: "",
+    consent: false,
   });
   const [showPw, setShowPw] = useState(false);
   const [uaeState, setUaeState] = useState("idle"); // idle | connecting | note
@@ -195,10 +224,11 @@ export default function Register() {
                   type={showPw ? "text" : "password"}
                   value={form.password}
                   onChange={set("password")}
-                  placeholder="8+ characters, letters and numbers"
+                  placeholder="15+ characters, e.g. a short sentence"
                   autoComplete="new-password"
                   required
-                  minLength={8}
+                  minLength={PASSWORD_MIN}
+                  maxLength={PASSWORD_MAX}
                   aria-describedby="pw-rules"
                 />
                 <button type="button" className="pw-toggle" onClick={() => setShowPw((s) => !s)} aria-label={showPw ? "Hide password" : "Show password"}>
@@ -242,10 +272,14 @@ export default function Register() {
                 </motion.div>
               )}
             </AnimatePresence>
+            <ConsentBox
+              checked={form.consent}
+              onChange={(e) => setForm({ ...form, consent: e.target.checked })}
+            />
             <ErrorNote message={error} />
             <motion.button
               className="btn block lg gradient mt"
-              disabled={loading}
+              disabled={loading || !form.consent}
               whileHover={{ scale: loading ? 1 : 1.01 }}
               whileTap={{ scale: loading ? 1 : 0.98 }}
             >

@@ -40,5 +40,6 @@ if __name__ == "__main__":
             if source.get(key):
                 os.environ.setdefault(key, source[key])
     with TemporaryDirectory(prefix="sanadi-demo-") as folder:
+        os.environ.setdefault("ENV", "development")  # local demo, synthetic data
         os.environ.update(DATABASE_URL=f"sqlite:///{folder}/demo.db", SEED_ON_START="true", DEBUG="false")
         uvicorn.run(make_demo(), host="127.0.0.1", port=8188)

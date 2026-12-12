@@ -16,6 +16,7 @@ import VideoVisit from "../components/VideoVisit.jsx";
 import BodyFigure, { intensityColor } from "../components/BodyFigure.jsx";
 import { ErrorNote, EmptyState } from "../components/ui.jsx";
 import { SkeletonList } from "../components/Skeleton.jsx";
+import BreakGlass from "../components/doctor/BreakGlass.jsx";
 
 const RISK_COLORS = [color["success"], color["danger"]];
 const POLL_MS = 20000;
@@ -479,7 +480,7 @@ export default function DoctorDashboard() {
               >
                 <span className="risk-dot" style={{ background: risk.color }} />
                 <span className="clinical-list-info">
-                  <span className="clinical-list-name">{p.name}</span>
+                  <span className="clinical-list-name">{p.name}{p.emergency_access && <span className="pill warn">Emergency</span>}</span>
                   <span className="clinical-list-sub">
                     {p.risk_reasons?.length ? p.risk_reasons[0] : p.conditions || "No conditions recorded"}
                   </span>
@@ -491,6 +492,8 @@ export default function DoctorDashboard() {
             );
           })}
         </div>
+
+        <BreakGlass onChange={() => api.allPatients().then(setPatients).catch(() => {})} />
 
         {/* Appointment queue now has its own page (sidebar → Appointment Queue). */}
       </div>

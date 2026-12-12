@@ -27,6 +27,7 @@ import Exercise from "./pages/Exercise.jsx";
 import DesignSystem from "./pages/DesignSystem.jsx";
 import HowItWorks from "./pages/HowItWorks.jsx";
 import NotFound from "./pages/NotFound.jsx";
+import ResetPassword from "./pages/ResetPassword.jsx";
 import { SkeletonStatGrid, SkeletonList } from "./components/Skeleton.jsx";
 
 // Lazy-load the heavier / less-frequently-visited pages (charts, VR
@@ -72,6 +73,7 @@ export default function App() {
     <Routes>
       <Route path="/login" element={user ? <Navigate to="/" replace /> : <Login />} />
       <Route path="/register" element={user ? <Navigate to="/" replace /> : <Register />} />
+      <Route path="/reset" element={<ResetPassword />} />
 
       <Route
         element={

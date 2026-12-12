@@ -1,5 +1,12 @@
-# Secrets
+# Secrets: never commit real env files or keys (examples are allowed)
 .env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+*.pem
+*.key
 *.db
 *.sqlite3
 

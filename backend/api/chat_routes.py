@@ -56,7 +56,7 @@ async def chat(req: ChatRequest, request: Request, db: Session = Depends(get_db)
 async def chat_image(
     request: Request,
     patient_id: int = Form(...),
-    message: str = Form(""),
+    message: str = Form("", max_length=4000),
     image: UploadFile = File(...),
     db: Session = Depends(get_db),
 ):
@@ -156,8 +156,10 @@ def _caregiver_context(db: Session, caregiver_id: int, patient_id: int | None) -
     return "\n".join(parts)
 
 
-def _provider_context(db: Session) -> str:
-    patients = db.query(User).filter(User.role == UserRole.patient).all()
+def _provider_context(db: Session, provider) -> str:
+    from backend.services import care_team
+
+    patients = care_team.visible_patients(db, provider)
     lines = []
     for p in patients:
         risk = risk_service.compute_risk(db, p.id)
@@ -174,7 +176,8 @@ def _provider_context(db: Session) -> str:
             + f" | latest symptoms: {latest}"
         )
     escalations = db.scalars(
-        select(Escalation).where(Escalation.status != EscalationStatus.resolved)
+        select(Escalation).where(Escalation.status != EscalationStatus.resolved,
+                                 Escalation.patient_id.in_([p.id for p in patients]))
     ).all()
     names = {p.id: p.name for p in patients}
     esc_lines = [
@@ -220,7 +223,7 @@ async def role_assistant(req: AssistantRequest, request: Request, db: Session = 
             )
         system = CAREGIVER_ASSISTANT
     else:
-        context = _provider_context(db)
+        context = _provider_context(db, user)
         system = PROVIDER_ASSISTANT
 
     transcript = "\n".join(

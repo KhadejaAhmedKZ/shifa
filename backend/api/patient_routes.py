@@ -1,10 +1,8 @@
 """Patient auth, profile, dashboard, symptom logging, and privacy controls."""
 import secrets
-import threading
-import time
 from datetime import datetime, timedelta
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -27,48 +25,20 @@ from backend.services import (
     medication_service,
     patient_service,
 )
+from backend.services import audit, auth_security, sessions
 from backend.utils.security import (
-    create_access_token,
+    create_step_token,
     hash_password,
+    verify_and_upgrade,
     verify_password,
 )
 
 router = APIRouter(prefix="/patients", tags=["patients"])
 
 
-# ---------------------------------------------------------------- sign-in safety
-# Failed sign-ins per email (in memory; resets when the server restarts).
-_fails: dict[str, list[float]] = {}
-_locked: dict[str, float] = {}
-_lock = threading.Lock()
-
-
-def _check_locked(email: str) -> None:
-    with _lock:
-        until = _locked.get(email, 0)
-    if until > time.time():
-        minutes = max(1, round((until - time.time()) / 60))
-        raise HTTPException(
-            status_code=429,
-            detail=f"Too many wrong passwords. For your safety, sign-in is paused for {minutes} min.",
-        )
-
-
-def _record_fail(email: str) -> None:
-    window = settings.login_lock_minutes * 60
-    now = time.time()
-    with _lock:
-        recent = [t for t in _fails.get(email, []) if now - t < window] + [now]
-        _fails[email] = recent
-        if len(recent) >= settings.login_max_failures:
-            _locked[email] = now + window
-            _fails.pop(email, None)
-
-
-def _clear_fails(email: str) -> None:
-    with _lock:
-        _fails.pop(email, None)
-        _locked.pop(email, None)
+# Sign-in safety (lockout, password rules, MFA) lives in auth_security; the
+# lockout is stored in the database so a restart does not reset it.
+LOGIN_FAILED = "Email or password is not right."
 
 
 @router.post("/register", response_model=UserOut, status_code=201)
@@ -94,23 +64,60 @@ def register(payload: UserCreate, db: Session = Depends(get_db)):
         accessibility_needs=payload.accessibility_needs,
     )
     db.add(user)
+    db.flush()
+    from backend.services.account_service import record_consent
+
+    record_consent(db, user.id)
     db.commit()
     db.refresh(user)
     return user
 
 
 @router.post("/login", response_model=Token)
-def login(payload: LoginRequest, db: Session = Depends(get_db)):
+def login(payload: LoginRequest, request: Request, response: Response, db: Session = Depends(get_db)):
     email = payload.email.lower()
-    _check_locked(email)
+    keys = auth_security.throttle_keys(email, auth_security.client_ip(request))
+    minutes = auth_security.locked_minutes(db, keys)
+    if minutes:
+        audit.record(db, "signin.locked", detail=audit.email_ref(email), outcome="denied")
+        db.commit()
+        raise HTTPException(
+            status_code=429,
+            detail=f"Too many wrong tries. For your safety, sign-in is paused for {minutes} min.",
+        )
     user = db.query(User).filter(User.email == email).first()
-    if not user or not verify_password(payload.password, user.hashed_password):
-        _record_fail(email)
+    if user:
+        ok, new_hash = verify_and_upgrade(payload.password, user.hashed_password)
+    else:
+        verify_password(payload.password, _DUMMY_HASH)  # same time cost as a real check
+        ok, new_hash = False, None
+    if not ok:
+        audit.record(db, "signin.failure", actor_id=user.id if user else None,
+                     detail=audit.email_ref(email), outcome="denied")
+        auth_security.record_failure(db, keys)
         # Same message whether the email exists or not (no account guessing).
-        raise HTTPException(status_code=401, detail="Email or password is not right.")
-    _clear_fails(email)
-    token = create_access_token(user.id, extra={"role": user.role.value})
-    return Token(access_token=token, user=user)
+        raise HTTPException(status_code=401, detail=LOGIN_FAILED)
+    if new_hash:
+        user.hashed_password = new_hash  # re-hash old passwords at sign-in
+    audit.record(db, "signin.success", actor_id=user.id, detail="password")
+    auth_security.clear_failures(db, keys)
+    return finish_password_step(db, user, request, response)
+
+
+_DUMMY_HASH = hash_password("timing-equaliser-not-a-real-password")
+
+
+def finish_password_step(db: Session, user: User, request: Request, response: Response) -> Token:
+    """After a correct password: ask for the second step, or sign in."""
+    from backend.models import UserMFA
+
+    mfa = db.get(UserMFA, user.id)
+    db.commit()
+    if mfa and mfa.enabled:
+        return Token(mfa_required=True, mfa_token=create_step_token(user.id, "mfa"))
+    if auth_security.mfa_required_for(user.role.value):
+        return Token(mfa_setup_required=True, mfa_token=create_step_token(user.id, "mfa-setup", 15))
+    return sessions.start(db, user, request, response)
 
 
 @router.get("/{patient_id}", response_model=UserOut)
@@ -151,7 +158,7 @@ SCOPES = {"medications", "appointments", "symptoms", "safety"}
 
 
 class InviteCreate(BaseModel):
-    scopes: list[str] = Field(default_factory=lambda: sorted(SCOPES))
+    scopes: list[str] = Field(default_factory=lambda: sorted(SCOPES), max_length=10)
 
 
 def _require_self_patient(request: Request, patient_id: int):
@@ -198,6 +205,14 @@ def remove_carer(patient_id: int, carer_id: int, request: Request, db: Session =
     db.delete(link)
     db.commit()
     return {"ok": True}
+
+
+@router.get("/{patient_id}/care-team")
+def care_team_view(patient_id: int, db: Session = Depends(get_db)):
+    """The doctors on this patient's care team, and every emergency access."""
+    from backend.services import care_team
+
+    return care_team.care_team(db, patient_id)
 
 
 @router.get("/{patient_id}/access-log")

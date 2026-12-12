@@ -313,7 +313,10 @@ export default function CaregiverDashboard() {
 
           {section === "overview" && (
             <motion.div className="grid" style={{ gap: 20 }} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-              <CheckinTrendCard patientId={patientId} patientName={overview.patient.name} />
+              {/* Check-ins are shared under "Symptoms, pain & check-ins". */}
+              {patients.find((p) => p.id === patientId)?.scopes?.includes("symptoms") && (
+                <CheckinTrendCard patientId={patientId} patientName={overview.patient.name} />
+              )}
               <div className="grid cols-3">
                 {"adherence_rate" in overview && (
                   <StatCard icon="✅" value={`${Math.round(overview.adherence_rate * 100)}%`} label="Adherence" accent={color["secondary"]} />

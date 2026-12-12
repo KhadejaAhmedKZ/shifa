@@ -60,6 +60,9 @@ export default function VitalsScan({ t, onDone, onSkip }) {
 
   async function startEngine(method) {
     const r = run.current;
+    // The camera library can't send our sign-in header, so get a short
+    // HttpOnly scan pass cookie the proxy accepts instead.
+    if (method === "vitallens") await api.scanPass();
     const { VitalLens } = await import("vitallens");
     const options =
       method === "vitallens"

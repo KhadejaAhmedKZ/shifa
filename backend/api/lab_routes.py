@@ -23,7 +23,7 @@ class LabCreate(BaseModel):
     value: str = Field(min_length=1, max_length=60)
     unit: str = Field(default="", max_length=40)
     reference_range: str = Field(default="", max_length=80)
-    status: str = "normal"
+    status: str = Field("normal", max_length=30)
     notes: str = Field(default="", max_length=300)
     taken_at: datetime | None = None
 

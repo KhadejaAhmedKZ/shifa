@@ -126,8 +126,8 @@ def _emergency_check(region: str, intensity: int, notes: str) -> str | None:
 
 class AssessmentCreate(BaseModel):
     patient_id: int
-    region: str
-    side: str = "front"
+    region: str = Field(max_length=60)
+    side: str = Field("front", max_length=20)
     intensity: int = Field(ge=0, le=10)
     pain_type: str = Field(default="", max_length=30)
     started: str = Field(default="", max_length=60)

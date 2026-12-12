@@ -23,12 +23,23 @@ services:
         value: gemini-2.5-flash
       - key: SINGLE_CALL_MODE
         value: "true"
+      - key: ENV
+        value: production    # the server refuses to start without strong secrets
+      - key: TRUSTED_PROXY_HOPS
+        value: "1"           # Render's proxy adds the visitor's address; without this every
+                             # visitor shares one address and the per-network sign-in limit hits everyone
       - key: DEBUG
         value: "false"
       - key: SEED_ON_START
         value: "true"
       - key: JWT_SECRET
         generateValue: true  # random signing key for login tokens
+      - key: DATA_KEYS
+        sync: false          # REQUIRED: field-encryption key, "k1:<32+ random characters>".
+                             # Keep a copy somewhere safe: without it the encrypted data can't be read.
+      - key: DATABASE_URL
+        sync: false          # managed PostgreSQL URL (item 17). Unset = SQLite on the instance's
+                             # disk, which is wiped on every deploy. sslmode=require is added for you.
       - key: PROVIDER_INVITE_CODE
         sync: false  # set in Render; doctors need it to sign up (empty = no doctor sign-ups)
       # ALLOWED_ORIGINS defaults to the GitHub Pages site + localhost.

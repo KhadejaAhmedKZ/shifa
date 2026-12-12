@@ -16,7 +16,7 @@
     "lucide-react": "^1.23.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-router-dom": "^6.28.0",
+    "react-router-dom": "^7.18.7",
     "recharts": "^3.9.1",
     "vitallens": "^0.5.1"
   },

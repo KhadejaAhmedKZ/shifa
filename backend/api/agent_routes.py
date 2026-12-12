@@ -5,7 +5,7 @@ import logging
 import re
 from datetime import datetime
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Query
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import select, update
@@ -245,7 +245,7 @@ def proactive_suggestions(patient_id: int, request: Request, db: Session = Depen
 
 
 @router.get("/actions/{patient_id}")
-def actions(patient_id: int, request: Request, status: str = "pending", db: Session = Depends(get_db)):
+def actions(patient_id: int, request: Request, status: str = Query("pending", max_length=30), db: Session = Depends(get_db)):
     if current_user(request).role != UserRole.patient or current_user(request).id != patient_id:
         raise HTTPException(403, "Only the patient can view these drafts.")
     q = select(AgentAction).where(AgentAction.patient_id == patient_id)

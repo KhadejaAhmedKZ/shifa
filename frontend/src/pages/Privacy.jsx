@@ -2,6 +2,8 @@ import { color as tokenColor } from "../styles/tokens.js";
 import { motion } from "framer-motion";
 import { useAuth } from "../context/AuthContext.jsx";
 import PrivacyControls from "../components/PrivacyControls.jsx";
+import DataControls from "../components/DataControls.jsx";
+import SignInSecurity from "../components/auth/SignInSecurity.jsx";
 import {
   Lock, KeyRound, ShieldCheck, UserCog, ClipboardCheck,
   FileLock2, Cloud, ScrollText, Camera, EyeOff,
@@ -33,7 +35,9 @@ export default function Privacy() {
         <h1>Security & Privacy</h1>
         <p>How Sanadi AI protects your health data — in plain language.</p>
       </div>
+      <SignInSecurity />
       {user?.role === "patient" && <PrivacyControls />}
+      <DataControls />
 
       <div className="card" style={{ background: "var(--secondary-100)", borderColor: "var(--secondary)" }}>
         <div className="row" style={{ gap: 12, flexWrap: "wrap" }}>
