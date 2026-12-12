@@ -19,10 +19,12 @@ from sqlalchemy import (
     Integer,
     String,
     Text,
+    UniqueConstraint,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from backend.database import Base
+from backend.utils.crypto import EncryptedFloat, EncryptedText
 
 
 class UserRole(str, enum.Enum):
@@ -48,8 +50,8 @@ class User(Base):
 
     # Patient-facing profile fields (null for caregivers/providers)
     date_of_birth: Mapped[date | None] = mapped_column(Date, nullable=True)
-    conditions: Mapped[str | None] = mapped_column(Text, nullable=True)  # comma list
-    accessibility_needs: Mapped[str | None] = mapped_column(Text, nullable=True)
+    conditions: Mapped[str | None] = mapped_column(EncryptedText("users.conditions"), nullable=True)  # comma list
+    accessibility_needs: Mapped[str | None] = mapped_column(EncryptedText("users.accessibility_needs"), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
     medications: Mapped[list["Medication"]] = relationship(
@@ -83,8 +85,8 @@ class Medication(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     patient_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
-    name: Mapped[str] = mapped_column(String(160))
-    dosage: Mapped[str] = mapped_column(String(120), default="")
+    name: Mapped[str] = mapped_column(EncryptedText("medications.name"))
+    dosage: Mapped[str] = mapped_column(EncryptedText("medications.dosage"), default="")
     schedule: Mapped[str] = mapped_column(String(120), default="")  # e.g. "08:00,20:00"
     active: Mapped[bool] = mapped_column(Boolean, default=True)
 
@@ -113,7 +115,7 @@ class Appointment(Base):
     patient_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
     provider_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     department: Mapped[str] = mapped_column(String(120), default="General")
-    reason: Mapped[str] = mapped_column(String(300), default="")
+    reason: Mapped[str] = mapped_column(EncryptedText("appointments.reason"), default="")
     scheduled_for: Mapped[datetime] = mapped_column(DateTime)
     status: Mapped[AppointmentStatus] = mapped_column(
         Enum(AppointmentStatus), default=AppointmentStatus.scheduled
@@ -138,11 +140,11 @@ class BodyAssessment(Base):
     intensity: Mapped[int] = mapped_column(Integer, default=0)      # 0-10
     pain_type: Mapped[str] = mapped_column(String(30), default="")  # sharp|dull|burning|throbbing
     started: Mapped[str] = mapped_column(String(60), default="")    # e.g. "2 days ago"
-    worse_with: Mapped[str] = mapped_column(String(120), default="")
+    worse_with: Mapped[str] = mapped_column(EncryptedText("body_assessments.worse_with"), default="")
     swelling: Mapped[bool] = mapped_column(Boolean, default=False)
     redness: Mapped[bool] = mapped_column(Boolean, default=False)
     injury: Mapped[bool] = mapped_column(Boolean, default=False)
-    notes: Mapped[str] = mapped_column(String(400), default="")
+    notes: Mapped[str] = mapped_column(EncryptedText("body_assessments.notes"), default="")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
 
@@ -153,12 +155,12 @@ class LabResult(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     patient_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
-    test_name: Mapped[str] = mapped_column(String(160))
-    value: Mapped[str] = mapped_column(String(60))
+    test_name: Mapped[str] = mapped_column(EncryptedText("lab_results.test_name"))
+    value: Mapped[str] = mapped_column(EncryptedText("lab_results.value"))
     unit: Mapped[str] = mapped_column(String(40), default="")
     reference_range: Mapped[str] = mapped_column(String(80), default="")
     status: Mapped[str] = mapped_column(String(20), default="normal")  # normal|high|low
-    notes: Mapped[str] = mapped_column(String(300), default="")
+    notes: Mapped[str] = mapped_column(EncryptedText("lab_results.notes"), default="")
     taken_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
 
@@ -167,7 +169,7 @@ class SymptomLog(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     patient_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
-    description: Mapped[str] = mapped_column(Text)
+    description: Mapped[str] = mapped_column(EncryptedText("symptom_logs.description"))
     pain_level: Mapped[int | None] = mapped_column(Integer, nullable=True)  # 0-10
     logged_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
@@ -182,8 +184,8 @@ class Meal(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     patient_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
     kind: Mapped[str] = mapped_column(String(10), default="text")  # text | photo
-    description: Mapped[str] = mapped_column(String(500))
-    ai_note: Mapped[str] = mapped_column(Text, default="")
+    description: Mapped[str] = mapped_column(EncryptedText("meals.description"))
+    ai_note: Mapped[str] = mapped_column(EncryptedText("meals.ai_note"), default="")
     flagged: Mapped[bool] = mapped_column(Boolean, default=False)  # concern for this patient
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
@@ -196,7 +198,7 @@ class Message(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     patient_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
     role: Mapped[str] = mapped_column(String(20))  # "user" | "assistant"
-    content: Mapped[str] = mapped_column(Text)
+    content: Mapped[str] = mapped_column(EncryptedText("messages.content"))
     # JSON string of which agents contributed, for transparency / debugging
     agents_used: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
@@ -233,7 +235,7 @@ class Escalation(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     patient_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
     raised_by: Mapped[int] = mapped_column(ForeignKey("users.id"))  # caregiver
-    reason: Mapped[str] = mapped_column(String(400))
+    reason: Mapped[str] = mapped_column(EncryptedText("escalations.reason"))
     status: Mapped[EscalationStatus] = mapped_column(
         Enum(EscalationStatus), default=EscalationStatus.open
     )
@@ -251,7 +253,7 @@ class EmergencyEvent(Base):
     event_type: Mapped[str] = mapped_column(String(60))          # e.g. "possible_fall"
     status: Mapped[str] = mapped_column(String(24), default="detected")  # detected|confirmed_ok|help_needed|auto_escalated
     confidence: Mapped[int] = mapped_column(Integer, default=0)  # 0-100
-    detail: Mapped[str] = mapped_column(String(300), default="")
+    detail: Mapped[str] = mapped_column(EncryptedText("emergency_events.detail"), default="")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     resolved_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
@@ -262,7 +264,7 @@ class Notification(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     recipient_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
     title: Mapped[str] = mapped_column(String(200))
-    body: Mapped[str] = mapped_column(Text)
+    body: Mapped[str] = mapped_column(EncryptedText("notifications.body"))
     urgent: Mapped[bool] = mapped_column(Boolean, default=False)
     read: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
@@ -288,7 +290,7 @@ class ExternalBooking(Base):
     price: Mapped[str] = mapped_column(String(60), default="")
     scheduled_for: Mapped[datetime] = mapped_column(DateTime)
     status: Mapped[BookingStatus] = mapped_column(Enum(BookingStatus), default=BookingStatus.confirmed)
-    notes: Mapped[str] = mapped_column(String(300), default="")
+    notes: Mapped[str] = mapped_column(EncryptedText("external_bookings.notes"), default="")
     appointment_id: Mapped[int | None] = mapped_column(ForeignKey("appointments.id"), nullable=True)
     created_by: Mapped[str] = mapped_column(String(24), default="patient")  # patient | caregiver
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
@@ -311,9 +313,9 @@ class MedicationDelivery(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     patient_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
     medication_id: Mapped[int | None] = mapped_column(ForeignKey("medications.id"), nullable=True)
-    medication_name: Mapped[str] = mapped_column(String(200))
+    medication_name: Mapped[str] = mapped_column(EncryptedText("medication_deliveries.medication_name"))
     pharmacy: Mapped[str] = mapped_column(String(160), default="")
-    address: Mapped[str] = mapped_column(String(200), default="")
+    address: Mapped[str] = mapped_column(EncryptedText("medication_deliveries.address"), default="")
     status: Mapped[DeliveryStatus] = mapped_column(Enum(DeliveryStatus), default=DeliveryStatus.requested)
     eta: Mapped[str] = mapped_column(String(80), default="")
     tracking_code: Mapped[str] = mapped_column(String(40), default="")
@@ -336,11 +338,11 @@ class CheckIn(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, index=True)
 
     # Wellness estimates (not medical measurements). Confidence is 0..1.
-    heart_rate: Mapped[float | None] = mapped_column(Float, nullable=True)
+    heart_rate: Mapped[float | None] = mapped_column(EncryptedFloat("checkins.heart_rate"), nullable=True)
     heart_rate_conf: Mapped[float | None] = mapped_column(Float, nullable=True)
-    respiratory_rate: Mapped[float | None] = mapped_column(Float, nullable=True)
+    respiratory_rate: Mapped[float | None] = mapped_column(EncryptedFloat("checkins.respiratory_rate"), nullable=True)
     respiratory_rate_conf: Mapped[float | None] = mapped_column(Float, nullable=True)
-    hrv_sdnn: Mapped[float | None] = mapped_column(Float, nullable=True)
+    hrv_sdnn: Mapped[float | None] = mapped_column(EncryptedFloat("checkins.hrv_sdnn"), nullable=True)
     hrv_conf: Mapped[float | None] = mapped_column(Float, nullable=True)
     source: Mapped[str] = mapped_column(String(40), default="vitallens")  # vitallens | pos-fallback | demo
 
@@ -417,9 +419,9 @@ class AgentAction(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     patient_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
     kind: Mapped[str] = mapped_column(String(40))
-    payload: Mapped[str] = mapped_column(Text, default="{}")  # JSON
-    summary: Mapped[str] = mapped_column(String(300))
-    why: Mapped[str] = mapped_column(String(400), default="")
+    payload: Mapped[str] = mapped_column(EncryptedText("agent_actions.payload"), default="{}")  # JSON
+    summary: Mapped[str] = mapped_column(EncryptedText("agent_actions.summary"))
+    why: Mapped[str] = mapped_column(EncryptedText("agent_actions.why"), default="")
     status: Mapped[str] = mapped_column(String(20), default="pending")  # pending|done|declined|failed
     result: Mapped[str] = mapped_column(String(300), default="")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
@@ -432,7 +434,7 @@ class AgentMemory(Base):
     __tablename__ = "agent_memories"
     id: Mapped[int] = mapped_column(primary_key=True)
     patient_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
-    fact: Mapped[str] = mapped_column(String(300))
+    fact: Mapped[str] = mapped_column(EncryptedText("agent_memories.fact"))
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
 
@@ -442,7 +444,135 @@ class VisitBrief(Base):
 
     appointment_id: Mapped[int] = mapped_column(ForeignKey("appointments.id"), primary_key=True)
     action_id: Mapped[int] = mapped_column(ForeignKey("agent_actions.id"), unique=True)
-    text: Mapped[str] = mapped_column(Text)
+    text: Mapped[str] = mapped_column(EncryptedText("visit_briefs.text"))
     shared_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     seen_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     seen_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+
+
+# ---------------------------------------------------------------- sign-in security
+# New tables only (users is unchanged), so backend/migrations.py can drop them
+# again without touching any existing data.
+class LoginThrottle(Base):
+    """Failed sign-ins per account ("acct:<email>") and per network ("ip:<addr>").
+
+    Kept in the database so a restart does not reset it."""
+    __tablename__ = "login_throttle"
+
+    key: Mapped[str] = mapped_column(String(260), primary_key=True)
+    failures: Mapped[int] = mapped_column(Integer, default=0)
+    last_failure: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    locked_until: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+
+class PasswordReset(Base):
+    """Single-use reset token. Only its SHA-256 hash is stored."""
+    __tablename__ = "password_resets"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime)
+    used_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+
+class UserMFA(Base):
+    """Authenticator-app (TOTP) settings. enabled stays false until a code is confirmed."""
+    __tablename__ = "user_mfa"
+
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    secret: Mapped[str] = mapped_column(EncryptedText("user_mfa.secret"))  # field-encrypted (item 18)
+    enabled: Mapped[bool] = mapped_column(Boolean, default=False)
+    last_step: Mapped[int] = mapped_column(Integer, default=0)  # blocks code replay
+    enabled_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+
+class MFARecoveryCode(Base):
+    """One-time recovery code, stored hashed."""
+    __tablename__ = "mfa_recovery_codes"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    code_hash: Mapped[str] = mapped_column(String(64))
+    used_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+
+class UserSession(Base):
+    """One signed-in device. Access tokens name it (sid), so revoking it signs that
+    device out at once. The refresh token rotates on every use; only hashes are kept."""
+    __tablename__ = "user_sessions"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    refresh_hash: Mapped[str] = mapped_column(String(64))
+    prev_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    rotated_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    last_used_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    expires_at: Mapped[datetime] = mapped_column(DateTime)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    revoked_reason: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    device: Mapped[str | None] = mapped_column(String(120), nullable=True)
+
+
+class CareAssignment(Base):
+    """A doctor who is part of this patient's care team (item 11).
+
+    Doctors see only patients assigned to them, plus any emergency access.
+    """
+
+    __tablename__ = "care_assignments"
+    __table_args__ = (UniqueConstraint("provider_id", "patient_id", name="uq_care_assignment"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    provider_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    patient_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    created_by: Mapped[str] = mapped_column(String(40), default="admin")
+
+
+class BreakGlassAccess(Base):
+    """Emergency ("break-glass") access by a doctor outside their care team.
+
+    Needs a written reason, expires after a few hours, is shown to the patient
+    and sends them a notice.
+    """
+
+    __tablename__ = "break_glass_access"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    provider_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    patient_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    reason: Mapped[str] = mapped_column(EncryptedText("break_glass_access.reason"))
+    opened_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    expires_at: Mapped[datetime] = mapped_column(DateTime)
+    ended_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+
+class Consent(Base):
+    """What the person agreed to at sign-up (item 22). One row per version accepted."""
+
+    __tablename__ = "consents"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    version: Mapped[str] = mapped_column(String(20))
+    ai_providers: Mapped[str] = mapped_column(String(200))
+    accepted_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+
+class AuditEvent(Base):
+    """Append-only security audit log (item 25). IDs and event names only:
+    no health details, no names, no free text from users. Rows survive account
+    deletion (no foreign keys), and the app can never update or delete them."""
+
+    __tablename__ = "audit_events"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, index=True)
+    event: Mapped[str] = mapped_column(String(60), index=True)
+    actor_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    subject_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    outcome: Mapped[str] = mapped_column(String(20), default="ok")
+    detail: Mapped[str] = mapped_column(String(200), default="")

@@ -363,6 +363,22 @@ def _seed_staff(db) -> None:
             )
         print("✓ Seeded caregiver Omar Ahmed (linked to Sara)")
 
+    ensure_demo_care_team(db)
+
+
+def ensure_demo_care_team(db) -> None:
+    """Put the demo doctor on the demo patients' care teams (item 11).
+
+    Only the demo accounts from demo_data are touched; safe to run every start."""
+    from backend.services import care_team
+
+    doctor = db.query(User).filter(User.email == "doctor@example.com").first()
+    if not doctor:
+        return
+    emails = [rec["email"] for rec in json.loads(DATA_FILE.read_text())]
+    for patient in db.query(User).filter(User.email.in_(emails), User.role == UserRole.patient):
+        care_team.assign(db, doctor.id, patient.id, created_by="demo-seed")
+
 
 if __name__ == "__main__":
     seed()

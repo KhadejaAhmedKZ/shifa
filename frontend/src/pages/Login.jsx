@@ -6,6 +6,7 @@ import { HeartPulse, Mail, Lock, Eye, EyeOff, Loader2, User, Users, Stethoscope 
 import UAEPassLogo from "../components/UAEPassLogo.jsx";
 import { useAuth, SIGNED_OUT_REASON } from "../context/AuthContext.jsx";
 import { ErrorNote } from "../components/ui.jsx";
+import { CodeStep, SetupStep } from "../components/auth/TwoStep.jsx";
 
 
 const DEMO = [
@@ -15,7 +16,9 @@ const DEMO = [
 ];
 
 export default function Login() {
-  const { login } = useAuth();
+  const { login, finishSignIn } = useAuth();
+  // Second sign-in step after a correct password (code, or app set-up).
+  const [step, setStep] = useState(null);
   const navigate = useNavigate();
   const [email, setEmail] = useState("sara@example.com");
   const [password, setPassword] = useState("demo1234");
@@ -45,7 +48,8 @@ export default function Login() {
     setError("");
     setLoading(true);
     try {
-      await login(creds?.email ?? email, creds?.password ?? password);
+      const res = await login(creds?.email ?? email, creds?.password ?? password);
+      if (res.step) { setStep(res.step); return; }
       navigate("/");
     } catch (err) {
       setError(err.message);
@@ -112,6 +116,15 @@ export default function Login() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
         >
+          {step ? (
+            step.mfa_required ? (
+              <CodeStep mfaToken={step.mfa_token} onCancel={() => setStep(null)}
+                        onDone={(res) => { finishSignIn(res); navigate("/"); }} />
+            ) : (
+              <SetupStep mfaToken={step.mfa_token} onCancel={() => setStep(null)}
+                         onDone={(session) => { if (session) { finishSignIn(session); navigate("/"); } else setStep(null); }} />
+            )
+          ) : (<>
           <h2>Welcome back</h2>
           <p className="muted mb">Sign in to your health companion.</p>
           {notice && <p className="signin-notice" role="status">{notice}</p>}
@@ -146,6 +159,7 @@ export default function Login() {
                 </button>
               </div>
             </label>
+            <p className="forgot-link"><Link to="/reset">Forgot your password?</Link></p>
             <ErrorNote message={error} />
             <motion.button
               className="btn block lg gradient mt"
@@ -214,6 +228,7 @@ export default function Login() {
               ))}
             </div>
           </section>
+          </>)}
         </motion.div>
       </div>
     </div>

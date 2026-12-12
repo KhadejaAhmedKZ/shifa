@@ -128,11 +128,11 @@ class BookingCreate(BaseModel):
     patient_id: int
     service_type: str = Field(min_length=1, max_length=80)
     provider: str = Field(min_length=1, max_length=160)
-    location: str = ""
-    price: str = ""
+    location: str = Field("", max_length=200)
+    price: str = Field("", max_length=40)
     scheduled_for: datetime
     notes: str = Field(default="", max_length=300)
-    created_by: str = "patient"
+    created_by: str = Field("patient", max_length=20)
 
 
 @router.get("/patients/{patient_id}/bookings")
@@ -226,10 +226,10 @@ def cancel_booking(booking_id: int, db: Session = Depends(get_db)) -> dict:
 class DeliveryCreate(BaseModel):
     patient_id: int
     medication_id: int | None = None
-    medication_name: str = ""
-    pharmacy: str = ""
+    medication_name: str = Field("", max_length=120)
+    pharmacy: str = Field("", max_length=120)
     address: str = Field(default="", max_length=200)
-    created_by: str = "patient"
+    created_by: str = Field("patient", max_length=20)
 
 
 def _eta_text(minutes: int) -> str:

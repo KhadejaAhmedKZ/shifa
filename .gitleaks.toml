@@ -1,0 +1,8 @@
+# Uses gitleaks' built-in rules, plus allowances for known, intentional test values.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Public demo password, placeholders, the public dev key and the RFC 6238 test secret"
+regexes = ['''demo1234''', '''your-[a-z-]+-here''', '''change-me''', '''sanadi-development-only-key-not-secret-0000''', '''GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ''']
+paths = ['''\.env\.example$''']

@@ -1,5 +1,5 @@
 """Analytics endpoints for patients and providers."""
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 
 from backend.database import get_db
@@ -57,9 +57,12 @@ def patient_analytics(patient_id: int, db: Session = Depends(get_db)):
 
 
 @router.get("/population")
-def population_insights(db: Session = Depends(get_db)):
-    """High-risk / adherence overview across all patients (provider view)."""
-    patients = db.query(User).filter(User.role == UserRole.patient).all()
+def population_insights(request: Request, db: Session = Depends(get_db)):
+    """High-risk / adherence overview across this doctor's patients."""
+    from backend.services import care_team
+    from backend.utils.access import current_user
+
+    patients = care_team.visible_patients(db, current_user(request))
     rows = [
         {
             "id": p.id,

@@ -8,12 +8,14 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Depends
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
 
 from backend.utils.access import authorize
 
 from backend.ai.llm import ai
 from backend.api import (
     agent_routes,
+    auth_routes,
     body_routes,
     care_market_routes,
     checkin_routes,
@@ -54,8 +56,13 @@ async def lifespan(app: FastAPI):
     from backend.database import SessionLocal
 
     scanner = asyncio.create_task(proactive.run_forever(SessionLocal))
+    # Item 23: delete data that is past its retention period, once a day.
+    from backend.services import retention
+
+    cleaner = asyncio.create_task(retention.run_forever(SessionLocal))
     yield
     scanner.cancel()
+    cleaner.cancel()
     logger.info("Sanadi AI shutting down.")
 
 
@@ -71,6 +78,11 @@ def _maybe_seed() -> None:
 
             seed()
             logger.info("Seeded demo data on startup.")
+        else:
+            # Older databases: give the demo doctor their demo patients (item 11).
+            from backend.seed import ensure_demo_care_team
+
+            ensure_demo_care_team(db)
     except Exception as exc:  # pragma: no cover - defensive
         logger.warning("Startup seed skipped: %s", exc)
     finally:
@@ -90,18 +102,22 @@ app = FastAPI(
     openapi_url="/openapi.json" if settings.debug else None,
 )
 
-# CORS — configurable via ALLOWED_ORIGINS ("*" or comma-separated list).
-_origins = (
-    ["*"]
-    if settings.allowed_origins.strip() == "*"
-    else [o.strip() for o in settings.allowed_origins.split(",") if o.strip()]
-)
+# CORS (item 27): exact sites from ALLOWED_ORIGINS, never "*"; only the
+# methods and headers the app uses.
+from backend.config import cors_origins  # noqa: E402
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=_origins,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=cors_origins(settings.allowed_origins),
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+    allow_headers=["Authorization", "Content-Type", "X-Sanadi-CSRF", "X-Lang"],
+    max_age=600,
 )
+
+# Item 26: rate limit every route and cap request size.
+from backend.utils.limits import LimitsMiddleware  # noqa: E402
+
+app.add_middleware(LimitsMiddleware)
 
 SECURITY_HEADERS = {
     "X-Content-Type-Options": "nosniff",
@@ -110,13 +126,29 @@ SECURITY_HEADERS = {
     "Permissions-Policy": "camera=(self), microphone=(self), geolocation=()",
     "Cache-Control": "no-store",  # health data must not sit in shared caches
     "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+    # Item 27: the API only returns data, so it may load and frame nothing.
+    "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+    "Cross-Origin-Resource-Policy": "same-site",
 }
+
+
+@app.middleware("http")
+async def https_only(request, call_next):
+    """Item 16: send plain-HTTP visitors to HTTPS. The host's proxy ends TLS and
+    says which scheme the visitor used in X-Forwarded-Proto."""
+    proto = request.headers.get("x-forwarded-proto", "").split(",")[0].strip().lower()
+    if proto == "http" and settings.force_https and not settings.is_development:
+        url = request.url.replace(scheme="https", port=None)
+        return RedirectResponse(str(url), status_code=308)
+    return await call_next(request)
 
 
 @app.middleware("http")
 async def security_headers(request, call_next):
     response = await call_next(request)
     for k, v in SECURITY_HEADERS.items():
+        if k == "Content-Security-Policy" and settings.debug and request.url.path in ("/docs", "/redoc"):
+            continue  # the local API explorer loads its own scripts
         response.headers.setdefault(k, v)
     return response
 
@@ -132,6 +164,7 @@ async def language_middleware(request, call_next):
 
 
 for module in (
+    auth_routes,
     agent_routes,
     chat_routes,
     coordinator_routes,

@@ -39,14 +39,14 @@ class SessionCreate(BaseModel):
 
 
 class ChatTurn(BaseModel):
-    role: str  # "user" | "coach"
+    role: str = Field(max_length=20)  # "user" | "coach"
     text: str = Field(max_length=2000)
 
 
 class CoachRequest(BaseModel):
     patient_id: int
     message: str = Field(min_length=1, max_length=1000)
-    lang: str = "en"
+    lang: str = Field("en", max_length=10)
     history: list[ChatTurn] = Field(default_factory=list, max_length=12)
 
 

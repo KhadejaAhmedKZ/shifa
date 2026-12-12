@@ -72,10 +72,10 @@ class AccessTests(unittest.TestCase):
 
     def test_invite_code_flow_and_revoke(self):
         # Another patient invites the carer
-        other = client.post("/patients/register", json={
-            "name": "Mona Test", "email": "mona.test@example.com", "password": "safe12345"})
+        other = client.post("/patients/register", json={"consent": True, 
+            "name": "Mona Test", "email": "mona.test@example.com", "password": "quiet garden morning"})
         self.assertEqual(other.status_code, 201, other.text)
-        mona_h, mona = login("mona.test@example.com", "safe12345")
+        mona_h, mona = login("mona.test@example.com", "quiet garden morning")
         inv = client.post(f"/patients/{mona['id']}/carer-invites", headers=mona_h, json={"scopes": ["medications"]})
         self.assertEqual(inv.status_code, 201)
         code = inv.json()["code"]
@@ -102,7 +102,7 @@ class AccessTests(unittest.TestCase):
     def test_records_by_their_own_id_are_checked(self):
         appts = client.get(f"/patients/{self.sara['id']}/dashboard", headers=self.sara_h).json()["appointments"]
         if appts:
-            other_h, _ = login("mona.test@example.com", "safe12345") if client.post("/patients/login", json={"email": "mona.test@example.com", "password": "safe12345"}).status_code == 200 else (None, None)
+            other_h, _ = login("mona.test@example.com", "quiet garden morning") if client.post("/patients/login", json={"email": "mona.test@example.com", "password": "quiet garden morning"}).status_code == 200 else (None, None)
             if other_h:
                 r = client.delete(f"/appointments/{appts[0]['id']}", headers=other_h)
                 self.assertEqual(r.status_code, 403)
@@ -110,20 +110,20 @@ class AccessTests(unittest.TestCase):
 
 class SignInSafetyTests(unittest.TestCase):
     def test_weak_password_rejected(self):
-        r = client.post("/patients/register", json={"name": "Weak Pw", "email": "weak@example.com", "password": "short"})
+        r = client.post("/patients/register", json={"consent": True, "name": "Weak Pw", "email": "weak@example.com", "password": "short"})
         self.assertEqual(r.status_code, 422)
 
     def test_doctor_signup_needs_invite_code(self):
-        base = {"name": "Dr New", "email": "drnew@example.com", "password": "doctor1234", "role": "provider"}
+        base = {"consent": True, "name": "Dr New", "email": "drnew@example.com", "password": "clinic window sunrise", "role": "provider"}
         self.assertEqual(client.post("/patients/register", json=base).status_code, 403)
-        ok = client.post("/patients/register", json={**base, "invite_code": "clinic-secret-42"})
+        ok = client.post("/patients/register", json={"consent": True, **base, "invite_code": "clinic-secret-42"})
         self.assertEqual(ok.status_code, 201, ok.text)
 
     def test_lockout_after_repeated_failures(self):
-        client.post("/patients/register", json={"name": "Lock Me", "email": "lock@example.com", "password": "lockme123"})
+        client.post("/patients/register", json={"consent": True, "name": "Lock Me", "email": "lock@example.com", "password": "locked river stones"})
         for _ in range(5):
             self.assertEqual(client.post("/patients/login", json={"email": "lock@example.com", "password": "wrong1234"}).status_code, 401)
-        r = client.post("/patients/login", json={"email": "lock@example.com", "password": "lockme123"})
+        r = client.post("/patients/login", json={"email": "lock@example.com", "password": "locked river stones"})
         self.assertEqual(r.status_code, 429)
 
     def test_security_headers(self):

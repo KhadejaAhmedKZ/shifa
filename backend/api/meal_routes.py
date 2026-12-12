@@ -75,7 +75,7 @@ async def log_meal(payload: MealText, db: Session = Depends(get_db)):
 @router.post("/image", status_code=201)
 async def log_meal_image(
     patient_id: int = Form(...),
-    note: str = Form(""),
+    note: str = Form("", max_length=1000),
     image: UploadFile = File(...),
     db: Session = Depends(get_db),
 ):

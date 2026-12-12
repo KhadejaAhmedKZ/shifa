@@ -31,13 +31,13 @@ EVENT_LABELS = {
 
 class EventCreate(BaseModel):
     patient_id: int
-    event_type: str = "possible_fall"
+    event_type: str = Field("possible_fall", max_length=40)
     confidence: int = Field(default=0, ge=0, le=100)
     detail: str = Field(default="", max_length=300)
 
 
 class EventRespond(BaseModel):
-    status: str  # confirmed_ok | help_needed | auto_escalated
+    status: str = Field(max_length=30)  # confirmed_ok | help_needed | auto_escalated
 
 
 def _serialize(e: EmergencyEvent) -> dict:

@@ -1,0 +1,2 @@
+# Made-up key in the log-redaction test (fixed in the next commit; kept in history).
+a88f9099195f62ee4eded6e13cdef3d9685c4235:backend/tests/test_encryption.py:generic-api-key:220

@@ -83,10 +83,10 @@ def _plan(signal: dict, patient: User, now: datetime) -> dict | None:
 
 
 def _recently_handled(db: Session, patient_id: int, key: str, now: datetime) -> bool:
+    # payload is encrypted (item 18), so match after decrypting, not in SQL.
     marker = f'"signal": "{key}"'
-    rows = db.scalars(
-        select(AgentAction).where(AgentAction.patient_id == patient_id, AgentAction.payload.contains(marker))
-    ).all()
+    rows = [a for a in db.scalars(select(AgentAction).where(AgentAction.patient_id == patient_id)).all()
+            if marker in (a.payload or "")]
     for a in rows:
         if a.status == "pending":
             return True
@@ -160,9 +160,8 @@ async def run_forever(session_factory, every: timedelta = SCAN_EVERY) -> None:
 
 
 def proactive_feed(db: Session, patient_id: int) -> list[dict]:
-    rows = db.scalars(
-        select(AgentAction).where(AgentAction.patient_id == patient_id, AgentAction.status == "pending",
-                                  AgentAction.payload.contains('"proactive": true'))
+    rows = [a for a in db.scalars(
+        select(AgentAction).where(AgentAction.patient_id == patient_id, AgentAction.status == "pending")
         .order_by(AgentAction.created_at.desc())
-    ).all()
+    ).all() if '"proactive": true' in (a.payload or "")]
     return [serialize_action(a) for a in rows]

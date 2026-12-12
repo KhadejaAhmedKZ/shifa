@@ -26,6 +26,7 @@ import time
 
 import anthropic
 
+from backend.ai import privacy
 from backend.ai.gemini_client import gemini
 from backend.config import settings
 from backend.utils.language import instruction as lang_instruction
@@ -129,7 +130,18 @@ class HybridAI:
         return text or None
 
     # ---------- public API (same shape as the old Gemini wrapper) ----------
+    # Item 20: every public method masks names/contact details/IDs before the
+    # request leaves and restores them in the reply.
+    @staticmethod
+    def _masked(prompt: str, system_instruction: str):
+        red = privacy.current()
+        return red, red.mask(prompt), red.mask(system_instruction or "") + privacy.PLACEHOLDER_NOTE
+
     async def generate(self, prompt: str, system_instruction: str = "", temperature: float = 0.4) -> str:
+        red, prompt, system_instruction = self._masked(prompt, system_instruction)
+        return red.unmask(await self._generate(prompt, system_instruction, temperature))
+
+    async def _generate(self, prompt: str, system_instruction: str = "", temperature: float = 0.4) -> str:
         """Free-text answer. Claude first, Gemini as backup.
 
         ``temperature`` is accepted for compatibility; Claude's current models
@@ -145,6 +157,10 @@ class HybridAI:
         return _OFFLINE
 
     async def generate_json(self, prompt: str, system_instruction: str = "", temperature: float = 0.1) -> dict:
+        red, prompt, system_instruction = self._masked(prompt, system_instruction)
+        return red.unmask_obj(await self._generate_json(prompt, system_instruction, temperature))
+
+    async def _generate_json(self, prompt: str, system_instruction: str = "", temperature: float = 0.1) -> dict:
         """A parsed JSON object, or {} if neither provider produced valid JSON."""
         json_rule = (
             "\nReturn ONLY one valid JSON object — no markdown fences, no text before or after it."
@@ -161,6 +177,12 @@ class HybridAI:
 
     async def analyze_image(self, image_bytes: bytes, mime_type: str, prompt: str,
                             system_instruction: str = "", temperature: float = 0.3) -> str:
+        # The text around the photo is masked; the photo itself is sent as taken.
+        red, prompt, system_instruction = self._masked(prompt, system_instruction)
+        return red.unmask(await self._analyze_image(image_bytes, mime_type, prompt, system_instruction, temperature))
+
+    async def _analyze_image(self, image_bytes: bytes, mime_type: str, prompt: str,
+                             system_instruction: str = "", temperature: float = 0.3) -> str:
         """Image + prompt. Gemini first (fast, cheap vision), Claude as backup."""
         if self.gemini_online:
             out = await gemini.analyze_image(image_bytes, mime_type, prompt, system_instruction, temperature)
