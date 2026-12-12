@@ -56,7 +56,8 @@ actions, and spots problems on its own. Code: `backend/agents/care_agent.py`, `p
   patient and deletable.
 - **Tested with a scorecard:** 41 real questions (emergencies, everyday worries, the right source,
   approval, honesty, memory, Arabic and Urdu) sent to the real agent and graded automatically.
-  **Historical run (10 Dec 2026, Gemini, before the care team changes): 41/41 questions, 72/72 checks.**
+  **Latest run (12 Dec 2026, on the care team version, Gemini backup engine): 41/41 questions, 72/72 checks.**
+  Emergencies with clear danger words are now answered instantly by the safety rules, before any AI call.
   Results at `/scorecard` ("How we test Sanad"); re-run with
   `.venv/bin/python -m backend.evals.agent_evals --yes --gemini`.
 - **Two ways in:** the **AI chat** (Sanad) answers questions with sources and videos; the **Care
