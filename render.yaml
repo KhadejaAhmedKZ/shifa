@@ -35,8 +35,9 @@ services:
       - key: JWT_SECRET
         generateValue: true  # random signing key for login tokens
       - key: DATA_KEYS
-        sync: false          # REQUIRED: field-encryption key, "k1:<32+ random characters>".
-                             # Keep a copy somewhere safe: without it the encrypted data can't be read.
+        generateValue: true  # field-encryption key; Render makes a random 256-bit value once and
+                             # keeps it (a bare value is key "k1"). It is shown in the service's
+                             # Environment tab: keep a copy, or the encrypted data can't be read.
       - key: DATABASE_URL
         sync: false          # managed PostgreSQL URL (item 17). Unset = SQLite on the instance's
                              # disk, which is wiped on every deploy. sslmode=require is added for you.
