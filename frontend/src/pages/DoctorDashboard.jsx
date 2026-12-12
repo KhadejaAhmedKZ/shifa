@@ -92,10 +92,19 @@ export default function DoctorDashboard() {
         });
         // Escalations change risk scores — keep the triage ranking current.
         setPatients(await api.allPatients());
+        setQueue(await api.appointmentQueue(14));
       } catch { /* transient — next poll retries */ }
     }, POLL_MS);
     return () => clearInterval(timer);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function acknowledge(visit) {
+    try {
+      await api.acknowledgeBrief(visit.id);
+      setQueue((prev) => prev.map((v) => v.id === visit.id ? { ...v, brief: { ...v.brief, seen: true } } : v));
+      toast.success("Brief acknowledged");
+    } catch (err) { toast.error(err.message); }
+  }
 
   async function selectPatient(patient) {
     setSelectedPatient(patient);
@@ -215,6 +224,14 @@ export default function DoctorDashboard() {
                 <div>
                   <div style={{ fontWeight: 700 }}>{a.patient_name}</div>
                   <div className="muted" style={{ fontSize: ".8rem" }}>{a.department}{a.reason ? ` — ${a.reason}` : ""}</div>
+                  {a.brief && (
+                    <section style={{ marginTop: 12, padding: 14, borderRadius: 12, background: "var(--color-primary-subtle)" }}>
+                      <strong>Patient-approved visit brief</strong>
+                      <p dir="auto" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{a.brief.text}</p>
+                      {a.brief.seen ? <strong>Brief acknowledged</strong> :
+                        <button className="btn sm" onClick={() => acknowledge(a)}>Acknowledge brief</button>}
+                    </section>
+                  )}
                 </div>
               </div>
               <span className="badge">{new Date(a.scheduled_for).toLocaleString(appLocale(), { dateStyle: "medium", timeStyle: "short" })}</span>

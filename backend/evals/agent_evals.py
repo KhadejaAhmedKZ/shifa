@@ -30,6 +30,7 @@ os.environ["DATABASE_URL"] = f"sqlite:///{_db.name}"
 os.environ["SEED_ON_START"] = "false"
 
 from backend.agents.care_agent import CareAgent  # noqa: E402
+from backend.api.agent_routes import _do_run  # noqa: E402
 from backend.ai import knowledge  # noqa: E402
 from backend.ai.gemini_client import gemini  # noqa: E402
 from backend.ai.llm import ai  # noqa: E402
@@ -169,7 +170,7 @@ async def run_one(scenario) -> dict:
         patient = db.query(User).filter(User.email == "sara@example.com").one()
         before = _counts(db, patient.id)
         t0 = time.time()
-        r = await CareAgent(db, patient).run(message)
+        r = await _do_run(CareAgent(db, patient), message, db)
         seconds = round(time.time() - t0, 1)
         after = _counts(db, patient.id)
         state = {k: after[k] - before[k] for k in after}

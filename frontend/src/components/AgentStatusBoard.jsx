@@ -2,6 +2,8 @@ import { motion } from "framer-motion";
 
 const AGENTS = [
   { key: "orchestrator", icon: "🧠", label: "Orchestrator" },
+  { key: "medication", icon: "💊", label: "Medicines" },
+  { key: "caregiver", icon: "👥", label: "Family access" },
   { key: "clinical", icon: "👨‍⚕️", label: "Clinical" },
   { key: "engagement", icon: "❤️", label: "Engagement" },
   { key: "operations", icon: "📅", label: "Operations" },

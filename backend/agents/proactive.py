@@ -20,6 +20,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from backend.agents.care_agent import care_signals, serialize_action
+from backend.agents.visit_plan import recipients
 from backend.models import AgentAction, User, UserRole
 from backend.services import notification_service
 
@@ -106,6 +107,11 @@ def scan_patient(db: Session, patient: User, now: datetime | None = None, notify
         if not plan or _recently_handled(db, patient.id, signal["key"], now):
             continue
         payload = {**plan["payload"], "proactive": True, "signal": signal["key"], "icon": signal.get("icon", "")}
+        if plan["kind"] == "carer_alert":
+            allowed = recipients(db, patient.id, "medications")
+            if not allowed:
+                continue
+            payload.update(scope="medications", recipient_ids=list(allowed), recipients=list(allowed.values()))
         action = AgentAction(
             patient_id=patient.id, kind=plan["kind"], payload=json.dumps(payload),
             summary=plan["summary"][:300], why=plan["why"][:400], status="pending", created_at=now,

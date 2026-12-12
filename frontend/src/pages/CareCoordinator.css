@@ -1,0 +1,50 @@
+.cc { display: grid; gap: 18px; max-width: 1080px; margin-inline: auto; width: 100%; padding-bottom: 32px; }
+.cc, .cc > *, .cc-line > * { min-width: 0; overflow-wrap: anywhere; }
+.cc h1,.cc h2,.cc h3,.cc p { margin: 0; }
+.cc h1 { font-size: clamp(1.55rem, 3vw, 2rem); letter-spacing: -.025em; }
+.cc h2 { font-size: 1.18rem; }
+.cc h3 { font-size: 1.05rem; }
+.cc small,.cc-notice { color: var(--color-muted-foreground); font-size: .88rem; }
+.cc a,.cc summary { font-weight: 700; color: var(--color-primary-text); cursor: pointer; }
+.cc-line,.cc-shortcuts { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cc-spread,.cc-shortcuts { justify-content: space-between; }
+.cc .btn,.cc .linklike,.cc a { display: inline-flex; align-items: center; gap: 8px; }
+.cc svg { flex-shrink: 0; vertical-align: middle; }
+.cc-compose form,.cc-field,.cc-action,.cc-plan { display: grid; gap: 12px; }
+.cc-compose label,.cc-field { font-weight: 700; }
+.cc-input { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 16px; border: 1px solid var(--color-border-strong); background: var(--color-background); }
+.cc-input:focus-within { outline: 2px solid var(--color-primary); }
+.cc textarea,.cc select { font: inherit; color: var(--color-foreground); padding: 10px; border-radius: 10px; border: 1px solid var(--color-border-strong); background: var(--color-surface); }
+.cc textarea { resize: vertical; width: 100%; font-weight: 400; line-height: 1.5; }
+.cc-input textarea { background: transparent; border: 0; outline: none; flex: 1; padding: 6px; }
+.cc .btn { white-space: normal; min-height: 42px; }
+.cc-shortcuts { padding-top: 16px; margin-top: 16px; border-top: 1px solid var(--color-border); }
+.cc-plan { background: var(--color-primary-subtle); border-color: var(--color-border); }
+.cc-urgent { background: var(--color-danger-subtle); color: var(--color-danger-text); }
+.cc-stack > * + * { margin-top: 12px; }
+.cc-stack > summary { padding: 10px 0; font-size: 1.05rem; }
+.cc-action { border-inline-start: 4px solid var(--color-border-strong); }
+.cc-action[data-status="pending"] { border-inline-start-color: var(--color-primary); }
+.cc-status { border-radius: 99px; padding: 5px 12px; font-size: .85rem; font-weight: 700; background: var(--color-surface-muted); }
+.cc-action[data-status="pending"] .cc-status { background: var(--color-warning-subtle); color: var(--color-warning-text); }
+.cc-action[data-status="done"] .cc-status { background: var(--color-secondary-subtle); color: var(--color-success-text); }
+.cc-action[data-status="failed"] .cc-status { background: var(--color-danger-subtle); color: var(--color-danger-text); }
+.cc-copy { white-space: pre-wrap; padding: 14px; border-radius: 12px; background: var(--color-surface-muted); }
+.cc-evidence { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,255px),1fr)); gap: 16px 22px; margin-block: 18px; }
+.cc-finding { display: flex; gap: 10px; font-size: .94rem; }
+.cc-finding svg,.cc-team > .cc-line svg,.cc-notice svg { color: var(--color-primary); }
+.cc-step { padding-top: 10px; flex-wrap: nowrap; font-size: .9rem; }
+.cc-team summary { border-top: 1px solid var(--color-border); padding-top: 14px; }
+.cc-notice { flex-wrap: nowrap; align-items: flex-start; }
+@media(max-width: 680px) {
+  .cc-input { flex-direction: column; align-items: stretch; }
+  .cc-input textarea { flex: auto; min-height: 84px; }
+  .cc-shortcuts,.cc-shortcuts > .cc-line { display: grid; grid-template-columns: 1fr; }
+  .cc .btn { justify-content: center; }
+  .cc .card { padding: 16px; }
+}
+.cc-roster,.cc-icons { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cc-roster { justify-content: space-between; font: inherit; text-align: start; cursor: pointer; border: 1px solid var(--color-border); border-radius: 14px; padding: 12px 16px; color: var(--color-primary-text); background: var(--color-surface); }
+.cc-roster:hover { border-color: var(--color-primary); }
+.cc-icons span { display: grid; place-items: center; border-radius: 50%; width: 30px; height: 30px; background: var(--color-primary-subtle); }
+.cc-team { scroll-margin-top: 92px; }

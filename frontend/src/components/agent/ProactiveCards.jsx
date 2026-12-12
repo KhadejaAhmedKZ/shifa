@@ -50,6 +50,9 @@ export default function ProactiveCards({ patientId, onChange }) {
                     <span aria-hidden="true">{a.details?.icon || "💡"} </span>{a.summary}
                   </div>
                   {a.why && <div className="muted" style={{ fontSize: 13.5, marginTop: 4 }}>{a.why}</div>}
+                  {a.details?.recipients?.length > 0 && <p><strong>{a.details.recipients.join(", ")}</strong></p>}
+                  {a.details?.message && <p dir="auto">{a.details.message}</p>}
+                  {a.kind === "doctor_review" && <small>This request goes to the care team’s urgent review queue.</small>}
                 </div>
                 <span className="badge" style={{ background: "var(--color-warning-subtle)", color: "var(--color-warning-text)", flex: "none" }}>Needs your OK</span>
               </div>

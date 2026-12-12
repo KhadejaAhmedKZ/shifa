@@ -233,7 +233,9 @@ class AgentLoopTests(unittest.TestCase):
         self.assertEqual(events[1]["text"], "Checking your medicines")
         self.assertIn("ibuprofen", events[3]["text"])
         self.assertEqual(events[-1]["result"]["steps"][1]["tool"], "search_medical_guidance")
-        self.assertEqual(events[-1]["result"]["reply"], "Take it with food.")
+        # A library lookup alone does not constitute a citation in the final answer.
+        self.assertIn("could not verify", events[-1]["result"]["reply"])
+        self.assertNotIn("Take it with food.", events[-1]["result"]["reply"])
 
     def test_stream_reports_offline_as_error_event(self):
         ai._claude = None

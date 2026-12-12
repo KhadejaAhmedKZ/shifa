@@ -21,7 +21,7 @@ covers components, data, security, scale and trade-offs.
 | Privacy | Camera video never leaves the device; each record visible only to the patient, linked carers and doctors | Health data, older users, family members |
 | Accessibility | WCAG AA, large text, Arabic/Urdu RTL, hands-free face control, voice | Older adults, UAE audience |
 | Availability of AI | The app still answers if one AI provider is down or rate-limited | Free-tier quotas during the hackathon |
-| Agent safety | The agent never changes anything without the patient's OK (emergencies excepted); every health fact is cited or it says it has no source | An AI acting on a health record must be predictable |
+| Agent safety | The agent never changes anything without the patient's OK (emergencies excepted); the model is instructed to cite medical claims | An AI acting on a health record must be predictable |
 | Agent quality | Measured, not assumed: a 41-question scorecard run against the real model | Judges, clinicians and users need evidence |
 | Responsiveness | The user sees the agent's first step within ~1 s, even if the full answer takes 5–20 s | Older users give up on a silent spinner |
 | Cost | Runs on free tiers (Vercel, GitHub Pages, Render free, Gemini free, Claude paid per call) | Hackathon budget |
@@ -69,12 +69,12 @@ cloud infrastructure.
 ```
 
 ### Main request paths
-1. **Chat message** — `POST /chat` → Orchestrator: build context → **safety
-   pre-screen** (an emergency short-circuits everything) → route to the fewest
-   specialist agents → run them concurrently → synthesise one reply → save to
-   memory. In `SINGLE_CALL_MODE` (default) an offline keyword safety net runs
-   first, then one model call does safety, routing and the reply together, to
-   fit free-tier rate limits.
+1. **Chat message** — `POST /chat` and `/agent/run` share the patient-only
+   care loop. The safety screen can stop the turn before any provider call.
+   The orchestrator runs scoped record checks, follows specialist handoffs,
+   and offers the model additional read tools. The optional second opinions
+   in `SINGLE_CALL_MODE=false` can suggest only allowlisted reads. See
+   [the visit flow and operational limits](HACKATHON.md).
 2. **Daily check-in** — camera frames are processed in the browser (or sent
    through our VitalLens proxy, which adds the key server-side). Only the
    resulting numbers are saved via `POST /checkin`. The server compares them
@@ -99,7 +99,7 @@ cloud infrastructure.
 
 ## 3. Deep dive
 
-### 3.1 Data model (22 tables)
+### 3.1 Data model (23 tables)
 ```
 User (role: patient | caregiver | provider)
  ├─< CareLink >── User(caregiver)     scopes: medications,appointments,symptoms,safety
@@ -111,7 +111,8 @@ User (role: patient | caregiver | provider)
  ├─< ExerciseSession, RehabSession
  ├─< SymptomLog, BodyAssessment, LabResult, Meal
  ├─< Message                          AI conversation memory
- ├─< AgentAction                      proposal: kind, payload (JSON), pending|done|declined|failed
+ ├─< Appointment ── VisitBrief         shared text, approval ID, provider acknowledgement
+ ├─< AgentAction                      proposal: kind, payload (JSON), pending|done|declined|failed|superseded
  ├─< AgentMemory                      facts the patient told the agent (patient can delete)
  └─< Escalation, EmergencyEvent, Notification
 ```
@@ -222,7 +223,7 @@ rate limits, not the API.**
 | Routing | HashRouter | BrowserRouter | Works on GitHub Pages without rewrites | `#` in URLs |
 | Vision | On-device MediaPipe / PPG | Upload video to server | Privacy, no bandwidth, no GPU bill | Depends on the phone's power |
 | AI | Claude + Gemini router | One provider | Resilience to quotas; best tool per task | Two keys, two behaviours to test |
-| Agents | Single-call mode by default | Full multi-agent fan-out | Free-tier rate limits | Less specialised depth per reply |
+| Agents | Local specialist checks by default | Full multi-agent fan-out | Free-tier rate limits | Less specialised depth per reply |
 | Access control | One central dependency | Checks inside every route | Can't forget a route; one place to test | Must keep the id-to-owner map current |
 | Agent actions | Propose, then the patient confirms | Let the agent act directly | Safe, explainable, auditable; the patient stays in charge | One extra tap per action |
 | Proactive detection | Fixed rules turn signals into suggestions | Ask the LLM to scan each record | Free, instant, predictable, works with no AI; easy to test | Misses patterns the rules don't describe |

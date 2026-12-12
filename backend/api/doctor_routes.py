@@ -1,7 +1,7 @@
 """Healthcare provider endpoints — patient list and AI-generated visit summaries."""
 from datetime import datetime, timedelta
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -9,9 +9,11 @@ from sqlalchemy.orm import Session
 from backend.ai.llm import ai
 from backend.ai.prompts import CLINICAL_AGENT
 from backend.database import get_db
+from backend.utils.access import current_user
 from backend.models import (
     Appointment,
     AppointmentStatus,
+    VisitBrief,
     EscalationStatus,
     RehabSession,
     User,
@@ -64,6 +66,8 @@ def appointment_queue(days: int = 7, db: Session = Depends(get_db)):
         )
         .order_by(Appointment.scheduled_for)
     ).all()
+    briefs = {b.appointment_id: {"text": b.text, "seen": b.seen_at is not None}
+              for b in db.scalars(select(VisitBrief).where(VisitBrief.appointment_id.in_([a.id for a in rows])))}
     patients = {p.id: p.name for p in db.query(User).filter(User.role == UserRole.patient).all()}
     return [
         {
@@ -74,9 +78,23 @@ def appointment_queue(days: int = 7, db: Session = Depends(get_db)):
             "reason": a.reason,
             "scheduled_for": a.scheduled_for,
             "is_video": a.is_video,
+            "brief": briefs.get(a.id),
         }
         for a in rows
     ]
+
+
+@router.post("/appointments/{appointment_id}/acknowledge")
+def acknowledge(appointment_id: int, request: Request, db: Session = Depends(get_db)):
+    # /providers is role-gated by the app-wide authorization dependency.
+    visit = db.get(Appointment, appointment_id)
+    brief = db.get(VisitBrief, appointment_id)
+    if not brief or not visit or visit.status != AppointmentStatus.scheduled:
+        raise HTTPException(404, "No active visit brief.")
+    if not brief.seen_at:
+        brief.seen_at, brief.seen_by = datetime.utcnow(), current_user(request).id
+        db.commit()
+    return {"seen": True}
 
 
 @router.get("/patients/{patient_id}/summary")

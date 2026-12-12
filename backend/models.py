@@ -434,3 +434,15 @@ class AgentMemory(Base):
     patient_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
     fact: Mapped[str] = mapped_column(String(300))
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+
+class VisitBrief(Base):
+    """One patient-approved handoff per visit. Only a provider may acknowledge it."""
+    __tablename__ = "visit_briefs"
+
+    appointment_id: Mapped[int] = mapped_column(ForeignKey("appointments.id"), primary_key=True)
+    action_id: Mapped[int] = mapped_column(ForeignKey("agent_actions.id"), unique=True)
+    text: Mapped[str] = mapped_column(Text)
+    shared_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    seen_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    seen_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)

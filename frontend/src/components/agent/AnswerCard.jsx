@@ -7,13 +7,13 @@ import { appLocale } from "../../i18n/translator.js";
 const LABELS = {
   en: { short: "In short", todo: "What you can do", help: "Get help straight away if", know: "Good to know",
         sources: "Where this advice comes from", read: "Read aloud", stop: "Stop", call: "Call 998", open: "Read the full page", quotes: "What the page says",
-        checked: "Checked against NHS / WHO guidance", offline: "AI offline · based on your record", related: "Related guidance" },
+        checked: "Sources below", offline: "AI offline · based on your record", related: "Related guidance" },
   ar: { short: "باختصار", todo: "ما يمكنك فعله", help: "اطلب المساعدة فورًا إذا", know: "معلومة مفيدة",
         sources: "مصدر هذه النصيحة", read: "استمع", stop: "إيقاف", call: "اتصل بـ 998", open: "اقرأ الصفحة كاملة", quotes: "ماذا تقول الصفحة",
-        checked: "تم التحقق وفق إرشادات NHS / منظمة الصحة العالمية", offline: "الذكاء الاصطناعي غير متصل · بناءً على سجلك", related: "إرشادات ذات صلة" },
+        checked: "المصادر أدناه", offline: "الذكاء الاصطناعي غير متصل · بناءً على سجلك", related: "إرشادات ذات صلة" },
   ur: { short: "مختصر یہ کہ", todo: "آپ کیا کر سکتے ہیں", help: "فوراً مدد لیں اگر", know: "جاننا مفید ہے",
         sources: "یہ مشورہ کہاں سے ہے", read: "سنیں", stop: "روکیں", call: "998 پر کال کریں", open: "پورا صفحہ پڑھیں", quotes: "صفحہ کیا کہتا ہے",
-        checked: "NHS / WHO رہنمائی سے تصدیق شدہ", offline: "AI آف لائن · آپ کے ریکارڈ کی بنیاد پر", related: "متعلقہ رہنمائی" },
+        checked: "ذرائع نیچے ہیں", offline: "AI آف لائن · آپ کے ریکارڈ کی بنیاد پر", related: "متعلقہ رہنمائی" },
 };
 const KEYS = { "in short": "short", "what you can do": "todo", "get help straight away if": "help", "good to know": "know" };
 
@@ -171,7 +171,7 @@ export default function AnswerCard({ answer }) {
         <div className="ans-avatar" aria-hidden="true">S</div>
         <div style={{ minWidth: 0, flex: 1 }}>
           <div className="ans-name">Sanadi</div>
-          <div className="ans-badge">{offline ? L.offline : <><Check size={13} /> {L.checked}</>}</div>
+          <div className="ans-badge">{offline ? L.offline : answer.sources?.length ? <><BookOpen size={13} /> {L.checked}</> : "Sanad AI"}</div>
         </div>
         <ReadAloud text={answer.reply || ""} L={L} />
       </motion.header>

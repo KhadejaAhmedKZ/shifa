@@ -2,12 +2,14 @@
 import json
 from typing import Literal
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, Request
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from backend.agents.orchestrator import orchestrator
+from backend.agents.care_agent import CareAgent
+from backend.api.agent_routes import _do_run
+from backend.utils.access import current_user
 from backend.agents.safety_agent import _looks_critical
 from backend.agents.vision_agent import ALLOWED_MIME_TYPES, MAX_IMAGE_BYTES, vision_agent
 from backend.ai import memory
@@ -35,23 +37,31 @@ _EMERGENCY_TEXT = (
 
 
 @router.post("", response_model=ChatResponse)
-async def chat(req: ChatRequest, db: Session = Depends(get_db)):
+async def chat(req: ChatRequest, request: Request, db: Session = Depends(get_db)):
     if not patient_service.get_patient(db, req.patient_id):
         raise HTTPException(status_code=404, detail="Patient not found")
     if not req.message.strip():
         raise HTTPException(status_code=400, detail="Message cannot be empty")
 
-    result = await orchestrator.handle(db, req.patient_id, req.message)
-    return ChatResponse(**result)
+    if current_user(request).id != req.patient_id or current_user(request).role != UserRole.patient:
+        raise HTTPException(403, "Only the patient can use this chat.")
+    agent = CareAgent(db, patient_service.get_patient(db, req.patient_id))
+    result = await _do_run(agent, req.message.strip(), db)
+    if result.get("plan") and not result.get("reply"):
+        result["reply"] = "Open the Care Coordinator to review your visit plan."
+    return ChatResponse(**result, agents_used=list(agent.team.results), contributions=agent.team.report())
 
 
 @router.post("/image", response_model=ChatResponse)
 async def chat_image(
+    request: Request,
     patient_id: int = Form(...),
     message: str = Form(""),
     image: UploadFile = File(...),
     db: Session = Depends(get_db),
 ):
+    if current_user(request).id != patient_id or current_user(request).role != UserRole.patient:
+        raise HTTPException(403, "Only the patient can share a photo here.")
     patient = patient_service.get_patient(db, patient_id)
     if not patient:
         raise HTTPException(status_code=404, detail="Patient not found")
@@ -119,7 +129,7 @@ def _caregiver_context(db: Session, caregiver_id: int, patient_id: int | None) -
 
     parts = [
         f"Patient: {patient.name}",
-        f"Conditions: {patient.conditions or 'none recorded'}",
+
         f"Primary Carer's permitted scopes: {', '.join(sorted(scopes)) or 'none'}",
     ]
     if "medications" in scopes:
@@ -128,6 +138,7 @@ def _caregiver_context(db: Session, caregiver_id: int, patient_id: int | None) -
         parts.append(f"Medications: {', '.join(m.name for m in meds) or 'none'}")
         parts.append(f"Medication adherence: {int(adherence * 100)}%")
     if "symptoms" in scopes:
+        parts.append(f"Conditions: {patient.conditions or 'none recorded'}")
         syms = patient_service.recent_symptoms(db, patient.id)
         parts.append(
             "Recent symptoms: "
@@ -174,9 +185,9 @@ def _provider_context(db: Session) -> str:
 
 
 @router.post("/assistant", response_model=ChatResponse)
-async def role_assistant(req: AssistantRequest, db: Session = Depends(get_db)):
+async def role_assistant(req: AssistantRequest, request: Request, db: Session = Depends(get_db)):
     user = db.get(User, req.user_id)
-    if not user or user.role.value != req.role:
+    if not user or user.id != current_user(request).id or user.role.value != req.role:
         raise HTTPException(status_code=403, detail="Not authorized for this assistant")
 
     # Offline safety net for caregivers describing an emergency — zero API calls.

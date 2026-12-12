@@ -26,9 +26,9 @@ class Settings(BaseSettings):
     # Gemini (Google) — photo analysis, and backup for text
     gemini_api_key: str = ""
     gemini_model: str = "gemini-2.5-flash"
-    # Single-call mode collapses the whole multi-agent pipeline into ONE Gemini
-    # request per message. Essential on the free tier (5 requests/min). Set to
-    # false to use the full fan-out pipeline (needs a higher quota / paid tier).
+    # Legacy flag name. True keeps specialist checks local. False also asks
+    # up to four specialists for model-assisted read-tool suggestions.
+    # The core tool-use loop may make multiple provider calls in either mode.
     single_call_mode: bool = True
 
     # VitalLens (camera vitals). Kept server-side: the browser talks to our

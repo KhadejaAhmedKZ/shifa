@@ -163,7 +163,7 @@ export default function ChatPanel({ compact = false, onBusy }) {
       let res;
       if (isPatient) {
         // Health questions go to the care agent: simple answer + sources + videos.
-        // Older backend (404) or no AI key (503): the plain chat still answers.
+        // Only retry a missing endpoint, never replay a partially completed turn.
         try {
           setLive({ items: [] });
           const ans = await api.agentRunLive(user.id, msg, (ev) => setLive((st) => reduceLive(st, ev)));
@@ -172,7 +172,7 @@ export default function ChatPanel({ compact = false, onBusy }) {
           if (settings.voiceEnabled || settings.screenReader) speak(ans.reply.replace(/##\s*/g, "").replace(/\[\d+\]/g, ""));
           return;
         } catch (err) {
-          if (err.status !== 404 && err.status !== 503) throw err;
+          if (err.status !== 404) throw err;
         }
         res = await api.chat(user.id, msg);
       } else {
@@ -250,11 +250,15 @@ export default function ChatPanel({ compact = false, onBusy }) {
             {m.image && <img src={m.image} alt="Attached" className="chat-msg-image" />}
             {m.answer ? (
               <div className="chat-answer">
-                <AnswerCard answer={m.answer} />
+                {m.answer.reply && <AnswerCard answer={m.answer} />}
+                {m.answer.team?.length > 1 && <details style={{ marginBlock: 10 }}>
+                  <summary style={{ cursor: "pointer", fontWeight: 700 }}>How the team worked</summary>
+                  {m.answer.team.map(r => <p key={r.agent}>{r.content}</p>)}
+                </details>}
                 <Videos videos={m.answer.videos} compact={compact} />
-                {m.answer.proposals?.length > 0 && (
+                {m.answer.proposals?.some((a) => a.status === "pending") && (
                   <div className="chat-task-note">
-                    📋 I've prepared {m.answer.proposals.length === 1 ? "a step" : `${m.answer.proposals.length} steps`} for you.{" "}
+                    📋 I've prepared {m.answer.proposals.filter((a) => a.status === "pending").length === 1 ? "a step" : `${m.answer.proposals.filter((a) => a.status === "pending").length} steps`} for you.{" "}
                     <Link to="/coordinator">Check and confirm in the Care Coordinator →</Link>
                   </div>
                 )}

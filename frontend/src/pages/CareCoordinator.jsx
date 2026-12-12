@@ -1,7 +1,6 @@
-import { color } from "../styles/tokens.js";
 import { appLocale } from "../i18n/translator.js";
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { Activity, CalendarCheck, ChevronRight, CheckCircle2, ClipboardList, HeartHandshake, History, MessagesSquare, Network, Pill, RefreshCw, Send, ShieldCheck, Stethoscope, Users, Accessibility, ChartNoAxesCombined, Dumbbell, CircleAlert } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useToast } from "../context/ToastContext.jsx";
@@ -12,31 +11,8 @@ import Videos from "../components/agent/Videos.jsx";
 import LiveSteps, { reduceLive } from "../components/agent/LiveSteps.jsx";
 import { openAssistant } from "../components/assistant/AssistantWidget.jsx";
 
-// One sentence in → a whole plan out. These seed the demo.
-// The coordinator is for getting things done; health questions go to the AI chat (Sanad).
-const EXAMPLES = [
-  "Book a follow-up for my knee next week.",
-  "My knee pain is getting worse — ask my doctor to review it.",
-  "Tell my son I keep forgetting my evening pills.",
-  "Log that I felt dizzy this morning.",
-];
-
-// Category → accent, matching the deck / brand palette.
-const CAT = {
-  review: { color: "var(--color-primary)", bg: "var(--color-primary-subtle)" },
-  insight: { color: "var(--chart-5)", bg: "var(--color-surface-muted)" },
-  action: { color: "var(--color-secondary)", bg: "var(--color-secondary-subtle)" },
-  notify: { color: "var(--color-warning-text)", bg: "var(--color-warning-subtle)" },
-  brief: { color: "var(--color-accent)", bg: "var(--color-primary-subtle)" },
-};
-
-const KIND = {
-  review: { color: "var(--color-primary)", bg: "var(--color-primary-subtle)" },
-  evidence: { color: "var(--chart-5)", bg: "var(--color-surface-muted)" },
-  proposal: { color: "var(--color-warning-text)", bg: "var(--color-warning-subtle)" },
-  emergency: { color: "var(--color-danger-text)", bg: "var(--color-danger-subtle)" },
-  memory: { color: "var(--color-secondary)", bg: "var(--color-secondary-subtle)" },
-};
+import { partitionActions, statusLabel } from "../utils/carePlan.js";
+import "./CareCoordinator.css";
 
 function Memories({ items, onForget }) {
   if (!items.length) return null;
@@ -56,396 +32,235 @@ function Memories({ items, onForget }) {
   );
 }
 
-function ProposalCard({ action, busy, onDecide }) {
-  const done = action.status !== "pending";
-  return (
-    <div className="card" style={{ borderLeft: "4px solid var(--color-warning-text)", padding: 16 }}>
-      <div className="row between" style={{ alignItems: "start", gap: 10 }}>
-        <div style={{ minWidth: 0 }}>
-          <div style={{ fontWeight: 700 }}>✋ {action.summary}</div>
-          {action.why && <div className="muted" style={{ fontSize: 13, marginTop: 3 }}>{action.why}</div>}
-          {done && <div style={{ fontSize: 13, marginTop: 6, fontWeight: 600 }}>{action.result}</div>}
-        </div>
-        {done ? (
-          <StatusChip status={action.status === "done" ? "done" : "skipped"} />
-        ) : (
-          <span className="badge" style={{ background: "var(--color-warning-subtle)", color: "var(--color-warning-text)" }}>Needs your OK</span>
-        )}
-      </div>
-      {!done && (
-        <div className="row wrap" style={{ gap: 8, marginTop: 12 }}>
-          <button className="btn secondary" disabled={busy} onClick={() => onDecide(action, true)}>
-            {busy ? "Working…" : "Confirm"}
-          </button>
-          <button className="btn ghost" disabled={busy} onClick={() => onDecide(action, false)}>Not now</button>
-        </div>
-      )}
+const roles = {
+  safety: ["Safety", ShieldCheck], medication: ["Medicines", Pill], operations: ["Scheduling", CalendarCheck],
+  clinical: ["Clinical", Stethoscope], engagement: ["Symptoms", Activity], rehabilitation: ["Rehab", Dumbbell],
+  caregiver: ["Family access", Users], analytics: ["Trends", ChartNoAxesCombined], accessibility: ["Accessibility", Accessibility],
+};
+const engines = {
+  "record-tools": "Record checks · no AI credits",
+  "rules-only": "Local checks",
+  "claude-care-agent": "Claude",
+  "gemini-care-agent": "Gemini",
+};
+const examples = [
+  ["Plan my follow-up", "Check my knee recovery, missed medicines and next visit. Prepare a brief for my doctor."],
+  ["Check my medicines", "Compare my missed doses over the last two weeks and check which medicines have guidance."],
+  ["Track a request", "Has my doctor acknowledged my visit brief or reviewed my request?"],
+];
+const stamp = iso => new Date(iso).toLocaleString(appLocale(), { dateStyle: "medium", timeStyle: "short" });
+
+function Team({ entries, steps }) {
+  if (!entries?.length && !steps?.length) return null;
+  return <section className="card cc-team" id="cc-team">
+    <div className="cc-line"><Network size={21}/><h2>How the team worked</h2></div>
+    <div className="cc-evidence">
+      {entries?.map(r => {
+        const [label, Icon] = roles[r.agent] || [r.agent, Network];
+        return <div key={r.agent} className="cc-finding">
+          <Icon size={19} aria-hidden="true"/>
+          <div><strong>{label}</strong>
+            {roles[r.via] && <small> ← {roles[r.via][0]}</small>}
+            <div className="muted">{r.content}</div>
+          </div>
+        </div>;
+      })}
     </div>
-  );
+    {!!steps?.length && <details><summary>Tool activity ({steps.length})</summary>
+      {steps.map((s,i) => <div className="cc-line cc-step" key={i}>
+        {s.kind === "error" ? <CircleAlert size={16}/> : <CheckCircle2 size={16}/>}
+        <div>{s.title} <span className="muted">{s.detail}</span></div>
+      </div>)}
+    </details>}
+  </section>;
 }
 
-function StatusChip({ status }) {
-  if (status === "proposed")
-    return <span className="badge" style={{ background: "var(--color-warning-subtle)", color: "var(--color-warning-text)" }}>Needs your OK</span>;
-  if (status === "skipped")
-    return <span className="badge" style={{ background: "var(--color-surface-muted)", color: "var(--color-muted-foreground)" }}>Skipped</span>;
-  return <span className="badge" style={{ background: "var(--color-success-subtle)", color: "var(--color-success-text)" }}>Done ✓</span>;
+function Action({ item, busy, decide, replan }) {
+  const p = item.details || {};
+  const [draft, setDraft] = useState(p.text || "");
+  const pending = item.status === "pending";
+  const brief = item.kind === "visit_brief";
+  const invalid = brief && !draft.trim();
+  const outbound = ["carer_alert", "visit_reminder"].includes(item.kind);
+  const Icon = brief ? ClipboardList : outbound ? HeartHandshake : item.kind === "appointment" ? CalendarCheck : Stethoscope;
+  return <article className="card cc-action" data-status={item.status}>
+    <div className="cc-line cc-spread">
+      <div className="cc-line"><Icon size={21}/><h3>{item.summary}</h3></div>
+      <span role="status" className="cc-status">{statusLabel(item)}</span>
+    </div>
+    {p.scheduled_for && <div className="muted">{p.department} {stamp(p.scheduled_for)}</div>}
+    {p.recipients?.length > 0 && <strong>{p.recipients.join(", ")}</strong>}
+    {item.why && item.why !== p.message && <div className="muted">{item.why}</div>}
+    {brief && pending ? <label className="cc-field">Edit before sharing
+      <textarea dir="auto" maxLength={1500} rows={Math.min(10, draft.split("\n").length + 1)}
+        value={draft} disabled={busy} onChange={e => setDraft(e.target.value)} />
+    </label> : (p.text || p.message) && <div className="cc-copy" dir="auto">{p.text || p.message}</div>}
+    {p.pain_level != null && <span>Pain · {p.pain_level}/10</span>}
+    {item.kind === "doctor_review" && pending && <small>This request goes to the care team’s urgent review queue.</small>}
+    {pending ? <div className="cc-line">
+      <button className="btn" disabled={busy || invalid} onClick={() => decide(item, true, brief ? draft : undefined)}>
+        {brief ? "Share brief" : outbound ? "Send message" : "Confirm"}
+      </button>
+      <button className="btn ghost" disabled={busy} onClick={() => decide(item, false)}>Not now</button>
+    </div> : <div role="status" className="cc-line cc-spread">
+      <span>{item.result}</span>
+      {item.status === "failed" && p.visit_focus && <button className="btn sm ghost" disabled={busy}
+        onClick={() => replan(p.visit_focus)}>Refresh plan</button>}
+      {item.decided_at && <small>{stamp(item.decided_at)}</small>}
+    </div>}
+  </article>;
 }
 
 export default function CareCoordinator() {
   const { user } = useAuth();
   const toast = useToast();
   const [params] = useSearchParams();
-  const [message, setMessage] = useState(() => params.get("ask") || EXAMPLES[0]);
+  const [message, setMessage] = useState(() => params.get("ask") || "");
   const [running, setRunning] = useState(false);
-  const [result, setResult] = useState(null);
-  const [steps, setSteps] = useState([]);
-  const [error, setError] = useState("");
-  const [confirming, setConfirming] = useState(false);
-  const [agent, setAgent] = useState(null); // Claude care agent answer
-  const [pending, setPending] = useState([]); // proposals waiting for the patient
   const [busyId, setBusyId] = useState(null);
+  const [live, setLive] = useState(null);
+  const [error, setError] = useState("");
+  const [agent, setAgent] = useState(null);
+  const [records, setRecords] = useState([]);
   const [memories, setMemories] = useState([]);
-  const [signals, setSignals] = useState(null);
-  const [live, setLive] = useState(null); // live agent steps while it works
-  const onLive = (ev) => setLive((st) => reduceLive(st, ev));
-
-  const loadMemories = () => api.agentMemory(user.id).then(setMemories).catch(() => {});
+  const [focus, setFocus] = useState("overview");
+  const busy = running || busyId !== null;
+  const { current, waiting, history } = partitionActions(agent?.proposals || [], records);
+  const plan = agent?.plan;
+  const urgent = agent?.emergency || live?.items?.some(s => s?.kind === "emergency");
+  const load = () => api.agentActions(user.id, "all").then(setRecords).catch(e => setError(e.message));
+  const remember = () => api.agentMemory(user.id).then(setMemories).catch(() => {});
   useEffect(() => {
     if (user?.role !== "patient") return;
-    api.agentActions(user.id).then(setPending).catch(() => {});
-    loadMemories();
-  }, [user?.id, user?.role]); // eslint-disable-line react-hooks/exhaustive-deps
+    load();
+    remember();
+  }, [user?.id]);
+  useEffect(() => {
+    if (busy || !records.some(a => ["shared", "open"].includes(a.tracking))) return;
+    const timer = setInterval(() => { if (!document.hidden) load(); }, 12000);
+    return () => clearInterval(timer);
+  }, [records, busy]);
 
-  function showAgent(res) {
-    setAgent(res);
-    if (res.proposals?.length)
-      setPending((list) => [...res.proposals, ...list.filter((a) => !res.proposals.some((p) => p.id === a.id))]);
-    if (res.steps?.some((s) => s.kind === "memory")) loadMemories();
-  }
-
-  async function reviewWeek() {
-    if (running) return;
+  async function run(mode, topic = focus) {
+    if (running || (mode === "ask" && !message.trim())) return;
     setRunning(true);
     setError("");
-    setResult(null);
     setAgent(null);
+    setLive({ items: [] });
+    const event = ev => setLive(st => ({ ...reduceLive(st, ev), team: ev.team || st?.team }));
     try {
-      setLive({ items: [] });
-      const res = await api.agentReviewLive(user.id, onLive);
-      setSignals(res.signals || []);
-      showAgent(res);
+      const res = mode === "visit" ? await api.visitPlan(user.id, topic, event)
+        : mode === "week" ? await api.agentReviewLive(user.id, event)
+        : await api.agentRunLive(user.id, message.trim(), event);
+      setAgent(res);
+      if (res.steps?.some(s => s.kind === "memory")) remember();
     } catch (err) {
-      setError(err.message);
+      setError(err.status === 503 ? "AI is unavailable. You can still prepare your next visit or review your week." : err.message);
     } finally {
+      await load();
       setRunning(false);
       setLive(null);
     }
   }
 
-  async function forget(m) {
+  async function decide(item, yes, text) {
+    if (busy) return;
+    setBusyId(item.id);
     try {
-      await api.agentForget(m.id);
-      setMemories((list) => list.filter((x) => x.id !== m.id));
-      toast.success("Forgotten");
-    } catch (err) {
-      toast.error(err.message);
-    }
-  }
-
-  async function decide(action, yes) {
-    setBusyId(action.id);
-    try {
-      const res = yes ? await api.agentConfirm(action.id) : await api.agentDecline(action.id);
-      setPending((list) => list.map((a) => (a.id === res.id ? res : a)));
+      const res = yes ? await api.agentConfirm(item.id, text) : await api.agentDecline(item.id);
+      setRecords(list => [res, ...list.filter(a => a.id !== res.id)]);
       if (res.status === "done") toast.success(res.result);
-      else if (res.status === "failed") toast.error(res.result);
-    } catch (err) {
-      toast.error(err.message);
-    } finally {
-      setBusyId(null);
-    }
-  }
-
-  async function run(e) {
-    e?.preventDefault();
-    if (!message.trim() || running) return;
-    setRunning(true);
-    setError("");
-    setResult(null);
-    setSteps([]);
-    setAgent(null);
-    setSignals(null);
-    try {
-      try {
-        setLive({ items: [] });
-        showAgent(await api.agentRunLive(user.id, message.trim(), onLive));
-        return;
-      } catch (err) {
-        // Agent offline (no Claude key) → fall back to the rule-based coordinator.
-        if (err.status && ![404, 503].includes(err.status)) throw err;
+      if (res.status === "failed") {
+        toast.error(res.result);
+        if (item.details.visit_focus && res.replan) {
+          await run("visit", item.details.visit_focus);
+        }
       }
-      const res = await api.coordinatorRun(user.id, message.trim());
-      setResult(res);
-      setSteps(res.steps || []);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setRunning(false);
-      setLive(null);
-    }
+      if (res.status === "done" && item.kind === "appointment" && item.details.visit_focus)
+        await run("visit", item.details.visit_focus);
+    } catch (e) {
+      toast.error(e.message);
+      await load();
+    } finally { setBusyId(null); }
   }
 
-  async function confirmBooking(stepKey) {
-    if (confirming) return;
-    setConfirming(true);
-    try {
-      const res = await api.coordinatorConfirm(
-        user.id,
-        "book_appointment",
-        result.department,
-        `AI Care Coordinator follow-up: ${result.message}`
-      );
-      const when = new Date(res.appointment.scheduled_for);
-      const stamp =
-        when.toLocaleDateString(appLocale(), { weekday: "short", month: "short", day: "numeric" }) +
-        " at " +
-        when.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      setSteps((prev) =>
-        prev.map((s) =>
-          s.key === stepKey
-            ? {
-                ...s,
-                status: "done",
-                title: `Booked a ${res.appointment.department} follow-up`,
-                detail: `Video visit scheduled for ${stamp}.`,
-              }
-            : s
-        )
-      );
-      toast.success("Follow-up booked");
-    } catch (err) {
-      toast.error(err.message);
-    } finally {
-      setConfirming(false);
-    }
-  }
-
-  return (
-    <div className="grid" style={{ gap: 22 }}>
-      <div className="page-head">
-        <h1 className="card-title" style={{ fontSize: 26 }}>AI Care Coordinator</h1>
-        <p className="muted">
-          Tell it what you need done: book a visit, ask your doctor for a review, message your carer, or
-          log a symptom. It checks your record and prepares the steps, and nothing is booked or sent
-          until you tap Confirm.
-        </p>
-        <p className="muted" style={{ fontSize: 13, marginTop: 6 }}>
-          💬 Have a health question? <button type="button" className="linklike" onClick={() => openAssistant()}>Ask Sanad in the AI chat</button> for a simple answer with sources and videos.
-        </p>
-      </div>
-
-      <form className="card" onSubmit={run}>
-        <label className="card-sub" style={{ display: "block", marginBottom: 8 }}>
-          What do you need done?
-        </label>
-        <textarea
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          rows={2}
-          placeholder="e.g. I've been feeling dizzy for two days."
-          style={{
-            width: "100%",
-            resize: "vertical",
-            padding: "12px 14px",
-            borderRadius: 12,
-            border: "1px solid var(--input-border)",
-            fontFamily: "inherit",
-            fontSize: 15,
-            color: "var(--input-fg)",
-            background: "var(--input-bg)",
-          }}
-        />
-        <div className="row wrap" style={{ gap: 8, marginTop: 10 }}>
-          {EXAMPLES.map((ex) => (
-            <button type="button" key={ex} className="btn ghost sm" onClick={() => setMessage(ex)}>
-              {ex}
-            </button>
-          ))}
+  const render = a => <Action key={a.id} item={a} busy={busy} decide={decide} replan={f => run("visit", f)}/>;
+  return <div className="cc">
+    <div className="cc-line cc-spread">
+      <div><h1>AI Care Coordinator</h1><p className="muted">One request for your whole care team.</p></div>
+      <Link to="/scorecard">How we test Sanad</Link>
+    </div>
+    <section className="card cc-compose">
+      <form onSubmit={e => { e.preventDefault(); run("ask"); }}>
+        <label htmlFor="cc-request">What do you need done?</label>
+        <div className="cc-input">
+          <textarea id="cc-request" rows={2} maxLength={2000} dir="auto" value={message} disabled={busy}
+            placeholder="Ask Sanad to check your record and prepare the next steps."
+            onChange={e => setMessage(e.target.value)}/>
+          <button className="btn" disabled={busy || !message.trim()}><Send size={17}/> Run Coordinator</button>
         </div>
-        <div className="row between" style={{ marginTop: 14, alignItems: "center" }}>
-          <span className="muted" style={{ fontSize: 12 }}>
-            Prototype · synthetic data · decision-support only · <Link to="/scorecard">How we test Sanad</Link>
-          </span>
-          <div className="row wrap" style={{ gap: 8 }}>
-            <button type="button" className="btn ghost" disabled={running} onClick={reviewWeek}>
-              🗓️ Review my week
-            </button>
-            <button className="btn" disabled={running}>
-              {running ? "Coordinating…" : "▸ Run Coordinator"}
-            </button>
-          </div>
+        <div className="cc-line">
+          {examples.map(([label, text]) => <button type="button" key={label} disabled={busy}
+            className="btn ghost sm" onClick={() => setMessage(text)}>{label}</button>)}
         </div>
       </form>
-
-      {error && <ErrorNote message={error} />}
-
-      {running && (
-        <div className="card">
-          <h2 className="card-title" style={{ marginBottom: 10 }}>Working on it</h2>
-          <LiveSteps live={live} fallback="Checking your record and the medical guidance" />
+      <div className="cc-shortcuts">
+        <div className="cc-line">
+          <button className="btn" disabled={busy} onClick={() => run("visit")}><CalendarCheck size={18}/> Prepare my next visit</button>
+          <select aria-label="Visit focus" disabled={busy} value={focus} onChange={e => setFocus(e.target.value)}>
+            <option value="overview">Overview</option><option value="medicines">Medicines</option><option value="recovery">Recovery</option>
+          </select>
         </div>
-      )}
-
-      {agent && (
-        <>
-          {agent.emergency && (
-            <div className="card" role="alert" style={{ background: "var(--color-danger-subtle)", color: "var(--color-danger-text)", fontWeight: 700 }}>
-              🚨 If this is an emergency, call 998 (ambulance) now. Your care circle has been alerted.
-            </div>
-          )}
-          <AnswerCard answer={agent} />
-
-          {signals && (
-            <div className="card">
-              <h2 className="card-title" style={{ marginBottom: 8 }}>What it spotted this week</h2>
-              <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 8 }}>
-                {signals.map((sg) => (
-                  <li key={sg.key} style={{ display: "flex", gap: 10, alignItems: "start" }}>
-                    <span aria-hidden="true">{sg.icon}</span>
-                    <span style={{ fontWeight: sg.level === "attention" ? 600 : 400 }}>{sg.text}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          <Videos videos={agent.videos} />
-
-          {agent.steps?.length > 0 && (
-            <div className="card">
-              <h2 className="card-title" style={{ marginBottom: 6 }}>What it checked</h2>
-              <div style={{ display: "grid" }}>
-                {agent.steps.map((s, i) => {
-                  const c = KIND[s.kind] || KIND.review;
-                  return (
-                    <motion.div key={i} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: i * 0.12, duration: 0.25 }}
-                      style={{ display: "grid", gridTemplateColumns: "auto minmax(0,1fr)", gap: 12, alignItems: "center",
-                        padding: "10px 0", borderTop: i ? "1px solid var(--color-border)" : "none" }}>
-                      <div style={{ width: 36, height: 36, borderRadius: 10, background: c.bg, display: "grid", placeItems: "center", fontSize: 16 }}>{s.icon}</div>
-                      <div style={{ minWidth: 0 }}>
-                        <div style={{ fontWeight: 700, color: c.color === KIND.review.color ? "var(--color-foreground)" : c.color }}>{s.title}</div>
-                        <div className="muted" style={{ fontSize: 13 }}>{s.detail}</div>
-                      </div>
-                    </motion.div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-        </>
-      )}
-
-      {pending.length > 0 && (
-        <div className="grid" style={{ gap: 10 }}>
-          <h2 className="card-title">Waiting for your OK</h2>
-          <p className="muted" style={{ marginTop: -6, fontSize: 13 }}>Nothing changes until you tap Confirm.</p>
-          {pending.map((a) => (
-            <ProposalCard key={a.id} action={a} busy={busyId === a.id} onDecide={decide} />
-          ))}
-        </div>
-      )}
-
-      {user?.role === "patient" && <Memories items={memories} onForget={forget} />}
-
-      {result && (
-        <>
-          <motion.div
-            className="card"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            style={{ borderLeft: "4px solid var(--color-primary)" }}
-          >
-            <div className="card-sub" style={{ color: color["primary"], fontWeight: 700 }}>
-              AI Care Coordinator {result.ai_online ? "" : "· offline mode"}
-            </div>
-            <p className="lead" style={{ marginTop: 6 }}>{result.summary}</p>
-          </motion.div>
-
-          <div className="card">
-            <div className="row between" style={{ marginBottom: 10, alignItems: "center" }}>
-              <h2 className="card-title">The plan it ran</h2>
-              <span
-                className="badge"
-                style={{
-                  background: result.risk.level === "high" ? "var(--color-danger-subtle)" : "var(--color-surface-muted)",
-                  color: result.risk.level === "high" ? "var(--color-danger-text)" : "var(--color-muted-foreground)",
-                }}
-              >
-                risk {result.risk.score}/100 · {result.risk.level}
-              </span>
-            </div>
-
-            <div style={{ display: "grid" }}>
-              {steps.map((s, i) => {
-                const c = CAT[s.category] || CAT.review;
-                return (
-                  <motion.div
-                    key={s.key}
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: i * 0.18, duration: 0.3 }}
-                    style={{
-                      display: "grid",
-                      gridTemplateColumns: "auto 1fr auto",
-                      gap: 14,
-                      alignItems: "start",
-                      padding: "12px 0",
-                      borderTop: i ? "1px solid var(--color-border)" : "none",
-                      opacity: s.status === "skipped" ? 0.6 : 1,
-                    }}
-                  >
-                    <div
-                      style={{
-                        width: 40,
-                        height: 40,
-                        borderRadius: 12,
-                        background: c.bg,
-                        display: "grid",
-                        placeItems: "center",
-                        fontSize: 18,
-                      }}
-                    >
-                      {s.icon}
-                    </div>
-                    <div>
-                      <div style={{ fontWeight: 700, color: "var(--color-foreground)" }}>{s.title}</div>
-                      <div className="muted" style={{ fontSize: 13, marginTop: 2 }}>{s.detail}</div>
-                      {s.status === "proposed" && s.action === "book_appointment" && (
-                        <button
-                          className="btn secondary"
-                          style={{ marginTop: 10 }}
-                          disabled={confirming}
-                          onClick={() => confirmBooking(s.key)}
-                        >
-                          {confirming ? "Booking…" : "Confirm & book"}
-                        </button>
-                      )}
-                    </div>
-                    <StatusChip status={s.status} />
-                  </motion.div>
-                );
-              })}
-            </div>
-
-            <p className="muted" style={{ fontSize: 11.5, marginTop: 14, fontStyle: "italic" }}>
-              The Coordinator performs safe, reversible steps automatically and asks for your approval
-              before anything irreversible. Decision-support only — it never replaces your doctor.
-            </p>
-          </div>
-        </>
-      )}
-    </div>
-  );
+        <button className="btn ghost" disabled={busy} onClick={() => run("week")}><Activity size={18}/> Review my week</button>
+      </div>
+    </section>
+    <div className="cc-line cc-notice"><ShieldCheck size={17}/> You approve each change. Emergency alerts may go to permitted carers immediately.</div>
+    {error && <ErrorNote message={error}/>}
+    {urgent && <section className="card cc-urgent" role="alert">
+      <strong>Possible emergency. Call 998 for an ambulance in the UAE now.</strong>
+      <p>Sanadi cannot call for you.</p>
+      {agent && <p>{agent.alerted ? "Family alerts sent in the app" : "No family alert was delivered."} {agent.alerted || ""}</p>}
+    </section>}
+    {running && <div className="card"><LiveSteps live={live}/></div>}
+    {agent?.team?.length > 1 && !urgent && <button className="cc-roster" type="button"
+      onClick={() => document.getElementById("cc-team")?.scrollIntoView({block:"start"})}>
+      <span className="cc-line"><Network size={20}/><strong>How the team worked</strong></span>
+      <span className="cc-icons"><small>{engines[agent.agent]}</small>{agent.team.map(r => {
+        const [label, Icon] = roles[r.agent] || [r.agent, Network];
+        return <span key={r.agent} title={label} aria-label={label}><Icon size={17}/></span>;
+      })}<ChevronRight size={18}/></span>
+    </button>}
+    {plan && !urgent && <div className="card cc-plan">
+      <div className="cc-line cc-spread"><div className="cc-line"><CalendarCheck/><h2>{plan.visit ? "Your next visit" : "Choose a visit first"}</h2></div>
+        <Link to="/appointments">My appointments <ChevronRight size={15}/></Link></div>
+      {plan.visit ? <>
+        <strong>{plan.visit.department} · {stamp(plan.visit.when)}</strong>
+        <div>I found this visit on your calendar, so I skipped a new booking.</div>
+        {!plan.carers?.length && <small>No family carer has appointment access.</small>}
+        {plan.brief_declined && <small>You declined the visit brief.</small>}
+        {plan.reminder_declined && <small>You declined the family reminder.</small>}
+      </> : <p>Confirm a time first. I’ll then check your record and prepare your visit brief.</p>}
+    </div>}
+    {agent?.reply && <AnswerCard answer={agent}/>}
+    {!!agent?.signals?.length && <section className="card"><h2>What I found this week</h2>
+      {agent.signals.map(s => <p key={s.key}>{s.icon} {s.text}</p>)}</section>}
+    {!urgent && current.length > 0 && <section className="cc-stack">
+      <div className="cc-line cc-spread"><h2>Your plan</h2><button className="btn sm ghost" disabled={busy} onClick={load}><RefreshCw size={15}/> Check status</button></div>
+      {current.map(render)}
+    </section>}
+    <Team entries={agent?.team || live?.team} steps={agent?.steps}/>
+    {agent?.videos?.length > 0 && <Videos videos={agent.videos}/>}
+    {!urgent && waiting.length > 0 && <details className="cc-stack" open={!agent && !running}>
+      <summary>Waiting for your OK ({waiting.length})</summary>{waiting.map(render)}
+    </details>}
+    {!!history.length && <details className="cc-stack">
+      <summary><History size={17}/> Recent decisions ({history.length})</summary>
+      <button className="btn sm ghost" onClick={load}>Check status</button>{history.map(render)}
+    </details>}
+    <Memories items={memories} onForget={async m => {
+      try { await api.agentForget(m.id); remember(); toast.success("Forgotten"); } catch(e) { toast.error(e.message); }
+    }}/>
+    <div className="cc-line cc-spread muted"><small>Prototype · sample data · decision support only</small>
+      <button type="button" className="linklike cc-line" onClick={() => openAssistant()}><MessagesSquare size={16}/> Ask Sanad</button></div>
+  </div>;
 }

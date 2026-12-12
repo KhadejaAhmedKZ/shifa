@@ -145,16 +145,12 @@ export const api = {
   agentMemory: (patient_id) => request(`/agent/memory/${patient_id}`),
   agentForget: (id) => request(`/agent/memory/${id}`, { method: "DELETE" }),
   agentProactive: (patient_id) => request(`/agent/proactive/${patient_id}`),
-  agentActions: (patient_id) => request(`/agent/actions/${patient_id}`),
-  agentConfirm: (id) => request(`/agent/actions/${id}/confirm`, { method: "POST" }),
+  agentActions: (patient_id, status = "pending") => request(`/agent/actions/${patient_id}?status=${status}`),
+  agentConfirm: (id, text) => request(`/agent/actions/${id}/confirm`, { method: "POST", body: text ? { text } : undefined }),
   agentDecline: (id) => request(`/agent/actions/${id}/decline`, { method: "POST" }),
-  coordinatorRun: (patient_id, message) =>
-    request("/coordinator/run", { method: "POST", body: { patient_id, message } }),
-  coordinatorConfirm: (patient_id, action, department, reason) =>
-    request("/coordinator/confirm", {
-      method: "POST",
-      body: { patient_id, action, department, reason },
-    }),
+  visitPlan: (patient_id, focus, onEvent) =>
+    agentStream("/coordinator/visit/stream", "/coordinator/visit", { patient_id, focus }, onEvent),
+  acknowledgeBrief: (id) => request(`/providers/appointments/${id}/acknowledge`, { method: "POST" }),
 
   // Care marketplace — outside-hospital treatment booking + medication delivery
   careProviders: (service_type) =>

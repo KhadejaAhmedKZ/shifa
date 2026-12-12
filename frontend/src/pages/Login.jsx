@@ -1,5 +1,5 @@
 import { color } from "../styles/tokens.js";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { HeartPulse, Mail, Lock, Eye, EyeOff, Loader2, User, Users, Stethoscope } from "lucide-react";
@@ -23,6 +23,12 @@ export default function Login() {
   const [uaeState, setUaeState] = useState("idle"); // idle | connecting | note
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!loading) { setSlow(false); return; }
+    const timer = setTimeout(() => setSlow(true), 4500);
+    return () => clearTimeout(timer);
+  }, [loading]);
   // Why were we signed out? (idle / expired) — shown once.
   const [notice] = useState(() => {
     try {
@@ -91,7 +97,7 @@ export default function Login() {
           />
 
           <div className="auth-trust">
-            <div><strong>8</strong><span>AI specialists</span></div>
+            <div><strong>9</strong><span>Care specialists</span></div>
             <div><strong>3</strong><span>connected roles</span></div>
             <div><strong>WCAG</strong><span>accessible by design</span></div>
           </div>
@@ -109,6 +115,7 @@ export default function Login() {
           <h2>Welcome back</h2>
           <p className="muted mb">Sign in to your health companion.</p>
           {notice && <p className="signin-notice" role="status">{notice}</p>}
+          {slow && <p className="signin-notice" role="status">Still connecting. The demo server can take a minute to wake up.</p>}
           <form onSubmit={submit}>
             <label className="field">
               <span>Email</span>

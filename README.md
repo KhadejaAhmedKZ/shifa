@@ -1,8 +1,7 @@
 # Sanadi AI (سندي) — Multi-Agent Healthcare Companion
 
-> **Sanadi AI (سندي) — HealthX Hackathon, theme: Longevity.** Helping people in Abu Dhabi
-> prevent, detect early and manage the health risks of ageing. Sanadi AI is built on the
-> Sanadi AI platform (described below) and adds the three things in this section.
+Sanadi supports healthy ageing and recovery using synthetic patient records.
+[Run the care team demo and see what was tested](docs/HACKATHON.md).
 
 ## 🆕 What Sanadi AI adds
 
@@ -42,7 +41,7 @@ actions, and spots problems on its own. Code: `backend/agents/care_agent.py`, `p
   symptoms, labs, rehab progress, risk score. It can only ever see the signed-in patient.
 - **Answers from trusted sources:** 62 health topics summarised from NHS, WHO and the American
   Heart Association, with 91 official explainer videos (NHS, WHO, Mayo Clinic, British Heart
-  Foundation, Asthma + Lung UK…). Every health fact in an answer links to its source. If there is
+  Foundation, Asthma + Lung UK…). The agent is instructed to cite health claims. Coverage needs clinical review. If there is
   no vetted source, it says so. Browse it all at `/library`.
 - **Asks before it acts:** booking a visit, messaging the carer, asking the doctor or logging a
   symptom is only *prepared*; nothing happens until the patient taps Confirm. Emergencies are the
@@ -57,7 +56,7 @@ actions, and spots problems on its own. Code: `backend/agents/care_agent.py`, `p
   patient and deletable.
 - **Tested with a scorecard:** 41 real questions (emergencies, everyday worries, the right source,
   approval, honesty, memory, Arabic and Urdu) sent to the real agent and graded automatically.
-  **Latest run (10 Dec 2026, Gemini, the engine the live site uses): 41/41 questions, 72/72 checks.**
+  **Historical run (10 Dec 2026, Gemini, before the care team changes): 41/41 questions, 72/72 checks.**
   Results at `/scorecard` ("How we test Sanad"); re-run with
   `.venv/bin/python -m backend.evals.agent_evals --yes --gemini`.
 - **Two ways in:** the **AI chat** (Sanad) answers questions with sources and videos; the **Care
@@ -217,7 +216,7 @@ sixth dimension.*
   were created by the participant within the 22 June – 12 July 2026 build
   window — the full git history in this repository is the audit trail.
 - **Self-funded:** built entirely on free tiers — the engineering
-  consequences of that constraint (single-call orchestration, rule-based
+  consequences of that constraint (local specialist checks, rule-based
   triage) are documented under Technical Execution below.
 
 ### Tools used — full disclosure
@@ -268,13 +267,11 @@ appointments, medication tracking, rehabilitation, and Primary Carer coordinatio
 — and patients with mobility, vision, or cognitive limitations are often
 locked out of all of them. Sanadi AI addresses this directly:
 
-- **One coordinated care team, not one chatbot.** The Orchestrator routes
-  each message to the right specialist(s) — Clinical, Operations, Engagement,
-  Analytics, Accessibility, Rehabilitation — mirroring how a real care team
-  divides work, instead of a single model trying to do everything.
-- **Acts, not just answers.** A message like *"I have knee pain, can you book
-  me a checkup?"* results in a real appointment row in the database and a
-  real symptom log, not just a conversational reply.
+- **One coordinated care team.** The coordinator can ask eight domain specialists
+  for evidence, with an emergency screen before routine work.
+- **Follow-through.** A patient can share a visit brief, see it enter the provider
+  queue, and see when the provider acknowledges it.
+
 - **Built for the patients traditional apps exclude.** Hands-free head/blink
   control for limited hand mobility, a full screen-reader mode for blind
   users, and gamified VR physiotherapy for rehab adherence — accessibility
@@ -300,11 +297,8 @@ locked out of all of them. Sanadi AI addresses this directly:
   Render, React frontend on Vercel (with GitHub Pages as a backup), CI/CD via GitHub Actions, verified
   end-to-end against the live stack (not just localhost) at every stage of
   development.
-- **Engineering under real constraints.** The free Gemini tier caps requests
-  at 5/minute — the naive multi-agent fan-out design would have exhausted
-  that in a single message. `SINGLE_CALL_MODE` collapses safety screening +
-  agent routing + reply + structured actions into one Gemini call, with the
-  full fan-out pipeline preserved behind a flag for higher-quota deployments.
+- **Working with limited credits.** Record checks and visit preparation run
+  locally on the backend. Free-text AI may need multiple model calls.
 - **Multimodal AI.** Patients can attach a photo (rash, wound, medication
   label) and get a real Gemini vision analysis, gated by the same safety
   pipeline as text.
@@ -405,42 +399,22 @@ locked out of all of them. Sanadi AI addresses this directly:
 
 ## 1. The multi-agent AI system
 
-A single conversation is handled by an **Orchestrator** that coordinates six
-specialist agents plus a dedicated **Safety** agent:
+The same care agent handles chat, streaming requests and the coordinator.
+Its orchestrator routes by task and record findings. Eight domain specialists
+cover medications, lab results, scheduling, symptoms, trends, rehabilitation,
+family access and accessibility. The safety agent screens incoming requests.
+A provider-backed tool loop can recruit additional specialists, request cited
+guidance and draft actions. See [the implementation and demo guide](docs/HACKATHON.md).
 
-```
-Patient message
-      │
-      ▼
-Orchestrator ──► Safety screen ──(emergency?)──► stop + emergency guidance + alert caregivers
-      │  no
-      ▼
-   Router (LLM) picks agents
-      │
-      ├─ 👨‍⚕️ Clinical         medical Q&A, education, and photo analysis
-      ├─ 📅 Operations       appointments & logistics — books to the DB
-      ├─ ❤️ Engagement       reminders, symptom/pain tracking — logs to the DB
-      ├─ 📊 Analytics        adherence & recovery insight from real data
-      ├─ ♿ Accessibility    adapts tone/format to the patient's needs
-      └─ 🥽 Rehabilitation   VR physiotherapy guidance, session-aware
-      │
-      ▼
-   One combined reply ──► saved to conversation memory
-```
-
-**Design decisions:**
-- **Safety-first.** Every message is screened before anything else. A keyword
-  fail-safe (chest pain, severe bleeding, suicidal ideation, etc.) catches
-  critical phrases with **zero API calls**, even if Gemini is offline, and
-  notifies the patient's Primary Carer.
-- **Single-call orchestration.** The free Gemini tier allows only 5
-  requests/minute. By default (`SINGLE_CALL_MODE=true`), one Gemini call does
-  safety + agent routing + the reply + structured actions (booking an
-  appointment, logging a symptom) per message. A full multi-agent fan-out
-  pipeline exists behind `SINGLE_CALL_MODE=false` for a paid/higher-quota key.
-- **Real side-effects, not just talk.** Operations books appointments,
-  Engagement logs symptoms, Rehab logs VR sessions, Analytics reads actual
-  adherence numbers — the AI can act, not just answer.
+- The **visit planner** uses record tools without requiring AI credits.
+- **Patient decisions** apply to individual previews. Confirmation rechecks
+  the visit and permissions, applies the change and records the outcome.
+- **Emergency notifications** are an exception. A phrase match can immediately
+  notify eligible demo carers. The app cannot dispatch emergency services.
+- **Model budget** is controlled by the legacy flag `SINGLE_CALL_MODE`.
+  True keeps initial observations local. False permits up to four parallel
+  model suggestions for additional read tools. Both modes have an eight-round
+  limit per provider for the main agent.
 - **Image analysis.** A patient can attach a photo (rash, wound, medication
   label, printed test result) in chat. Gemini's multimodal vision analyzes it
   under strict guardrails: no definitive diagnosis, flags likely emergencies,
@@ -721,7 +695,7 @@ backend/
     gemini_client.py   generate / generate_json / analyze_image (multimodal)
     prompts.py         System prompts incl. safety & vision guardrails
     memory.py          Conversation history helpers
-  agents/             orchestrator + safety + vision + 6 specialists
+  agents/             orchestrator + safety + vision + 8 domain specialists
   services/           medication / appointment / patient / notification / rehab / risk-triage / escalation logic
   api/                chat (text+image), patient, caregiver, doctor, appointment,
                        analytics, rehab, care, labs, body-map, monitoring
@@ -935,15 +909,13 @@ the repo, update `base` in `frontend/vite.config.js` to match.
 
 ## 8. Notes & known limitations
 
-- Auth issues JWTs but routes aren't yet protected by a dependency — add a
-  `require_user` dependency before handling real patient data in production.
+- This remains a synthetic-data prototype. Review access policies, emergency
+  handling, clinical content, privacy and external integrations before real use.
 - `bcrypt` is pinned to 4.2.1 because passlib 1.7.4 breaks on bcrypt 5.x.
 - Voice and face-control features use browser APIs (Web Speech API, MediaPipe
   WASM) — best in Chrome/Edge/Safari with a webcam and microphone.
-- **Free Gemini tier = 5 requests/min.** `SINGLE_CALL_MODE=true` (default)
-  collapses the pipeline into one Gemini call per message so the free tier
-  works; set it to `false` for the full fan-out pipeline on a paid key. The
-  emergency safety net runs offline (zero API calls) regardless.
+- Provider quotas can interrupt free-text answers. Prepare a visit using
+  the record checks if a model is unavailable.
 - The DB is SQLite and **ephemeral on Render** — it resets and re-seeds on
   every redeploy. Swap in Postgres for persistence.
 - Several dashboard tiles are intentionally clearly-labeled placeholders or

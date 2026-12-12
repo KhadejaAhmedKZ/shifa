@@ -2,9 +2,8 @@
 from __future__ import annotations
 
 from backend.agents.base import AgentContext, AgentResult, BaseAgent
-from backend.ai.llm import ai
 from backend.ai.prompts import ANALYTICS_AGENT
-from backend.services import appointment_service, medication_service, patient_service
+from backend.services import checkin_service, patient_service
 
 
 class AnalyticsAgent(BaseAgent):
@@ -12,39 +11,17 @@ class AnalyticsAgent(BaseAgent):
     system_prompt = ANALYTICS_AGENT
     temperature = 0.2
 
-    async def run(self, ctx: AgentContext) -> AgentResult:
-        stats = self.compute_stats(ctx)
-        prompt = (
-            f"Patient profile: {ctx.patient_summary or 'unknown'}\n"
-            f"Data snapshot:\n{_format_stats(stats)}\n\n"
-            f"Message: {ctx.message}\n\n"
-            "Give a short, encouraging insight grounded ONLY in the numbers above."
-        )
-        content = await ai.generate(
-            prompt, system_instruction=self.system_prompt, temperature=self.temperature
-        )
-        return AgentResult(agent=self.name, content=content, data=stats)
-
-    def compute_stats(self, ctx: AgentContext) -> dict:
-        if not ctx.patient:
-            return {}
-        pid = ctx.patient.id
-        symptoms = patient_service.recent_symptoms(ctx.db, pid, limit=10)
-        pain_points = [s.pain_level for s in symptoms if s.pain_level is not None]
-        return {
-            "adherence_rate": medication_service.adherence_rate(ctx.db, pid),
-            "active_medications": len(medication_service.list_medications(ctx.db, pid)),
-            "upcoming_appointments": len(
-                appointment_service.list_appointments(ctx.db, pid, upcoming_only=True)
-            ),
-            "recent_symptom_count": len(symptoms),
-            "avg_recent_pain": (
-                round(sum(pain_points) / len(pain_points), 1) if pain_points else None
-            ),
-        }
-
-
-def _format_stats(stats: dict) -> str:
-    if not stats:
-        return "(no data available)"
-    return "\n".join(f"- {k.replace('_', ' ')}: {v}" for k, v in stats.items())
+    def inspect(self, ctx: AgentContext) -> AgentResult:
+        rows = patient_service.recent_symptoms(ctx.db, ctx.patient.id, limit=10)
+        scores = [s.pain_level for s in rows if s.pain_level is not None]
+        checkins = list(reversed(checkin_service.list_checkins(ctx.db, ctx.patient.id, limit=30)))
+        alerts = [a.get("message_en") for a in checkin_service.analyse(checkins).get("alerts", [])
+                  if a.get("concerning")] if checkins else []
+        data = {"checkins": len(checkins), "wellness_alerts": alerts, "pain_samples": len(scores)}
+        if len(scores) >= 6:
+            before, recent = round(sum(scores[3:6])/3, 1), round(sum(scores[:3])/3, 1)
+            data.update(previous_three_mean=before, latest_three_mean=recent)
+            detail = f"Average pain · previous 3 logs {before}/10 → latest 3 logs {recent}/10"
+        else:
+            detail = "Fewer than 6 pain ratings to compare"
+        return AgentResult(self.name, detail, data=data)

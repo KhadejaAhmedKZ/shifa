@@ -1,10 +1,10 @@
 """Safety Agent — pre-screens every message and can halt the normal workflow."""
 from __future__ import annotations
 
-from backend.agents.base import AgentContext, AgentResult, BaseAgent
-from backend.ai.llm import ai
+import re
+
+from backend.agents.base import AgentResult, BaseAgent
 from backend.ai.prompts import SAFETY_AGENT
-from backend.services import notification_service
 
 
 class SafetyAgent(BaseAgent):
@@ -12,51 +12,10 @@ class SafetyAgent(BaseAgent):
     system_prompt = SAFETY_AGENT
     temperature = 0.0
 
-    async def screen(self, ctx: AgentContext) -> AgentResult:
-        """Return an AgentResult where ``data`` holds the structured screening."""
-        prompt = (
-            f"Patient profile: {ctx.patient_summary or 'unknown'}\n"
-            f"Message to screen: {ctx.message}"
-        )
-        result = await ai.generate_json(
-            prompt, system_instruction=self.system_prompt, temperature=0.0
-        )
-
-        emergency = bool(result.get("emergency"))
-        severity = result.get("severity", "none")
-        guidance = result.get("guidance", "")
-        reason = result.get("reason", "")
-
-        # Fail-safe keyword net in case the model is offline or misses it.
-        if not emergency and _looks_critical(ctx.message):
-            emergency = True
-            severity = "high"
-            guidance = guidance or (
-                "This may be a medical emergency. Please contact your local "
-                "emergency number or go to the nearest emergency department now."
-            )
-
-        # If there's a real emergency, alert any caregivers with the 'safety' scope.
-        if emergency and ctx.patient:
-            notification_service.notify_caregivers(
-                ctx.db,
-                patient_id=ctx.patient.id,
-                title="⚠️ Urgent: possible emergency reported",
-                body=f"{ctx.patient.name} reported: “{ctx.message}”. Reason: {reason}",
-                scope="safety",
-            )
-
-        content = (
-            guidance
-            if emergency
-            else "No safety concerns detected."
-        )
-        return AgentResult(
-            agent=self.name,
-            content=content,
-            urgent=emergency,
-            data={"severity": severity, "reason": reason, "emergency": emergency},
-        )
+    def inspect(self, ctx):
+        urgent = _looks_critical(ctx.message)
+        return AgentResult(self.name, "Urgent language detected" if urgent else "Emergency phrase check complete",
+                           urgent=urgent, data={"urgent_phrase": urgent})
 
 
 _CRITICAL_KEYWORDS = (
@@ -96,10 +55,17 @@ _CRITICAL_KEYWORDS = (
     "call an ambulance",
     "call 911",
     "call 999",
-    "call 112",
+    "call 112", "call 998", "ألم في صدري", "ألم في الصدر", "الم في صدري", "ما اقدر اتنفس",
+    "لا أستطيع التنفس", "سینے میں درد", "سانس نہیں آ رہی",
 )
 
 
 def _looks_critical(message: str) -> bool:
-    low = message.lower()
+    low = message.lower().strip().replace("’", "'")
+    # A short educational topic alone is not an incident report.
+    if re.fullmatch(
+        r"(?:(?:what (?:is|are)|explain|define) )?(?:the )?(?:(?:warning )?(?:signs|symptoms) of )?"
+        r"(?:(?:a|an) )?(?:serious )?(?:stroke|heart attack|seizure|allergic reaction)(?: signs| symptoms)?[?.]?", low
+    ) and low.startswith(("what ", "explain ", "define ", "stroke signs", "stroke symptoms")):
+        return False
     return any(k in low for k in _CRITICAL_KEYWORDS)

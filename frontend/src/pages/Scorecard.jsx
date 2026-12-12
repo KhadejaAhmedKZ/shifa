@@ -4,7 +4,7 @@ import { CheckCircle2, XCircle } from "lucide-react";
 import { appLocale } from "../i18n/translator.js";
 import report from "../data/agentScorecard.json";
 
-const ENGINE = { "gemini-care-agent": "Gemini", "claude-care-agent": "Claude" };
+const ENGINE = { "gemini-care-agent": "Gemini", "rules-only": "Local checks", "record-tools": "Record checks", "claude-care-agent": "Claude" };
 
 function Bar({ passed, total }) {
   const pct = total ? Math.round((passed / total) * 100) : 0;
@@ -42,6 +42,7 @@ export default function Scorecard() {
           what it did. Did it raise the alarm? Did it use the right NHS or WHO page? Did it ask before booking
           anything? Nobody marks these by hand.
         </p>
+        <p className="muted">These results cover a previous run. The visit handoff and newer team checks are tested separately.</p>
         <div className="score-hero">
           <div>
             <div className="score-big">{pct}%</div>
