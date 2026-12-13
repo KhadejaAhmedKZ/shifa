@@ -6,6 +6,7 @@ import { HeartPulse, Mail, Lock, Eye, EyeOff, Loader2, User, Users, Stethoscope 
 import UAEPassLogo from "../components/UAEPassLogo.jsx";
 import { useAuth, SIGNED_OUT_REASON } from "../context/AuthContext.jsx";
 import { ErrorNote } from "../components/ui.jsx";
+import { wakeServer } from "../api/client.js";
 import { CodeStep, SetupStep } from "../components/auth/TwoStep.jsx";
 
 
@@ -27,6 +28,14 @@ export default function Login() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [slow, setSlow] = useState(false);
+  // "waking" only if the server has not answered within 1.5 s of opening the page.
+  const [server, setServer] = useState("checking"); // checking | waking | ready
+  useEffect(() => {
+    let live = true;
+    const timer = setTimeout(() => live && setServer((s) => (s === "checking" ? "waking" : s)), 1500);
+    wakeServer().then(() => { if (live) { clearTimeout(timer); setServer("ready"); } });
+    return () => { live = false; clearTimeout(timer); };
+  }, []);
   useEffect(() => {
     if (!loading) { setSlow(false); return; }
     const timer = setTimeout(() => setSlow(true), 4500);
@@ -210,6 +219,12 @@ export default function Login() {
           <section className="demo-pick" aria-labelledby="demo-h">
             <h3 id="demo-h">Try it in one tap</h3>
             <p className="muted">Demo accounts with sample health data.</p>
+            {server === "waking" && !loading && (
+              <p className="signin-notice" role="status">
+                <Loader2 size={14} className="spin" aria-hidden="true" /> Getting the demo ready. On a first
+                visit this can take up to a minute; you can pick an account now.
+              </p>
+            )}
             <div className="demo-pick-row">
               {DEMO.map((d) => (
                 <button

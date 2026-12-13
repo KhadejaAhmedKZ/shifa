@@ -4,6 +4,19 @@
 const BASE = import.meta.env.VITE_API_URL || "/api";
 export const API_BASE = BASE;
 
+// Free hosting puts the backend to sleep when idle, and waking it takes ~40 s.
+// Start waking it the moment the site opens, so it is ready by the time someone
+// taps a demo account. Resolves true once the server answers (never rejects).
+let wakePromise = null;
+export function wakeServer() {
+  if (!wakePromise) {
+    wakePromise = fetch(`${BASE}/`, { method: "GET", credentials: "omit", cache: "no-store" })
+      .then((r) => r.ok)
+      .catch(() => false);
+  }
+  return wakePromise;
+}
+
 // Current UI language — the backend uses it to answer AI questions in that language.
 const uiLang = () => (typeof document !== "undefined" && document.documentElement.lang) || "en";
 

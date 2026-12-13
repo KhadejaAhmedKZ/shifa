@@ -10,6 +10,7 @@ import { AccessibilityProvider } from "./context/AccessibilityContext.jsx";
 import { ThemeProvider } from "./context/ThemeContext.jsx";
 import { ToastProvider } from "./context/ToastContext.jsx";
 import { LanguageProvider } from "./context/LanguageContext.jsx";
+import { wakeServer } from "./api/client.js";
 import "./styles/tokens.css";
 import "./styles/theme.css";
 import "./styles/layout.css";
@@ -17,6 +18,8 @@ import "./styles/components.css";
 import "./styles/pages.css";
 import "./styles/facecontrol.css";
 import "./styles/minimal.css";
+
+wakeServer();
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
