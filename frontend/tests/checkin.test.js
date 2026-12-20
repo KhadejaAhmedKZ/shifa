@@ -95,11 +95,11 @@ test("payload never contains blood pressure and drops shaky secondary vitals", (
       heart_rate: { value: 72, confidence: 0.9 },
       respiratory_rate: { value: 22, confidence: 0.2 },
     } }, 25),
-  ]);
+  ], { source: "pos-fallback" });
   const p = toCheckinPayload(s);
   assert.equal(p.heart_rate, 72);
   assert.equal(p.respiratory_rate, null);
-  assert.equal(p.source, "vitallens");
+  assert.equal(p.source, "pos-fallback");
   assert.ok(!Object.keys(p).some((k) => /pressure|bp|systolic|diastolic/i.test(k)));
 });
 

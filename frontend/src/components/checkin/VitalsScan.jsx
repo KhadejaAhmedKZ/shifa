@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Camera, RotateCcw, Sun, Hand, ScanFace, ShieldCheck } from "lucide-react";
 import { api, API_BASE } from "../../api/client.js";
-import { SCAN_SECONDS, RETRY_CONFIDENCE, liveReading, readSample, summariseScan } from "../../lib/vitalsSummary.js";
-import { estimatePulse, skinBox, skinColour } from "../../lib/pulse.js";
+import { SCAN_SECONDS, readSample, summariseScan } from "../../lib/vitalsSummary.js";
 import Glyph from "../Glyph.jsx";
 
 // If VitalLens hasn't produced a heart rate by this many seconds, we assume
 // the API is unreachable and switch to the open-source on-device method.
-const API_WATCHDOG_SEC = 16;
+const API_WATCHDOG_SEC = 12;
 
 const pct = (c) => (c == null ? "—" : `${Math.min(98, Math.round(c * 100))}%`);
 
@@ -34,12 +33,11 @@ export function VitalTile({ label, unit, metric, t, emptyText }) {
 /**
  * 30-second camera vitals scan.
  * Primary: VitalLens API through our backend proxy (the key never reaches the browser).
- * Every scan is also measured on the device (lib/pulse.js): that double-checks VitalLens, and
- * is the reading we use when the key is missing or the API fails.
+ * Fallback: VitalLens' open-source on-device POS method when the key is missing or the API fails.
  */
 export default function VitalsScan({ t, onDone, onSkip }) {
   const videoRef = useRef(null);
-  const run = useRef({ vl: null, stream: null, timer: null, samples: [], started: 0, method: "", gotHr: false, face: false, box: null, frames: [], frameId: 0 });
+  const run = useRef({ vl: null, stream: null, timer: null, samples: [], started: 0, method: "", gotHr: false, face: false });
   const [phase, setPhase] = useState("idle"); // idle | preparing | scanning | result | retry | error
   const [left, setLeft] = useState(SCAN_SECONDS);
   const [face, setFace] = useState(false);
@@ -52,7 +50,6 @@ export default function VitalsScan({ t, onDone, onSkip }) {
     const r = run.current;
     clearInterval(r.timer);
     r.timer = null;
-    cancelAnimationFrame(r.frameId);
     try { r.vl?.stopVideoStream(); } catch { /* ignore */ }
     try { await r.vl?.close(); } catch { /* ignore */ }
     r.vl = null;
@@ -75,13 +72,11 @@ export default function VitalsScan({ t, onDone, onSkip }) {
     const vl = new VitalLens(options);
     vl.addEventListener("vitals", (result) => {
       const sample = readSample(result, (performance.now() - r.started) / 1000);
-      // The library's own fallback always claims full confidence, so it is not used.
-      if (method === "pos") return;
       if (sample.heart_rate) r.gotHr = true;
       r.samples.push(sample);
-      setLive(liveReading(r.samples));
+      setLive(sample);
     });
-    vl.addEventListener("faceDetected", (f) => { r.face = !!f; r.box = f?.coordinates || null; setFace(!!f); });
+    vl.addEventListener("faceDetected", (f) => { r.face = !!f; setFace(!!f); });
     vl.addEventListener("status", (s) => {
       if (s?.stage === "startFailed" || s?.stage === "detectorFailed") r.failed = true;
     });
@@ -90,42 +85,9 @@ export default function VitalsScan({ t, onDone, onSkip }) {
     r.vl = vl;
     r.method = method;
     r.samples = [];
-    r.frames = [];
     r.gotHr = false;
     r.failed = false;
     r.started = performance.now();
-  }
-
-  // Reads the skin colour of every new video frame. Only three averages are kept;
-  // the pictures themselves never leave this function.
-  function watchSkin() {
-    const r = run.current;
-    const canvas = document.createElement("canvas");
-    const ctx = canvas.getContext("2d", { willReadFrequently: true });
-    let last = -1, box = null, lastLive = 0;
-    const step = () => {
-      r.frameId = requestAnimationFrame(step);
-      const video = videoRef.current;
-      if (!video?.videoWidth || video.currentTime === last || !r.box) return;
-      last = video.currentTime;
-      const want = skinBox(r.box);
-      // Glide to the new face position: a sudden jump would look like a heartbeat.
-      box = box && Math.abs(box.x - want.x) < want.w ? Object.fromEntries(Object.keys(want).map((k) => [k, box[k] + (want[k] - box[k]) * 0.1])) : want;
-      const w = Math.min(160, Math.round(box.w)), h = Math.min(160, Math.round(box.h));
-      if (w < 20 || h < 20) return;
-      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-      ctx.drawImage(video, box.x, box.y, box.w, box.h, 0, 0, w, h);
-      const c = skinColour(ctx.getImageData(0, 0, w, h).data);
-      const now = performance.now();
-      if (c) r.frames.push({ t: now / 1000, ...c });
-      if (r.method === "pos" && now - lastLive > 2000) {
-        lastLive = now;
-        const p = estimatePulse(r.frames);
-        setLive(p && p.confidence >= RETRY_CONFIDENCE ? { heart_rate: p } : null);
-      }
-    };
-    cancelAnimationFrame(r.frameId);
-    r.frameId = requestAnimationFrame(step);
   }
 
   async function switchToFallback() {
@@ -145,7 +107,7 @@ export default function VitalsScan({ t, onDone, onSkip }) {
     let gotCamera = false;
     try {
       r.stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } }, audio: false,
+        video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false,
       });
       gotCamera = true;
       videoRef.current.srcObject = r.stream;
@@ -161,7 +123,6 @@ export default function VitalsScan({ t, onDone, onSkip }) {
         await switchToFallback();
       }
 
-      watchSkin();
       setLeft(SCAN_SECONDS);
       setPhase("scanning");
       r.timer = setInterval(async () => {
@@ -190,7 +151,7 @@ export default function VitalsScan({ t, onDone, onSkip }) {
 
   async function finish() {
     const r = run.current;
-    const result = summariseScan(r.samples, { source: r.method === "vitallens" ? "vitallens" : "pos-fallback", pulse: estimatePulse(r.frames) });
+    const result = summariseScan(r.samples, { source: r.method === "vitallens" ? "vitallens" : "pos-fallback" });
     await teardown();
     setSummary(result);
     setPhase(result.ok ? "result" : "retry");
@@ -278,7 +239,7 @@ export default function VitalsScan({ t, onDone, onSkip }) {
             ) : (
               <>
                 <p style={{ marginTop: 0 }}>
-                  {summary.reason === "disagree" ? t("disagree") : <>{t("lowBody")} <span className="badge red">{t("confidence")} {pct(summary.heart_rate?.confidence)}</span></>}
+                  {t("lowBody")} <span className="badge red">{t("confidence")} {pct(summary.heart_rate?.confidence)}</span>
                 </p>
                 <ul className="checkin-tips">
                   <li><Sun size={16} /> {t("tipLight")}</li>
