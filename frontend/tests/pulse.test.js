@@ -94,3 +94,17 @@ test("the live number waits until readings settle", () => {
   assert.equal(liveReading(api([181, 150, 114])), null);
   assert.equal(liveReading(api([181, 114, 113, 115])).heart_rate.value, 115);
 });
+test("a pulse that calms down during the scan is followed", () => {
+  const r = rng(5), frames = []; let phase = 0;
+  for (let t = 0; t < 30; t += 1 / 30) {
+    phase += (2 * Math.PI * (100 - t * 0.6)) / 60 / 30;
+    const p = 0.003 * Math.sin(phase);
+    frames.push({ t, r: 200 * (1 + 0.3 * p + 0.0015 * gauss(r)), g: 155 * (1 + p + 0.0015 * gauss(r)), b: 140 * (1 + 0.5 * p + 0.0015 * gauss(r)) });
+  }
+  const { line, value } = estimatePulse(frames);
+  near(value, 90, 4); assert.ok(line[0] > line[line.length - 1] + 5);
+});
+test("VitalLens wandering 41 to 64 to 60 (a real scan) does not beat a clear own reading", () => {
+  const s = summariseScan(api([41, 42, 41, 43, 59, 62, 64, 62, 60, 59], 0.9), { pulse: estimatePulse(scan(88)) });
+  near(s.heart_rate.value, 88); assert.equal(s.ignored, true); assert.equal(s.unconfirmed, false);
+});

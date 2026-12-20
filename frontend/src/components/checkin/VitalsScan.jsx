@@ -76,7 +76,6 @@ export default function VitalsScan({ t, onDone, onSkip }) {
       // A lost face also sends an (empty) result, which is not an answer.
       if (sample.heart_rate || result?.waveforms?.ppg_waveform?.data?.length) r.answered = true;
       r.samples.push(sample);
-      setLive(liveReading(r.samples));
     });
     vl.addEventListener("faceDetected", (f) => {
       r.face = !!f;
@@ -120,10 +119,10 @@ export default function VitalsScan({ t, onDone, onSkip }) {
       const c = skinColour(ctx.getImageData(0, 0, w, h).data);
       const now = performance.now();
       if (c) r.frames.push({ t: now / 1000, ...c });
-      if ((r.method === "pos" || !r.answered) && now - lastLive > 2000) {
+      if (now - lastLive > 2000) {
         lastLive = now;
-        const p = estimatePulse(r.frames);
-        setLive(p && p.confidence >= 0.4 ? { heart_rate: p } : null);
+        const reading = liveReading(r.samples, estimatePulse(r.frames));
+        setLive(reading && { ...reading, respiratory_rate: r.samples[r.samples.length - 1]?.respiratory_rate });
       }
     };
     cancelAnimationFrame(r.frameId);
@@ -313,7 +312,7 @@ export default function VitalsScan({ t, onDone, onSkip }) {
               <VitalTile t={t} label={t("hrv")} unit={t("ms")} metric={summary.hrv_sdnn} emptyText={t("hrvUnavailable")} />
             </div>
             {summary.unconfirmed && <div className="card checkin-note"><Glyph name="info" /> {t("unconfirmed")}</div>}
-            {summary.source === "pos-fallback" && <div className="card checkin-note"><Glyph name="info" /> {t("fallbackNote")}</div>}
+            {summary.source === "pos-fallback" && <div className="card checkin-note"><Glyph name="info" /> {t(summary.ignored ? "ignoredNote" : "fallbackNote")}</div>}
             {summary.source === "demo" && <div className="card checkin-note"><Glyph name="lab" /> {t("simulated")}</div>}
             <div className="checkin-disclaimer"><ShieldCheck size={15} /> {t("disclaimer")}</div>
             <div className="row" style={{ gap: 10, flexWrap: "wrap" }}>

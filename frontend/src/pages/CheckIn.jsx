@@ -131,7 +131,7 @@ export default function CheckIn() {
                   </div>
                 )}
                 {vitals?.source === "demo" && <p className="muted" style={{ fontSize: ".8rem", marginBottom: 0 }}><Glyph name="lab" /> {t("simulated")}</p>}
-                {vitals?.source === "pos-fallback" && <p className="muted" style={{ fontSize: ".8rem", marginBottom: 0 }}><Glyph name="info" /> {t("fallbackNote")}</p>}
+                {vitals?.source === "pos-fallback" && <p className="muted" style={{ fontSize: ".8rem", marginBottom: 0 }}><Glyph name="info" /> {t(vitals.ignored ? "ignoredNote" : "fallbackNote")}</p>}
                 <div className="checkin-disclaimer"><ShieldCheck size={15} /> {t("disclaimer")}</div>
               </div>
 

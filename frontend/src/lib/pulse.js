@@ -16,22 +16,30 @@ export const median = (xs) => {
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 };
 
-// Camera frames arrive unevenly; put them on an even 30-per-second grid.
+// Cameras adjust their brightness for the first few seconds; skip that part.
+const WARM_UP_SECONDS = 3;
+
+// Put the frames on an even 30-per-second grid. Faster cameras give several
+// frames per step: averaging them lowers the noise.
 function resample(frames) {
-  const out = { r: [], g: [], b: [] };
-  const end = frames[frames.length - 1].t;
+  const t0 = frames[0].t, n = Math.floor((frames[frames.length - 1].t - t0) * FPS);
+  const out = { r: new Array(n), g: new Array(n), b: new Array(n) };
   let j = 0;
-  for (let t = frames[0].t; t <= end; t += 1 / FPS) {
-    while (j < frames.length - 2 && frames[j + 1].t < t) j++;
-    const a = frames[j], b = frames[j + 1], k = clamp01((t - a.t) / (b.t - a.t || 1));
-    for (const c of ["r", "g", "b"]) out[c].push(a[c] + (b[c] - a[c]) * k);
+  for (let i = 0; i < n; i++) {
+    const from = t0 + i / FPS, to = from + 1 / FPS;
+    let r = 0, g = 0, b = 0, c = 0;
+    while (j < frames.length && frames[j].t < to) { const f = frames[j++]; r += f.r; g += f.g; b += f.b; c++; }
+    if (c) { out.r[i] = r / c; out.g[i] = g / c; out.b[i] = b / c; continue; }
+    const a = frames[Math.max(0, j - 1)], z = frames[Math.min(j, frames.length - 1)];
+    const k = clamp01((from + 0.5 / FPS - a.t) / (z.t - a.t || 1));
+    for (const ch of ["r", "g", "b"]) out[ch][i] = a[ch] + (z[ch] - a[ch]) * k;
   }
   return out;
 }
 
 // POS: combine the colour channels so that light and movement cancel out.
 function pulseWave({ r, g, b }) {
-  const n = r.length, w = Math.round(1.6 * FPS), out = new Array(n).fill(0);
+  const n = r.length, w = Math.round(2.5 * FPS), out = new Array(n).fill(0);
   for (let s = 0; s + w <= n; s++) {
     const R = r.slice(s, s + w), G = g.slice(s, s + w), B = b.slice(s, s + w);
     const mr = mean(R) || 1, mg = mean(G) || 1, mb = mean(B) || 1;
@@ -64,30 +72,57 @@ function spectrum(x) {
   const total = p.reduce((a, b) => a + b, 0) || 1;
   return p.map((v) => v / total);
 }
-const peak = (p) => BINS[p.indexOf(Math.max(...p))];
 const share = (p, bpm, width) => p.reduce((a, v, i) => a + (Math.abs(BINS[i] - bpm) <= width ? v : 0), 0);
+
+// A pulse changes gradually, noise jumps about. Find the heart-rate line through
+// all parts of the scan that is strongest while moving smoothly (Viterbi).
+const MAX_STEP = 10 / STEP; // at most 10 bpm between parts that are 2.5 s apart
+function follow(parts) {
+  const rel = parts.map((p) => { const m = Math.max(...p) || 1; return p.map((v) => v / m); });
+  let score = rel[0];
+  const back = [];
+  for (let k = 1; k < rel.length; k++) {
+    const from = [], next = [];
+    for (let i = 0; i < BINS.length; i++) {
+      let best = -1, at = i;
+      for (let q = Math.max(0, i - MAX_STEP); q <= Math.min(BINS.length - 1, i + MAX_STEP); q++) {
+        const v = score[q] - 0.01 * Math.abs(q - i);
+        if (v > best) { best = v; at = q; }
+      }
+      from.push(at); next.push(best + rel[k][i]);
+    }
+    back.push(from); score = next;
+  }
+  let i = score.indexOf(Math.max(...score));
+  const line = [i];
+  for (let k = back.length - 1; k >= 0; k--) line.unshift(i = back[k][i]);
+  // 1 = the line is the strongest rhythm in every part of the scan.
+  return { line: line.map((b) => BINS[b]), strength: mean(line.map((b, k) => rel[k][b])) };
+}
 
 /**
  * @param frames [{t (seconds), r, g, b}] average skin colour of each video frame
- * @returns null when there is too little data, else {value, confidence, wave, fps}
+ * @returns null when there is too little data, else {value, confidence, line, wave, fps}
  */
-export function estimatePulse(frames) {
-  if (frames.length < 2 || frames[frames.length - 1].t - frames[0].t < PULSE_MIN_SECONDS) return null;
-  if (frames.length / (frames[frames.length - 1].t - frames[0].t) < 5) return null; // too few pictures per second
+export function estimatePulse(all) {
+  const frames = all.length ? all.filter((f) => f.t >= all[0].t + WARM_UP_SECONDS) : [];
+  const seconds = frames.length < 2 ? 0 : frames[frames.length - 1].t - frames[0].t;
+  if (seconds < PULSE_MIN_SECONDS || frames.length / seconds < 5) return null;
   const wave = pulseWave(resample(frames));
   const parts = [];
   for (let s = 0; s + SEGMENT <= wave.length; s += HOP) parts.push(spectrum(wave.slice(s, s + SEGMENT)));
   if (!parts.length) return null;
-  const average = BINS.map((_, i) => mean(parts.map((p) => p[i])));
-  const top = peak(average);
-  const agreeing = parts.map(peak).filter((b) => Math.abs(b - top) <= 7);
-  const value = agreeing.length ? median(agreeing) : top;
-  // Clear pulse: most of the energy sits at one rate (and its echo at double the
-  // rate), and every part of the scan finds that same rate.
-  const clarity = share(average, top, 8) + (2 * top <= MAX_BPM ? share(average, 2 * top, 8) : 0);
-  const steady = agreeing.length / parts.length;
-  const confidence = MAX_LOCAL_CONFIDENCE * Math.sqrt(clamp01((clarity - 0.25) / 0.3) * clamp01((steady - 0.35) / 0.5));
-  return { value, confidence, wave, fps: FPS };
+  const { line, strength } = follow(parts);
+  const clarity = mean(parts.map((p, k) => share(p, line[k], 6) + (2 * line[k] <= MAX_BPM ? share(p, 2 * line[k], 6) : 0)));
+  return { value: median(line), confidence: confidenceOf(strength, clarity, line.length), strength, clarity, line, wave, fps: FPS };
+}
+
+// Set from simulated scans with and without a pulse (tests/pulse.test.js).
+function confidenceOf(strength, clarity, parts) {
+  if (parts < 3) return 0.2;
+  const c = Math.sqrt(clamp01((strength - 0.6) / 0.35) * clamp01((clarity - 0.12) / 0.3));
+  // Middling scans were right less often than this score suggests, so mark them down.
+  return MAX_LOCAL_CONFIDENCE * (c < 0.95 ? c * 0.85 : 1);
 }
 
 /**

@@ -35,6 +35,7 @@ const S = {
     engineApi: "VitalLens API",
     engineFallback: "Open-source on-device estimate (heart rate only)",
     fallbackNote: "VitalLens was unavailable, so we used the open-source on-device method. It estimates heart rate only.",
+    ignoredNote: "VitalLens' readings jumped around, so this number comes from our own on-device check. It estimates heart rate only.",
     simulate: "No camera? Use a simulated reading (demo only)",
     simulated: "Simulated reading — demo only",
     // movement
@@ -127,6 +128,7 @@ const S = {
     engineApi: "VitalLens API",
     engineFallback: "تقدير مفتوح المصدر على الجهاز (نبض القلب فقط)",
     fallbackNote: "خدمة VitalLens غير متاحة، فاستخدمنا الطريقة المفتوحة المصدر على الجهاز. تقدّر نبض القلب فقط.",
+    ignoredNote: "كانت قراءات VitalLens متقلبة، لذلك يأتي هذا الرقم من فحصنا على الجهاز. يقدّر نبض القلب فقط.",
     simulate: "لا توجد كاميرا؟ استخدم قراءة تجريبية (للعرض فقط)",
     simulated: "قراءة تجريبية — للعرض فقط",
     moveTitle: "فحص الجلسة والحركة",

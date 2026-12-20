@@ -117,6 +117,12 @@ const agrees = (pulse, hr) => Math.abs(pulse.value - hr.value) <= MAX_DISAGREEME
 // baselines and alerts.
 export const UNCONFIRMED_CONFIDENCE = 0.55;
 
+const MAX_WANDER = 15;
+function erratic(samples) {
+  const v = samples.filter((s) => s.heart_rate && s.t >= 8).map((s) => s.heart_rate.value);
+  return v.length >= 4 && Math.max(...v) - Math.min(...v) > MAX_WANDER;
+}
+
 /**
  * Summarise a finished scan. Whenever a face was measured there is a number;
  * its confidence says how far to trust it, and `unconfirmed` adds a warning.
@@ -126,8 +132,11 @@ export const UNCONFIRMED_CONFIDENCE = 0.55;
  *   reason: null | "no_face"
  */
 export function summariseScan(samples, { source = "vitallens", pulse } = {}) {
-  const theirs = fmt(settle(samples, "heart_rate"));
+  const settled = fmt(settle(samples, "heart_rate"));
   const ours = pulse ? fmt(pulse) : null;
+  // VitalLens can jump between numbers and still claim 96%. A heart does not.
+  const ignored = !!settled && ours?.confidence >= PULSE_CONFIDENCE && erratic(samples) && !agrees(ours, settled);
+  const theirs = ignored ? null : settled;
   const none = { respiratory_rate: null, hrv_sdnn: null };
   if (!theirs && !ours) return { heart_rate: null, ...none, source, ok: false, reason: "no_face", unconfirmed: false };
 
@@ -139,7 +148,7 @@ export function summariseScan(samples, { source = "vitallens", pulse } = {}) {
   }
   if (!theirs) {
     const sure = ours.confidence >= PULSE_CONFIDENCE;
-    return { heart_rate: ours, ...none, hrv_sdnn: sure ? fmt(hrvFromWaveform(pulse.wave, pulse.fps)) : null, source: "pos-fallback", ok: true, reason: null, unconfirmed: !sure };
+    return { heart_rate: ours, ...none, hrv_sdnn: sure ? fmt(hrvFromWaveform(pulse.wave, pulse.fps)) : null, source: "pos-fallback", ok: true, reason: null, unconfirmed: !sure, ignored };
   }
   // They differ, or ours is unclear: use the better supported one, marked unsure.
   const useOurs = ours && (ours.confidence >= RETRY_CONFIDENCE || ours.confidence > (theirs.confidence ?? 0));
@@ -147,8 +156,9 @@ export function summariseScan(samples, { source = "vitallens", pulse } = {}) {
   return { heart_rate: { ...pick, confidence: Math.min(pick.confidence ?? 0, UNCONFIRMED_CONFIDENCE) }, ...none, source, ok: true, reason: null, unconfirmed: true };
 }
 
-/** The number to show while scanning: the latest one, once three in a row agree. */
-export function liveReading(samples) {
+/** The number to show while scanning: ours once it is clear, else VitalLens once three in a row agree. */
+export function liveReading(samples, pulse) {
+  if (pulse?.confidence >= PULSE_CONFIDENCE) return { heart_rate: pulse };
   const last = samples.filter((s) => s.heart_rate).slice(-3);
   const v = last.map((s) => s.heart_rate.value);
   const settled = last.length === 3 && Math.max(...v) - Math.min(...v) <= 8 && last[2].t >= 8 && last[2].heart_rate.confidence >= RETRY_CONFIDENCE;
