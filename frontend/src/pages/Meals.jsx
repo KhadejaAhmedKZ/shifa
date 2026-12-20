@@ -7,6 +7,8 @@ import { api } from "../api/client.js";
 import Markdown from "../components/Markdown.jsx";
 import { EmptyState, ErrorNote } from "../components/ui.jsx";
 import { SkeletonList } from "../components/Skeleton.jsx";
+import Glyph from "../components/Glyph.jsx";
+import Panes, { Paged } from "../components/Panes.jsx";
 
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 const isToday = (iso) => new Date(iso).toDateString() === new Date().toDateString();
@@ -77,7 +79,7 @@ export default function Meals() {
 
       <ErrorNote message={error} />
 
-      <div className="grid cols-2">
+      <Panes side labels={["Log a meal", "Meal log"]}>
         {/* Log a meal */}
         <div className="card">
           <h3 className="card-title">Log a meal</h3>
@@ -102,14 +104,14 @@ export default function Meals() {
             )}
             <div className="row wrap" style={{ gap: 10, marginTop: 12 }}>
               <input type="file" accept="image/*" ref={fileRef} style={{ display: "none" }} onChange={pickImage} />
-              <button type="button" className="btn secondary" onClick={() => fileRef.current?.click()}>📷 Add photo</button>
+              <button type="button" className="btn secondary" onClick={() => fileRef.current?.click()}><Glyph name="camera" /> Add photo</button>
               {pending ? (
                 <button type="button" className="btn" onClick={submitImage} disabled={saving}>
-                  {saving ? "Analyzing…" : "🍽️ Analyze photo"}
+                  {saving ? "Analyzing…" : <><Glyph name="utensils" /> Analyze photo</>}
                 </button>
               ) : (
                 <button className="btn" disabled={saving || !text.trim()}>
-                  {saving ? "Logging…" : "🍽️ Log meal"}
+                  {saving ? "Logging…" : <><Glyph name="utensils" /> Log meal</>}
                 </button>
               )}
             </div>
@@ -119,31 +121,13 @@ export default function Meals() {
           </p>
         </div>
 
-        {/* Today summary */}
         <div className="card">
-          <h3 className="card-title">Today</h3>
-          <p className="card-sub">{today.length} meal{today.length === 1 ? "" : "s"} logged
-            {today.some((m) => m.flagged) ? " · ⚠️ one flagged" : today.length ? " · looking good" : ""}</p>
-          {today.length === 0 ? (
-            <EmptyState icon="🍽️" title="Nothing logged today" hint="Add your first meal on the left." />
-          ) : today.map((m) => (
-            <div className="list-row" key={m.id}>
-              <div className="lead">
-                <div className="dot">{m.kind === "photo" ? "📷" : "🍴"}</div>
-                <div>{m.description}</div>
-              </div>
-              {m.flagged && <span className="badge red">flag</span>}
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Meal history with AI feedback */}
-      <div className="card">
         <h3 className="card-title">Meal log & AI feedback</h3>
+        <p className="card-sub">{today.length} meal{today.length === 1 ? "" : "s"} logged
+            {today.some((m) => m.flagged) ? <>{" "}· <Glyph name="warning" /> one flagged</> : today.length ? " · looking good" : ""}</p>
         {loading ? <SkeletonList /> : meals.length === 0 ? (
-          <EmptyState icon="🍎" title="No meals yet" hint="Log what you ate to get AI nutrition feedback." />
-        ) : meals.map((m, i) => (
+          <EmptyState icon="apple" title="No meals yet" hint="Log what you ate to get AI nutrition feedback." />
+        ) : <Paged items={meals} size={2} phone={1}>{(m, i) => (
           <motion.div
             key={m.id}
             className="meal-entry"
@@ -153,19 +137,24 @@ export default function Meals() {
           >
             <div className="row between" style={{ flexWrap: "wrap", gap: 8 }}>
               <div style={{ fontWeight: 700 }}>
-                {m.kind === "photo" ? "📷 " : "🍴 "}{m.description}
+                {m.kind === "photo" ? <><Glyph name="camera" />{" "}</> : <><Glyph name="utensils" />{" "}</>}{m.description}
               </div>
               <span className="muted" style={{ fontSize: ".76rem" }}>
                 {new Date(m.created_at).toLocaleString(appLocale(), { dateStyle: "medium", timeStyle: "short" })}
               </span>
             </div>
             <div className={"meal-note" + (m.flagged ? " flagged" : "")}>
-              {m.flagged && <span className="badge red" style={{ marginBottom: 6 }}>⚠️ worth noting</span>}
+              {m.flagged && <span className="badge red" style={{ marginBottom: 6 }}><Glyph name="warning" /> worth noting</span>}
               <Markdown text={m.ai_note} />
             </div>
           </motion.div>
-        ))}
+        )}</Paged>}
       </div>
+        
+      </Panes>
+
+      
+      
     </div>
   );
 }

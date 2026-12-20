@@ -44,7 +44,7 @@ export function AccessibilityProvider({ children }) {
 
   const stopSpeaking = useCallback(() => window.speechSynthesis?.cancel(), []);
 
-  // Immediate spoken confirmation when the 🔊 toggle flips — otherwise it
+  // Immediate spoken confirmation when the read-aloud toggle flips — otherwise it
   // only affects future chat replies and feels dead when clicked.
   const prevVoiceRef = useRef(settings.voiceEnabled);
   useEffect(() => {

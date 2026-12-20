@@ -6,6 +6,7 @@ import { appLocale } from "../i18n/translator.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useLocalStorage } from "../hooks/useLocalStorage.js";
 import { coursesFor } from "../data/courses.js";
+import { Paged } from "../components/Panes.jsx";
 
 const ROLE_COPY = {
   patient: { title: "Learn about your health", sub: "Short, picture-led lessons chosen for you. A few minutes a day is enough." },
@@ -413,8 +414,7 @@ export default function Learning() {
       {rest.length > 0 && (
         <section>
           <h2 className="learn-section-title">{role === "patient" ? "More for you" : "Your courses"}</h2>
-          <div className="learn-grid">
-            {rest.map((c, i) => (
+          <Paged items={rest} size={4} phone={3} className="learn-grid">{(c, i) => (
               <motion.button
                 key={c.id}
                 className="learn-card"
@@ -435,8 +435,7 @@ export default function Learning() {
                   <div className="learn-bar"><span style={{ width: `${pct(c)}%` }} /></div>
                 </div>
               </motion.button>
-            ))}
-          </div>
+            )}</Paged>
         </section>
       )}
 

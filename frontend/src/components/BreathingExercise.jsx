@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useAccessibility } from "../context/AccessibilityContext.jsx";
+import Glyph from "./Glyph.jsx";
 
 // Classic 4-7-8 breathing pattern.
 const PHASES = [
@@ -55,7 +56,7 @@ export default function BreathingExercise({ onClose }) {
   if (done) {
     return (
       <div className="breathing-box">
-        <div className="breathing-circle" style={{ transform: "scale(0.65)" }}>🌿</div>
+        <div className="breathing-circle" style={{ transform: "scale(0.65)" }}><Glyph name="leaf" /></div>
         <div className="breathing-label">Well done!</div>
         <div style={{ opacity: 0.85, fontSize: ".85rem" }}>Completed {TOTAL_CYCLES} calming cycles.</div>
         <button className="btn secondary sm mt" onClick={onClose}>Close</button>

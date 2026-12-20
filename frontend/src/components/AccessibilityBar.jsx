@@ -1,4 +1,5 @@
 import { useAccessibility } from "../context/AccessibilityContext.jsx";
+import Glyph from "./Glyph.jsx";
 
 export default function AccessibilityBar() {
   const { settings, toggle } = useAccessibility();
@@ -18,7 +19,7 @@ export default function AccessibilityBar() {
         title="High contrast"
         aria-pressed={settings.highContrast}
       >
-        ◐
+        <Glyph name="contrast" />
       </button>
       <button
         className={settings.voiceEnabled ? "on" : ""}
@@ -26,7 +27,7 @@ export default function AccessibilityBar() {
         title="Read replies aloud"
         aria-pressed={settings.voiceEnabled}
       >
-        🔊
+        <Glyph name="volume" />
       </button>
       <button
         className={settings.faceControl ? "on" : ""}
@@ -34,7 +35,7 @@ export default function AccessibilityBar() {
         title={settings.faceControl ? "Turn off face control" : "Hands-free face control (head + blink)"}
         aria-pressed={settings.faceControl}
       >
-        👁️
+        <Glyph name="eye" />
       </button>
       <button
         className={settings.screenReader ? "on" : ""}
@@ -42,7 +43,7 @@ export default function AccessibilityBar() {
         title="Screen reader (speak the page aloud)"
         aria-pressed={settings.screenReader}
       >
-        📢
+        <Glyph name="megaphone" />
       </button>
     </div>
   );

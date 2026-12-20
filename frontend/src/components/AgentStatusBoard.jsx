@@ -1,16 +1,17 @@
 import { motion } from "framer-motion";
+import Glyph from "./Glyph.jsx";
 
 const AGENTS = [
-  { key: "orchestrator", icon: "🧠", label: "Orchestrator" },
-  { key: "medication", icon: "💊", label: "Medicines" },
-  { key: "caregiver", icon: "👥", label: "Family access" },
-  { key: "clinical", icon: "👨‍⚕️", label: "Clinical" },
-  { key: "engagement", icon: "❤️", label: "Engagement" },
-  { key: "operations", icon: "📅", label: "Operations" },
-  { key: "safety", icon: "🛡️", label: "Safety" },
-  { key: "analytics", icon: "📊", label: "Analytics" },
-  { key: "accessibility", icon: "♿", label: "Accessibility" },
-  { key: "rehabilitation", icon: "🥽", label: "Rehab" },
+  { key: "orchestrator", icon: "brain", label: "Orchestrator" },
+  { key: "medication", icon: "pill", label: "Medicines" },
+  { key: "caregiver", icon: "users", label: "Family access" },
+  { key: "clinical", icon: "doctor", label: "Clinical" },
+  { key: "engagement", icon: "heart", label: "Engagement" },
+  { key: "operations", icon: "calendar", label: "Operations" },
+  { key: "safety", icon: "shield", label: "Safety" },
+  { key: "analytics", icon: "chart", label: "Analytics" },
+  { key: "accessibility", icon: "accessibility", label: "Accessibility" },
+  { key: "rehabilitation", icon: "headset", label: "Rehab" },
 ];
 
 // phase: "idle" | "thinking" | "done"
@@ -28,7 +29,7 @@ export default function AgentStatusBoard({ phase = "idle", activeAgents = [] }) 
             animate={isThinking ? { scale: [1, 1.08, 1] } : { scale: 1 }}
             transition={isThinking ? { duration: 1.1, repeat: Infinity, ease: "easeInOut" } : {}}
           >
-            <span className="agent-chip-icon">{a.icon}</span>
+            <span className="agent-chip-icon"><Glyph name={a.icon} /></span>
             <span className="agent-chip-label">{a.label}</span>
             {isDone && (
               <motion.span

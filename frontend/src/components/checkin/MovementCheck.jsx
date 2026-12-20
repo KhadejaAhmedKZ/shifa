@@ -8,6 +8,7 @@ import {
   sitToStandSignal, sitToStandFeedback, shoulderRollSignal, shoulderRollFeedback,
   SIT_TO_STAND, SHOULDER_ROLL,
 } from "../../lib/poseMetrics.js";
+import Glyph from "../Glyph.jsx";
 
 // MediaPipe Pose runs fully in the browser (WASM). Frames never leave the device.
 const WASM_URL = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35/wasm";
@@ -226,7 +227,7 @@ export default function MovementCheck({ t, lang, onDone, onSkip }) {
           <canvas ref={canvasRef} className="checkin-canvas" />
           {state === "loading" && <div className="checkin-stage-msg pulse">{t("loadingPose")}</div>}
           {state === "idle" && <div className="checkin-stage-msg"><Video size={34} /></div>}
-          {state === "error" && <div className="checkin-stage-msg">⚠️ {t("cameraError")}</div>}
+          {state === "error" && <div className="checkin-stage-msg"><Glyph name="warning" /> {t("cameraError")}</div>}
           {running && (
             <div className="checkin-stage-foot">
               <span className={"badge " + STATUS_TONE[posture]}>
@@ -258,7 +259,7 @@ export default function MovementCheck({ t, lang, onDone, onSkip }) {
       </div>
 
       <div className="grid" style={{ gap: 14, alignContent: "start" }}>
-        {running && !calibrated && <div className="card checkin-note">👉 {t("calibrate")}</div>}
+        {running && !calibrated && <div className="card checkin-note"><Glyph name="pointer" /> {t("calibrate")}</div>}
 
         {breakDue && (
           <div className="card checkin-break">

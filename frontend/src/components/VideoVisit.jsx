@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { motion } from "framer-motion";
+import Glyph from "./Glyph.jsx";
 
 // In-app telehealth room. Uses Jitsi Meet (free, open source) — the room
 // name is derived from the appointment id, so the doctor and the patient
@@ -26,7 +27,7 @@ export default function VideoVisit({ appointment, onClose }) {
       >
         <div className="video-head">
           <div>
-            <div style={{ fontWeight: 800 }}>📹 Video visit — {appointment.department}</div>
+            <div style={{ fontWeight: 800 }}><Glyph name="video" /> Video visit — {appointment.department}</div>
             <div className="muted" style={{ fontSize: ".78rem" }}>
               Room {room} · both sides join from their own portal
             </div>

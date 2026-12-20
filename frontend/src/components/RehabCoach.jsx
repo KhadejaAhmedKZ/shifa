@@ -2,6 +2,7 @@ import { color, chart } from "../styles/tokens.js";
 import { useEffect, useRef, useState } from "react";
 import { PoseLandmarker, FilesetResolver } from "@mediapipe/tasks-vision";
 import { useAccessibility } from "../context/AccessibilityContext.jsx";
+import Glyph from "./Glyph.jsx";
 
 const WASM_URL = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35/wasm";
 const POSE_MODEL =
@@ -288,10 +289,10 @@ export default function RehabCoach({ exerciseId, running, view, speed, onRep, on
   }
 
   const dials = [
-    { label: "Accuracy", icon: "🎯", v: scores.accuracy, c: color["success"] },
-    { label: "Range", icon: "🦿", v: scores.rom, c: color["accent"] },
-    { label: "Posture", icon: "🧍", v: scores.posture, c: chart[4] },
-    { label: "Overall", icon: "⭐", v: scores.overall, c: color["primary"] },
+    { label: "Accuracy", icon: "target", v: scores.accuracy, c: color["success"] },
+    { label: "Range", icon: "walk", v: scores.rom, c: color["accent"] },
+    { label: "Posture", icon: "person", v: scores.posture, c: chart[4] },
+    { label: "Overall", icon: "star", v: scores.overall, c: color["primary"] },
   ];
 
   return (
@@ -327,7 +328,7 @@ export default function RehabCoach({ exerciseId, running, view, speed, onRep, on
 
       {/* STEP 3 — AI feedback, clearly separated */}
       <div className="rehab-feedback">
-        <span className="rehab-feedback-icon">💬</span>
+        <span className="rehab-feedback-icon"><Glyph name="chat" /></span>
         <div style={{ flex: 1 }}>
           <div className="rehab-feedback-label">AI feedback</div>
           <div className="rehab-feedback-text">{cue}</div>
@@ -339,7 +340,7 @@ export default function RehabCoach({ exerciseId, running, view, speed, onRep, on
       <div className="rehab-stats">
         {dials.map((d) => (
           <div key={d.label} className="rehab-stat">
-            <div className="rehab-stat-top"><span>{d.icon} {d.label}</span><b>{d.v}%</b></div>
+            <div className="rehab-stat-top"><span><Glyph name={d.icon} /> {d.label}</span><b>{d.v}%</b></div>
             <div className="rehab-stat-bar"><div style={{ width: `${d.v}%`, background: d.c }} /></div>
           </div>
         ))}

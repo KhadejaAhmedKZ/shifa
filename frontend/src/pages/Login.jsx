@@ -8,6 +8,7 @@ import { useAuth, SIGNED_OUT_REASON } from "../context/AuthContext.jsx";
 import { ErrorNote } from "../components/ui.jsx";
 import { wakeServer } from "../api/client.js";
 import { CodeStep, SetupStep } from "../components/auth/TwoStep.jsx";
+import Glyph from "../components/Glyph.jsx";
 
 
 const DEMO = [
@@ -195,7 +196,7 @@ export default function Login() {
               {uaeState === "connecting" ? "Connecting…" : "UAE PASS"}
             </button>
             <button type="button" className="btn secondary block" style={{ flex: 1 }} disabled title="Face ID — coming soon">
-              <span>🆔</span> Face ID
+              <span><Glyph name="id" /></span> Face ID
             </button>
           </div>
           <AnimatePresence>

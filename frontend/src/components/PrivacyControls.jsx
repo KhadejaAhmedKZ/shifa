@@ -4,6 +4,7 @@ import { api } from "../api/client.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useToast } from "../context/ToastContext.jsx";
 import { appLocale } from "../i18n/translator.js";
+import Panes, { Paged } from "./Panes.jsx";
 
 const SCOPE_LABEL = {
   medications: "Medicines",
@@ -58,7 +59,7 @@ export default function PrivacyControls() {
   };
 
   return (
-    <section className="grid cols-2 privacy-controls" aria-label="Your privacy controls">
+    <Panes side className="privacy-controls" labels={["Family carers", "Your doctors", "Who opened your record"]}>
       <div className="card">
         <h2 className="card-title"><UserPlus size={18} aria-hidden="true" /> Share with a family carer</h2>
         <p className="muted">Choose what they can see, then give them the one-time code. It works once and expires in 48 hours.</p>
@@ -146,15 +147,15 @@ export default function PrivacyControls() {
           <p className="muted">Nobody has opened your record yet.</p>
         ) : (
           <ul className="access-log">
-            {log.slice(0, 12).map((e, i) => (
+            <Paged items={log.slice(0, 12)} size={5} phone={5}>{(e, i) => (
               <li key={i}>
                 <span><strong>{e.name}</strong> <span className="muted">· {ROLE_LABEL[e.role] || e.role}</span></span>
                 <span className="muted small">{e.what} · {when(e.at)}</span>
               </li>
-            ))}
+            )}</Paged>
           </ul>
         )}
       </div>
-    </section>
+    </Panes>
   );
 }

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import { useAccessibility } from "../context/AccessibilityContext.jsx";
+import Glyph from "./Glyph.jsx";
 
 // Friendly names for each route, announced when Screen Reader mode is on.
 const PAGE_NAMES = {
@@ -87,8 +88,8 @@ export default function SpeechAnnouncer() {
 
   return (
     <div className="sr-bar" role="region" aria-label="Screen reader controls">
-      <button className="btn sm" onClick={readPage}>🔊 Read page</button>
-      <button className="btn ghost sm" onClick={stopSpeaking}>⏹ Stop</button>
+      <button className="btn sm" onClick={readPage}><Glyph name="volume" /> Read page</button>
+      <button className="btn ghost sm" onClick={stopSpeaking}><Glyph name="stop" /> Stop</button>
     </div>
   );
 }

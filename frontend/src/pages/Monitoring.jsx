@@ -8,6 +8,9 @@ import { useAuth } from "../context/AuthContext.jsx";
 import { useToast } from "../context/ToastContext.jsx";
 import { api } from "../api/client.js";
 import { EmptyState } from "../components/ui.jsx";
+import Glyph from "../components/Glyph.jsx";
+import { FALL, createFallState, updateFall } from "../lib/fallDetector.js";
+import Panes from "../components/Panes.jsx";
 
 const COUNTDOWN = 30;
 const WASM_URL = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35/wasm";
@@ -36,6 +39,7 @@ export default function Monitoring() {
   const [countdown, setCountdown] = useState(COUNTDOWN);
   const [history, setHistory] = useState({ events: [], emergency_count: 0, false_alarm_count: 0 });
   const [camError, setCamError] = useState("");
+  const [camRatio, setCamRatio] = useState(16 / 9); // the camera's own shape, so nothing is cropped
 
   const videoRef = useRef(null);
   const overlayRef = useRef(null);
@@ -45,7 +49,7 @@ export default function Monitoring() {
   const poseRef = useRef(null);
   const prevPtsRef = useRef(null);
   const prevFrameRef = useRef(null);
-  const stateRef = useRef({ horiz: 0, dropWindow: [], lastObs: "", suspect: 0, vr: null });
+  const stateRef = useRef({ lastObs: "", fall: createFallState() });
   const lastTickRef = useRef(0);
   const cdRef = useRef(null);
   const emergencyRef = useRef(null);
@@ -69,7 +73,7 @@ export default function Monitoring() {
     setModelState("loading");
     setObservation("Loading AI vision model…");
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: 640, height: 480 }, audio: false });
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
       streamRef.current = stream;
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
@@ -89,7 +93,7 @@ export default function Monitoring() {
         setModelState("motion");
       }
       setMonitoring(true);
-      addNote(poseRef.current ? "👁️ Monitoring started — looking for a person" : "👁️ Monitoring started (motion mode)");
+      addNote(poseRef.current ? "Monitoring started — looking for a person" : "Monitoring started (motion mode)");
       lastTickRef.current = 0;
       rafRef.current = requestAnimationFrame(loop);
     } catch (e) {
@@ -111,7 +115,7 @@ export default function Monitoring() {
     poseRef.current = null;
     prevPtsRef.current = null;
     prevFrameRef.current = null;
-    stateRef.current = { horiz: 0, dropWindow: [], lastObs: "", suspect: 0, vr: null };
+    stateRef.current = { lastObs: "", fall: createFallState() };
     const ov = overlayRef.current;
     if (ov) ov.getContext("2d")?.clearRect(0, 0, ov.width, ov.height);
     setMonitoring(false);
@@ -138,23 +142,28 @@ export default function Monitoring() {
     const octx = overlay?.getContext("2d");
     if (octx) { overlay.width = video.videoWidth; overlay.height = video.videoHeight; octx.clearRect(0, 0, overlay.width, overlay.height); }
 
-    const lm = res?.landmarks?.[0];
+    const lm = res?.landmarks?.[0] || null;
+    const s = stateRef.current;
+    const fall = updateFall(s.fall, lm, video.videoWidth / video.videoHeight, performance.now());
+    if (fall.fell === "out_of_view" && !emergencyRef.current) {
+      addNote("Person dropped suddenly and is out of view");
+      triggerEmergency("possible_fall", 70, "Sudden drop, then out of the camera's view");
+    }
     if (!lm) {
       setConfidence(0);
       setPosture("—");
-      addNote("🔍 No person in view");
+      addNote(fall.suspect ? "Sudden drop detected — watching…" : "No person in view");
       prevPtsRef.current = null;
       return;
     }
 
     const get = (i) => lm[i];
-    const vis = [11, 12, 23, 24].map((i) => get(i)?.visibility ?? 0);
-    const conf = Math.round((vis.reduce((a, b) => a + b, 0) / vis.length) * 100);
+    const conf = fall.confidence;
     setConfidence(conf);
 
     // Draw skeleton overlay (mirrored to match the flipped video via CSS).
     if (octx) {
-      octx.strokeStyle = color["accent"]; octx.lineWidth = 3;
+      octx.strokeStyle = color["accent"]; octx.lineWidth = 3 * (overlay.width / 640);
       for (const [a, b] of LINKS) {
         const pa = get(a), pb = get(b);
         if ((pa?.visibility ?? 0) > 0.3 && (pb?.visibility ?? 0) > 0.3) {
@@ -167,28 +176,11 @@ export default function Monitoring() {
       octx.fillStyle = "#f0abfc";
       for (const i of [0, 11, 12, 23, 24, 25, 26, 27, 28]) {
         const p = get(i);
-        if ((p?.visibility ?? 0) > 0.3) { octx.beginPath(); octx.arc(p.x * overlay.width, p.y * overlay.height, 4, 0, 7); octx.fill(); }
+        if ((p?.visibility ?? 0) > 0.3) { octx.beginPath(); octx.arc(p.x * overlay.width, p.y * overlay.height, 4 * (overlay.width / 640), 0, 7); octx.fill(); }
       }
     }
 
-    const s = stateRef.current;
-
-    // Posture from torso orientation (normalized coords, y grows downward).
-    const sh = { x: (get(11).x + get(12).x) / 2, y: (get(11).y + get(12).y) / 2 };
-    const hp = { x: (get(23).x + get(24).x) / 2, y: (get(23).y + get(24).y) / 2 };
-    const dx = sh.x - hp.x, dy = hp.y - sh.y; // dy>0 when shoulders above hips (upright)
-    const len = Math.hypot(dx, dy) || 1e-3;
-    const rawVertical = dy / len; // ~1 upright, ~0 horizontal
-    // Smooth the orientation across frames (EMA) to cut landmark jitter.
-    s.vr = s.vr == null ? rawVertical : s.vr + (rawVertical - s.vr) * 0.4;
-    const verticalRatio = s.vr;
-    const horizontal = verticalRatio < 0.4;
-    const upright = verticalRatio > 0.6;
-    // "Grounded": the hips have dropped into the lower part of the frame — this
-    // separates a genuine fall from simply bending forward at the waist.
-    const grounded = hp.y > 0.62;
-    // Only trust the posture read when the torso landmarks are clearly visible.
-    const reliable = conf >= 45;
+    const { reliable, horizontal, upright, grounded, verticalRatio } = fall;
 
     // Motion: mean displacement of key points since last frame.
     let motionLevel = 0;
@@ -200,45 +192,25 @@ export default function Monitoring() {
     }
     prevPtsRef.current = pts;
 
-    // Rapid vertical drop of the shoulders over the last ~5 ticks.
-    s.dropWindow.push(sh.y);
-    if (s.dropWindow.length > 6) s.dropWindow.shift();
-    const drop = s.dropWindow.length >= 4 ? sh.y - Math.min(...s.dropWindow.slice(0, -1)) : 0;
-    const rapidDrop = drop > 0.2;
-
-    // Multi-factor fall detection with a confirmation window to cut false alarms.
-    // 1) A rapid drop opens a short "suspect" window (~2s of ticks).
-    if (reliable && rapidDrop) s.suspect = 14;
-    else if (s.suspect > 0) s.suspect -= 1;
-    // 2) Count sustained horizontal frames — only when the read is reliable.
-    if (reliable && horizontal) s.horiz += 1; else s.horiz = 0;
-
-    // A fall is confirmed by EITHER a sustained horizontal posture on the ground,
-    // OR a rapid drop that resolves into a horizontal, grounded posture.
-    const sustainedFall = s.horiz >= 12 && grounded;
-    const droppedFall = s.suspect > 0 && horizontal && grounded && s.horiz >= 3;
-    const fell = reliable && (sustainedFall || droppedFall);
-
     setPosture(!reliable ? "—" : horizontal ? "Lying / horizontal" : upright ? "Upright" : "Leaning");
 
     if (!emergencyRef.current) {
       if (!reliable) {
-        addNote("🔍 Step into frame — I can't see you clearly");
-      } else if (fell) {
-        s.horiz = 0; s.suspect = 0;
-        const evConf = Math.min(96, 74 + (grounded ? 8 : 0) + Math.max(0, Math.round((0.4 - verticalRatio) * 40)));
-        addNote("🛑 Person appears to have fallen (horizontal on the ground)");
-        triggerEmergency("possible_fall", evConf, `Horizontal & grounded (ratio ${verticalRatio.toFixed(2)}, hip ${hp.y.toFixed(2)})`);
-      } else if (s.suspect > 0) {
-        addNote("⚠️ Sudden drop detected — watching…");
+        addNote(fall.suspect ? "Sudden drop detected — watching…" : "Step into frame — I can't see you clearly");
+      } else if (fall.fell) {
+        const evConf = Math.min(96, 74 + (grounded ? 8 : 0) + Math.max(0, Math.round((FALL.horizontal - verticalRatio) * 30)));
+        addNote("Person appears to have fallen (horizontal on the ground)");
+        triggerEmergency("possible_fall", evConf, `Horizontal & grounded (ratio ${verticalRatio.toFixed(2)}, hip ${fall.hipY.toFixed(2)})`);
+      } else if (fall.suspect) {
+        addNote("Sudden drop detected — watching…");
       } else if (horizontal) {
-        addNote(grounded ? "🛌 Lying down / horizontal" : "↔️ Leaning far forward");
+        addNote(grounded ? "Lying down / horizontal" : "Leaning far forward");
       } else if (motionLevel < 1.2) {
-        addNote(upright ? "🧍 Standing still" : "🪑 Sitting / resting");
+        addNote(upright ? "Standing still" : "Sitting / resting");
       } else if (motionLevel > 6) {
-        addNote("🚶 Person moving actively");
+        addNote("Person moving actively");
       } else {
-        addNote(upright ? "🧍 Standing, moving normally" : "🧍 Upright, slight movement");
+        addNote(upright ? "Standing, moving normally" : "Upright, slight movement");
       }
     }
   }
@@ -258,7 +230,7 @@ export default function Monitoring() {
       for (let i = 0; i < frame.length; i += 4) diff += Math.abs(frame[i] - prev[i]);
       const level = Math.min(100, Math.round((diff / (w * h)) * 0.9));
       setConfidence(level > 3 ? 60 : 20);
-      addNote(level > 45 ? "⚠️ Large sudden movement" : level < 4 ? "🔵 Very little movement" : level < 12 ? "🪑 Resting" : "🚶 Movement detected");
+      addNote(level > 45 ? "Large sudden movement" : level < 4 ? "Very little movement" : level < 12 ? "Resting" : "Movement detected");
     }
     prevFrameRef.current = frame;
   }
@@ -277,20 +249,20 @@ export default function Monitoring() {
 
   function testDetection() {
     if (emergencyRef.current) return;
-    addNote("▶ Manual test of the emergency workflow");
+    addNote("Manual test of the emergency workflow");
     triggerEmergency("manual_test", 90, "Manual test");
   }
 
   // Manual SOS / panic — immediately alerts the Primary Carer, no countdown.
   async function sos() {
     if (emergencyRef.current) return;
-    addNote("🆘 SOS — you requested help");
+    addNote("SOS — you requested help");
     let ev = null;
     try {
       ev = await api.monitoringEvent({ patient_id: user.id, event_type: "sos", confidence: 100, detail: "Manual SOS — patient pressed the help button" });
     } catch { /* offline — still confirm to the user below */ }
     try { if (ev?.id) await api.monitoringRespond(ev.id, "help_needed"); } catch { /* ignore */ }
-    toast.error("🆘 SOS sent — your Primary Carer has been alerted");
+    toast.error("SOS sent — your Primary Carer has been alerted");
     loadHistory();
   }
 
@@ -298,15 +270,15 @@ export default function Monitoring() {
     const ev = emergencyRef.current;
     clearInterval(cdRef.current);
     if (ev?.id) { try { await api.monitoringRespond(ev.id, kind); } catch { /* ignore */ } }
-    if (kind === "confirmed_ok") { toast.success("Glad you're OK — monitoring continues"); addNote("✅ Confirmed OK (false alarm)"); }
-    else { toast.error("Your Primary Carer has been alerted"); addNote("🚨 Help requested — Primary Carer notified"); }
+    if (kind === "confirmed_ok") { toast.success("Glad you're OK — monitoring continues"); addNote("Confirmed OK (false alarm)"); }
+    else { toast.error("Your Primary Carer has been alerted"); addNote("Help requested — Primary Carer notified"); }
     emergencyRef.current = null;
     setEmergency(null);
     loadHistory();
   }
   function autoEscalate() {
     toast.error("No response — Primary Carer alerted automatically");
-    addNote("🚨 No response — Primary Carer notified");
+    addNote("No response — Primary Carer notified");
     respond("auto_escalated");
   }
 
@@ -322,11 +294,11 @@ export default function Monitoring() {
         </p>
       </div>
 
-      <div className="bodymap-shell monitor-shell">
+      <Panes side className="bodymap-shell monitor-shell" labels={["Camera", "Activity"]}>
         <div className="card" style={{ padding: 18 }}>
           <div className="row between" style={{ flexWrap: "wrap", gap: 10, marginBottom: 12 }}>
             <span className="status-pulse" style={{ "--pulse-color": monitoring ? "var(--success)" : "var(--muted)" }}>
-              <span className="status-pulse-dot" /> {monitoring ? "🟢 Monitoring active" : "⚪ Monitoring disabled"}
+              <span className="status-pulse-dot" /> {monitoring ? "Monitoring active" : "Monitoring disabled"}
             </span>
             <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
               {!monitoring ? (
@@ -336,12 +308,14 @@ export default function Monitoring() {
               ) : (
                 <button className="btn danger" onClick={stopMonitoring}><CameraOff size={16} /> Stop monitoring</button>
               )}
-              <button className="btn danger" onClick={sos} title="Immediately alert your Primary Carer">🆘 SOS</button>
+              <button className="btn danger" onClick={sos} title="Immediately alert your Primary Carer"><Glyph name="sos" /> SOS</button>
             </div>
           </div>
 
-          <div className="monitor-stage">
-            <video ref={videoRef} muted playsInline className="monitor-video" style={{ opacity: monitoring ? 1 : 0.15 }} />
+          <div className={"monitor-stage" + (monitoring ? " live" : "")} style={{ "--cam": camRatio }}>
+            <video ref={videoRef} muted playsInline className="monitor-video" style={{ opacity: monitoring ? 1 : 0.15 }}
+              onResize={(e) => { const v = e.currentTarget; if (v.videoWidth) setCamRatio(v.videoWidth / v.videoHeight); }}
+              onLoadedMetadata={(e) => { const v = e.currentTarget; if (v.videoWidth) setCamRatio(v.videoWidth / v.videoHeight); }} />
             <canvas ref={overlayRef} className="monitor-overlay-canvas" style={{ opacity: monitoring && modelState === "pose" ? 1 : 0 }} />
             <canvas ref={canvasRef} style={{ display: "none" }} />
             {!monitoring && (
@@ -372,7 +346,7 @@ export default function Monitoring() {
           )}
 
           {monitoring && (
-            <button className="btn ghost sm" style={{ marginTop: 12 }} onClick={testDetection}>▶ Test emergency detection</button>
+            <button className="btn ghost sm" style={{ marginTop: 12 }} onClick={testDetection}><Glyph name="play" /> Test emergency detection</button>
           )}
           {monitoring && modelState === "pose" && (
             <p className="muted" style={{ fontSize: ".78rem", marginTop: 8 }}>
@@ -384,7 +358,7 @@ export default function Monitoring() {
 
         <div className="grid" style={{ gap: 16, alignContent: "start" }}>
           <div className="card" style={{ padding: 16 }}>
-            <h3 className="card-title" style={{ fontSize: ".95rem" }}>👁️ AI observations</h3>
+            <h3 className="card-title" style={{ fontSize: ".95rem" }}><Glyph name="eye" /> AI observations</h3>
             {notes.length === 0 ? (
               <p className="muted" style={{ fontSize: ".82rem", margin: 0 }}>Enable monitoring to see live observations.</p>
             ) : notes.map((n, i) => (
@@ -404,8 +378,8 @@ export default function Monitoring() {
           <div className="card" style={{ padding: 16 }}>
             <h3 className="card-title" style={{ fontSize: ".95rem" }}>Recent events</h3>
             {history.events.length === 0 ? (
-              <EmptyState icon="🛡️" title="No events yet" />
-            ) : history.events.slice(0, 5).map((e) => (
+              <EmptyState icon="shield" title="No events yet" />
+            ) : history.events.slice(0, 3).map((e) => (
               <div className="row between" key={e.id} style={{ padding: "6px 0", borderTop: "1px solid var(--border)" }}>
                 <div>
                   <div style={{ fontWeight: 700, fontSize: ".84rem" }}>{e.label}</div>
@@ -416,20 +390,20 @@ export default function Monitoring() {
             ))}
           </div>
         </div>
-      </div>
+      </Panes>
 
       <AnimatePresence>
         {emergency && (
           <fm.div className="video-overlay" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} role="alertdialog" aria-label="Possible emergency detected">
             <fm.div className="card" initial={{ scale: 0.9 }} animate={{ scale: 1 }} style={{ maxWidth: 440, textAlign: "center", borderColor: "var(--danger)" }}>
-              <div style={{ fontSize: "2.6rem" }}>🚨</div>
+              <div style={{ fontSize: "2.6rem" }}><Glyph name="siren" /></div>
               <h2 style={{ margin: "6px 0" }}>Possible emergency detected</h2>
               <p className="muted" style={{ margin: "0 0 4px" }}>{emergency.label} · are you okay?</p>
               <div className="emergency-countdown">{countdown}</div>
               <p className="muted" style={{ fontSize: ".82rem", marginTop: 0 }}>seconds until we alert your Primary Carer</p>
               <div className="row" style={{ gap: 10, justifyContent: "center", marginTop: 10 }}>
-                <button className="btn success lg" onClick={() => respond("confirmed_ok")}>🟢 I'm OK</button>
-                <button className="btn danger lg" onClick={() => respond("help_needed")}>🔴 I need help</button>
+                <button className="btn success lg" onClick={() => respond("confirmed_ok")}><Glyph name="ok" /> I'm OK</button>
+                <button className="btn danger lg" onClick={() => respond("help_needed")}><Glyph name="alert" /> I need help</button>
               </div>
             </fm.div>
           </fm.div>

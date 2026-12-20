@@ -1,4 +1,5 @@
 import { Component } from "react";
+import Glyph from "./Glyph.jsx";
 
 // App-wide safety net: if any page throws during render, show a recoverable
 // error card instead of a blank white screen.
@@ -22,7 +23,7 @@ export default class ErrorBoundary extends Component {
       return (
         <div className="grid" style={{ gap: 16, maxWidth: 560, margin: "40px auto", padding: 20 }}>
           <div className="card">
-            <h2 style={{ marginTop: 0 }}>⚠️ Something went wrong on this page</h2>
+            <h2 style={{ marginTop: 0 }}><Glyph name="warning" /> Something went wrong on this page</h2>
             <p className="muted">
               The rest of the app is fine — this page hit an unexpected error.
             </p>

@@ -1,10 +1,8 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { ShieldCheck, Volume2, Square, Sparkles, Info, Users, RotateCcw } from "lucide-react";
+import { ShieldCheck, Volume2, Square, Sparkles, Users, RotateCcw } from "lucide-react";
 import { useAuth } from "../context/AuthContext.jsx";
 import { api } from "../api/client.js";
 import { useLang } from "../context/LanguageContext.jsx";
-import LangSwitch from "../components/LangSwitch.jsx";
 import { speechLang } from "../i18n/translator.js";
 import { strings } from "../data/checkinStrings.js";
 import { toCheckinPayload } from "../lib/vitalsSummary.js";
@@ -12,10 +10,12 @@ import VitalsScan, { VitalTile } from "../components/checkin/VitalsScan.jsx";
 import MovementCheck from "../components/checkin/MovementCheck.jsx";
 import { BaselineChips, TrendChart } from "../components/checkin/CheckinTrend.jsx";
 import { ErrorNote } from "../components/ui.jsx";
+import Glyph from "../components/Glyph.jsx";
+import Panes from "../components/Panes.jsx";
 
 export default function CheckIn() {
   const { user } = useAuth();
-  const [lang, setLang] = useLang();
+  const [lang] = useLang();
   const t = strings(lang);
   const [step, setStep] = useState(1);
   const [vitals, setVitals] = useState(null);     // scan summary or null (skipped)
@@ -55,11 +55,11 @@ export default function CheckIn() {
     } catch (e) { setError(e.message); }
   }
 
-  function switchLang(next) {
-    setLang(next);
+  // Language changes in the top bar: stop reading aloud and explain again in the new one.
+  useEffect(() => {
     window.speechSynthesis?.cancel(); setSpeaking(false);
-    if (saved && step === 3) fetchExplanation(saved.checkin.id, next);
-  }
+    if (saved && step === 3) fetchExplanation(saved.checkin.id, lang);
+  }, [lang]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function readAloud() {
     if (!window.speechSynthesis || !explain) return;
@@ -87,10 +87,6 @@ export default function CheckIn() {
           <h1>{t("title")}</h1>
           <p>{t("subtitle")}</p>
         </div>
-        <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
-          <LangSwitch onChange={switchLang} />
-          <Link className="btn secondary sm" to="/check-in/about"><Info size={15} /> {t("howItWorks")}</Link>
-        </div>
       </div>
 
       <div className="checkin-banner"><ShieldCheck size={17} /> {t("disclaimer")}</div>
@@ -105,6 +101,8 @@ export default function CheckIn() {
 
       <ErrorNote message={error} />
 
+      <Panes labels={[t("title"), t("trendTitle")]}>
+      <div className="grid">
       {step === 1 && (
         <VitalsScan t={t} onDone={(s) => { setVitals(s); setStep(2); }} onSkip={() => { setVitals(null); setStep(2); }} />
       )}
@@ -132,8 +130,8 @@ export default function CheckIn() {
                     <div><b>{movement.shoulder_roll_reps ?? 0}</b><span>{t("shoulderRolls")}</span></div>
                   </div>
                 )}
-                {vitals?.source === "demo" && <p className="muted" style={{ fontSize: ".8rem", marginBottom: 0 }}>🧪 {t("simulated")}</p>}
-                {vitals?.source === "pos-fallback" && <p className="muted" style={{ fontSize: ".8rem", marginBottom: 0 }}>ℹ️ {t("fallbackNote")}</p>}
+                {vitals?.source === "demo" && <p className="muted" style={{ fontSize: ".8rem", marginBottom: 0 }}><Glyph name="lab" /> {t("simulated")}</p>}
+                {vitals?.source === "pos-fallback" && <p className="muted" style={{ fontSize: ".8rem", marginBottom: 0 }}><Glyph name="info" /> {t("fallbackNote")}</p>}
                 <div className="checkin-disclaimer"><ShieldCheck size={15} /> {t("disclaimer")}</div>
               </div>
 
@@ -162,7 +160,7 @@ export default function CheckIn() {
               </div>
               {explain && (
                 <div className="card checkin-habit">
-                  <div className="checkin-habit-label">🌱 {t("habitTitle")}</div>
+                  <div className="checkin-habit-label"><Glyph name="sprout" /> {t("habitTitle")}</div>
                   <div className="checkin-habit-text">{explain.habit}</div>
                 </div>
               )}
@@ -174,11 +172,13 @@ export default function CheckIn() {
         </>
       )}
 
+      </div>
       <div className="card">
         <h3 className="card-title">{t("trendTitle")}</h3>
         <p className="card-sub">{t("careShared")}</p>
         {history ? <TrendChart checkins={history.checkins} analysis={history.analysis} t={t} lang={lang} /> : <p className="muted pulse">…</p>}
       </div>
+      </Panes>
     </div>
   );
 }

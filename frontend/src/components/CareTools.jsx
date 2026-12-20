@@ -18,7 +18,7 @@ export function VitalLogger({ label, unit, onLog }) {
       setMessage(`Logged ${value} ${unit} ✓`);
       setValue("");
     } catch (err) {
-      setMessage(`⚠️ ${err.message}`);
+      setMessage(`${err.message}`);
     } finally {
       setSaving(false);
     }
@@ -53,7 +53,7 @@ export function BloodPressureLogger({ onLog }) {
       setSys("");
       setDia("");
     } catch (err) {
-      setMessage(`⚠️ ${err.message}`);
+      setMessage(`${err.message}`);
     } finally {
       setSaving(false);
     }
@@ -96,7 +96,7 @@ export function TriggerLogger({ onLog }) {
       setSelected(null);
       setNote("");
     } catch (err) {
-      setMessage(`⚠️ ${err.message}`);
+      setMessage(`${err.message}`);
     } finally {
       setSaving(false);
     }

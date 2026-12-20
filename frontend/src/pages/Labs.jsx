@@ -6,6 +6,8 @@ import { api } from "../api/client.js";
 import Markdown from "../components/Markdown.jsx";
 import { EmptyState, ErrorNote } from "../components/ui.jsx";
 import { SkeletonList } from "../components/Skeleton.jsx";
+import Glyph from "../components/Glyph.jsx";
+import Panes, { Paged } from "../components/Panes.jsx";
 
 const STATUS_BADGE = { normal: "green", high: "red", low: "amber" };
 
@@ -46,10 +48,10 @@ export default function Labs() {
       <ErrorNote message={error} />
 
       {loading ? <SkeletonList /> : labs.length === 0 ? (
-        <EmptyState icon="🧪" title="No lab results yet" hint="Your doctor adds results here after tests." />
+        <EmptyState icon="lab" title="No lab results yet" hint="Your doctor adds results here after tests." />
       ) : (
         <>
-          <div className="grid cols-2">
+          <Panes side labels={["Latest results", "What they mean"]}>
             <div className="card">
               <div className="row between" style={{ flexWrap: "wrap", gap: 10 }}>
                 <div>
@@ -60,7 +62,7 @@ export default function Labs() {
                   </p>
                 </div>
               </div>
-              {labs.map((l) => (
+              <Paged items={labs} size={5} phone={5}>{(l) => (
                 <div className="lab-row" key={l.id}>
                   <div>
                     <div className="test">{l.test_name}</div>
@@ -70,23 +72,23 @@ export default function Labs() {
                   <div className="range">ref {l.reference_range || "—"}<br /><span className="when">{new Date(l.taken_at).toLocaleDateString(appLocale(), { month: "short", day: "numeric" })}</span></div>
                   <span className={"badge " + (STATUS_BADGE[l.status] || "gray")}>{l.status}</span>
                 </div>
-              ))}
+              )}</Paged>
             </div>
 
             <div className="card">
-              <h3 className="card-title">🧠 What do my results mean?</h3>
+              <h3 className="card-title"><Glyph name="brain" /> What do my results mean?</h3>
               <p className="card-sub">The AI explains your results in everyday language — it never diagnoses.</p>
               {explaining ? (
-                <div className="pulse muted" style={{ padding: "14px 0" }}>🧠 Reading your results…</div>
+                <div className="pulse muted" style={{ padding: "14px 0" }}><Glyph name="brain" /> Reading your results…</div>
               ) : explanation ? (
                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ lineHeight: 1.65 }}>
                   <Markdown text={explanation} />
                 </motion.div>
               ) : (
-                <button className="btn" onClick={explain}>🧠 Explain my results</button>
+                <button className="btn" onClick={explain}><Glyph name="brain" /> Explain my results</button>
               )}
             </div>
-          </div>
+          </Panes>
         </>
       )}
     </div>

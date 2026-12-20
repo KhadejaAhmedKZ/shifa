@@ -4,6 +4,8 @@ import { useToast } from "../context/ToastContext.jsx";
 import { api } from "../api/client.js";
 import { EmptyState, ErrorNote } from "../components/ui.jsx";
 import { SkeletonList } from "../components/Skeleton.jsx";
+import Glyph from "../components/Glyph.jsx";
+import Panes, { Paged } from "../components/Panes.jsx";
 
 export default function Medications() {
   const { user } = useAuth();
@@ -52,21 +54,23 @@ export default function Medications() {
 
       <ErrorNote message={error} />
 
-      <div className="grid cols-2">
+      <Panes side labels={["Add medication", "Your medications"]}>
         <div className="card">
           <h3 className="card-title">Add medication</h3>
           <p className="card-sub">Keep your list up to date</p>
           <form onSubmit={add}>
-            <label className="field"><span>Name</span>
+            <div className="field-row">
+              <label className="field"><span>Name</span>
               <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Metformin" required />
             </label>
             <label className="field"><span>Dosage</span>
               <input value={form.dosage} onChange={(e) => setForm({ ...form, dosage: e.target.value })} placeholder="e.g. 500mg" />
             </label>
+            </div>
             <label className="field"><span>Schedule (times)</span>
               <input value={form.schedule} onChange={(e) => setForm({ ...form, schedule: e.target.value })} placeholder="e.g. 08:00,20:00" />
             </label>
-            <button className="btn block" disabled={saving}>{saving ? "Adding…" : "💊 Add medication"}</button>
+            <button className="btn block" disabled={saving}>{saving ? "Adding…" : <><Glyph name="pill" /> Add medication</>}</button>
           </form>
         </div>
 
@@ -74,12 +78,12 @@ export default function Medications() {
           <h3 className="card-title">Your medications</h3>
           <p className="card-sub">Log each dose as taken or missed</p>
           {loading ? <SkeletonList rows={3} bare /> : meds.length === 0 ? (
-            <EmptyState icon="💊" title="No medications yet" hint="Add one on the left." />
+            <EmptyState icon="pill" title="No medications yet" hint="Add one on the left." />
           ) : (
-            meds.map((m) => (
+            <Paged items={meds} size={5} phone={4}>{(m) => (
               <div className="list-row" key={m.id}>
                 <div className="lead">
-                  <div className="dot">💊</div>
+                  <div className="dot"><Glyph name="pill" /></div>
                   <div>
                     <div style={{ fontWeight: 700 }}>{m.name}</div>
                     <div className="muted" style={{ fontSize: ".82rem" }}>{m.dosage || "—"} · {m.schedule || "as needed"}</div>
@@ -99,14 +103,14 @@ export default function Medications() {
                       } catch (e) { toast.error(e.message); }
                     }}
                   >
-                    🚚 Deliver
+                    <Glyph name="truck" /> Deliver
                   </button>
                 </div>
               </div>
-            ))
+            )}</Paged>
           )}
         </div>
-      </div>
+      </Panes>
     </div>
   );
 }

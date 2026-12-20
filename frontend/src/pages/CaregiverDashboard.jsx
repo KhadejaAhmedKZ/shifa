@@ -12,6 +12,8 @@ import MiniCalendar from "../components/MiniCalendar.jsx";
 import Markdown from "../components/Markdown.jsx";
 import { ReminderList } from "../components/CareTools.jsx";
 import CheckinTrendCard from "../components/checkin/CheckinTrend.jsx";
+import Glyph from "../components/Glyph.jsx";
+import Panes, { Paged } from "../components/Panes.jsx";
 
 const POLL_MS = 20000; // live alert polling
 
@@ -101,7 +103,7 @@ export default function CaregiverDashboard() {
         if (known) {
           const fresh = nt.filter((n) => !known.has(n.id));
           const freshUrgent = fresh.find((n) => n.urgent);
-          if (freshUrgent) toast.error(`🚨 ${freshUrgent.title}`);
+          if (freshUrgent) toast.error(`${freshUrgent.title}`);
           else if (fresh.length) toast.info?.(fresh[0].title);
         }
         knownIdsRef.current = new Set(nt.map((n) => n.id));
@@ -247,7 +249,7 @@ export default function CaregiverDashboard() {
       {loading ? (
         <><SkeletonStatGrid count={3} /><SkeletonList /></>
       ) : !overview ? (
-        <EmptyState icon="🔒" title="No family members connected yet" hint="Ask your family member for a code from their Security & Privacy page, then tap 'Add a family member' above." />
+        <EmptyState icon="lock" title="No family members connected yet" hint="Ask your family member for a code from their Security & Privacy page, then tap 'Add a family member' above." />
       ) : (
         <>
           {urgentCount > 0 && (
@@ -259,7 +261,7 @@ export default function CaregiverDashboard() {
             >
               <div className="row between" style={{ flexWrap: "wrap", gap: 12 }}>
                 <div className="lead" style={{ display: "flex", gap: 12, alignItems: "center" }}>
-                  <div className="dot" style={{ fontSize: "1.4rem" }}>🚨</div>
+                  <div className="dot" style={{ fontSize: "1.4rem" }}><Glyph name="siren" /></div>
                   <div>
                     <div style={{ fontWeight: 800 }}>{notifs.find((n) => n.urgent)?.title}</div>
                     <div className="muted" style={{ fontSize: ".85rem" }}>
@@ -274,7 +276,7 @@ export default function CaregiverDashboard() {
                     setEscOpen(true);
                   }}
                 >
-                  🚑 Request urgent review
+                  <Glyph name="ambulance" /> Request urgent review
                 </button>
               </div>
             </motion.div>
@@ -289,7 +291,7 @@ export default function CaregiverDashboard() {
                 exit={{ opacity: 0, height: 0 }}
                 style={{ overflow: "hidden" }}
               >
-                <h3 className="card-title">🚑 Request urgent review</h3>
+                <h3 className="card-title"><Glyph name="ambulance" /> Request urgent review</h3>
                 <p className="card-sub">
                   This goes straight to the top of the care team's queue. Dr. will see it immediately
                   and you'll be notified when it's reviewed.
@@ -313,19 +315,17 @@ export default function CaregiverDashboard() {
 
           {section === "overview" && (
             <motion.div className="grid" style={{ gap: 20 }} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-              {/* Check-ins are shared under "Symptoms, pain & check-ins". */}
-              {patients.find((p) => p.id === patientId)?.scopes?.includes("symptoms") && (
-                <CheckinTrendCard patientId={patientId} patientName={overview.patient.name} />
-              )}
+              <Panes labels={["Summary", "Daily check-ins", "Recent symptoms"]}>
+              <div className="grid">
               <div className="grid cols-3">
                 {"adherence_rate" in overview && (
-                  <StatCard icon="✅" value={`${Math.round(overview.adherence_rate * 100)}%`} label="Adherence" accent={color["secondary"]} />
+                  <StatCard icon="ok" value={`${Math.round(overview.adherence_rate * 100)}%`} label="Adherence" accent={color["secondary"]} />
                 )}
                 {"missed_doses" in overview && (
-                  <StatCard icon="⚠️" value={overview.missed_doses} label="Missed doses" accent={color["warning"]} />
+                  <StatCard icon="warning" value={overview.missed_doses} label="Missed doses" accent={color["warning"]} />
                 )}
                 {"upcoming_appointments" in overview && (
-                  <StatCard icon="📅" value={overview.upcoming_appointments.length} label="Upcoming visits" accent={color["accent"]} />
+                  <StatCard icon="calendar" value={overview.upcoming_appointments.length} label="Upcoming visits" accent={color["accent"]} />
                 )}
               </div>
               {"adherence_rate" in overview && (
@@ -349,7 +349,7 @@ export default function CaregiverDashboard() {
                     <h3 className="card-title">Pain trend</h3>
                     <p className="card-sub">Recent check-ins · watch the line, not one number</p>
                     {painData.length === 0 ? (
-                      <EmptyState icon="📈" title="No pain logged yet" />
+                      <EmptyState icon="trend" title="No pain logged yet" />
                     ) : (
                       <ResponsiveContainer width="100%" height={190}>
                         <AreaChart data={painData} margin={{ top: 10, right: 12, left: -24, bottom: 0 }}>
@@ -371,19 +371,25 @@ export default function CaregiverDashboard() {
                   </div>
                 </div>
               )}
+              </div>
+              {/* Check-ins are shared under "Symptoms, pain & check-ins". */}
+              {patients.find((p) => p.id === patientId)?.scopes?.includes("symptoms") ? (
+                <CheckinTrendCard patientId={patientId} patientName={overview.patient.name} />
+              ) : null}
               {overview.recent_symptoms && (
                 <div className="card">
                   <h3 className="card-title">Recent symptoms</h3>
                   {overview.recent_symptoms.length === 0 ? (
-                    <EmptyState icon="🩺" title="None recorded" />
-                  ) : overview.recent_symptoms.map((s, i) => (
+                    <EmptyState icon="doctor" title="None recorded" />
+                  ) : <Paged items={overview.recent_symptoms} size={6} phone={5}>{(s, i) => (
                     <div className="list-row" key={i}>
-                      <div className="lead"><div className="dot">📝</div><div>{s.description}</div></div>
+                      <div className="lead"><div className="dot"><Glyph name="note" /></div><div>{s.description}</div></div>
                       {s.pain_level != null && <span className="badge amber">Pain {s.pain_level}/10</span>}
                     </div>
-                  ))}
+                  )}</Paged>}
                 </div>
               )}
+              </Panes>
             </motion.div>
           )}
 
@@ -391,19 +397,19 @@ export default function CaregiverDashboard() {
             <motion.div className="card" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
               <div className="row between" style={{ flexWrap: "wrap", gap: 10 }}>
                 <div>
-                  <h3 className="card-title">🔔 Safety alerts</h3>
+                  <h3 className="card-title"><Glyph name="bell" /> Safety alerts</h3>
                   <p className="card-sub">Live — checks for new alerts every 20 seconds</p>
                 </div>
                 <button className="btn danger sm" onClick={() => setEscOpen(true)}>
-                  🚑 Request urgent review
+                  <Glyph name="ambulance" /> Request urgent review
                 </button>
               </div>
               {notifs.length === 0 ? (
-                <EmptyState icon="🔕" title="No alerts" hint="Emergency events appear here." />
-              ) : notifs.map((n) => (
+                <EmptyState icon="bell-off" title="No alerts" hint="Emergency events appear here." />
+              ) : <Paged items={notifs} size={4} phone={4}>{(n) => (
                 <div className="list-row" key={n.id}>
                   <div className="lead">
-                    <div className="dot">{n.urgent ? "🚨" : "🔔"}</div>
+                    <div className="dot">{n.urgent ? <Glyph name="siren" /> : <Glyph name="bell" />}</div>
                     <div>
                       <div style={{ fontWeight: 700 }}>{n.title}</div>
                       <div className="muted" style={{ fontSize: ".82rem" }}>{n.body}</div>
@@ -411,7 +417,7 @@ export default function CaregiverDashboard() {
                   </div>
                   {n.urgent && <span className="badge red">Urgent</span>}
                 </div>
-              ))}
+              )}</Paged>}
             </motion.div>
           )}
 
@@ -419,7 +425,7 @@ export default function CaregiverDashboard() {
             <motion.div className="card" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
               <div className="row between" style={{ flexWrap: "wrap", gap: 10 }}>
                 <div>
-                  <h3 className="card-title">🧠 Understanding {overview.patient.name.split(" ")[0]}'s condition</h3>
+                  <h3 className="card-title"><Glyph name="brain" /> Understanding {overview.patient.name.split(" ")[0]}'s condition</h3>
                   <p className="card-sub">
                     What's normal, what to know, and when to actually worry — written for you, not for doctors
                   </p>
@@ -438,7 +444,7 @@ export default function CaregiverDashboard() {
               </div>
               {guideLoading ? (
                 <div className="pulse muted" style={{ padding: "18px 0" }}>
-                  🧠 Writing a guide based on {overview.patient.name.split(" ")[0]}'s condition and recent symptoms…
+                  <Glyph name="brain" /> Writing a guide based on {overview.patient.name.split(" ")[0]}'s condition and recent symptoms…
                 </div>
               ) : guideError ? (
                 <ErrorNote message={guideError} />
@@ -450,27 +456,27 @@ export default function CaregiverDashboard() {
 
           {section === "calendar" && (
             <motion.div className="grid" style={{ gap: 20 }} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-              <div className="grid cols-2">
+<Panes side labels={["Calendar", "Location", "Routine"]}>
                 <div className="card">
-                  <h3 className="card-title">📅 Appointment calendar</h3>
+                  <h3 className="card-title"><Glyph name="calendar" /> Appointment calendar</h3>
                   <p className="card-sub">Highlighted days have a scheduled visit</p>
                   <MiniCalendar highlightDates={apptDates} />
                 </div>
                 <div className="card">
-                  <h3 className="card-title">📍 Patient location</h3>
+                  <h3 className="card-title"><Glyph name="pin" /> Patient location</h3>
                   <p className="card-sub">Live location sharing</p>
                   <div className="location-placeholder">
-                    <span style={{ fontSize: "2rem" }}>🗺️</span>
+                    <span style={{ fontSize: "2rem" }}><Glyph name="map" /></span>
                     <div className="muted" style={{ fontSize: ".85rem", marginTop: 6 }}>Location sharing isn't enabled yet</div>
                   </div>
                 </div>
-              </div>
               <div className="card">
-                <h3 className="card-title">🗓️ Daily routine tracker</h3>
+                <h3 className="card-title"><Glyph name="calendar" /> Daily routine tracker</h3>
                 <p className="card-sub">Shared reminders for this patient's routine</p>
                 <ReminderList storageKey={`shifa_caregiver_routine_${patientId}`} placeholder="e.g. Morning walk, breakfast, medication check" />
               </div>
-            </motion.div>
+              </Panes>
+</motion.div>
           )}
         </>
       )}

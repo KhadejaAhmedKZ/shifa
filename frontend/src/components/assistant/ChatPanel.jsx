@@ -11,6 +11,7 @@ import LiveSteps, { reduceLive } from "../agent/LiveSteps.jsx";
 import AnswerCard from "../agent/AnswerCard.jsx";
 import Videos from "../agent/Videos.jsx";
 import { Link } from "react-router-dom";
+import Glyph from "../Glyph.jsx";
 
 // Each role gets its own assistant: patients talk to the multi-agent
 // orchestrator; caregivers get a care-support companion grounded in their
@@ -18,7 +19,7 @@ import { Link } from "react-router-dom";
 const ROLE_CHAT = {
   patient: {
     welcome: (name) =>
-      `👋 ${name}\n\nI'm Sanad. Ask me any health question and I'll explain it simply, show you where the advice comes from (NHS, WHO…) and find a short video when there is one. You can also send a photo, like a rash or a medicine label.\n\nTo book a visit or ask your doctor or carer for something, use the Care Coordinator.`,
+      `${name}\n\nI'm Sanad. Ask me any health question and I'll explain it simply, show you where the advice comes from (NHS, WHO…) and find a short video when there is one. You can also send a photo, like a rash or a medicine label.\n\nTo book a visit or ask your doctor or carer for something, use the Care Coordinator.`,
     agents: [],
     suggestions: [
       "What are the signs of a stroke?",
@@ -30,7 +31,7 @@ const ROLE_CHAT = {
   },
   caregiver: {
     welcome: (name) =>
-      `👋 ${name}\n\nI'm your Primary Carer companion. I know the care plan of the patient you're linked to (only what they've permitted), so ask me anything — what's normal, how to help day-to-day, what their medications do, or what to watch for.`,
+      `${name}\n\nI'm your Primary Carer companion. I know the care plan of the patient you're linked to (only what they've permitted), so ask me anything — what's normal, how to help day-to-day, what their medications do, or what to watch for.`,
     agents: [],
     suggestions: [
       "How is my patient doing overall?",
@@ -42,7 +43,7 @@ const ROLE_CHAT = {
   },
   provider: {
     welcome: (name) =>
-      `👋 ${name}\n\nI'm your clinical copilot — I can see your panel's adherence, risk scores, symptom trends, and open escalations. Ask me who needs attention, for a patient summary, or what to review before a visit.`,
+      `${name}\n\nI'm your clinical copilot — I can see your panel's adherence, risk scores, symptom trends, and open escalations. Ask me who needs attention, for a patient summary, or what to review before a visit.`,
     agents: [],
     suggestions: [
       "Who needs attention first today?",
@@ -129,11 +130,11 @@ export default function ChatPanel({ compact = false, onBusy }) {
     e.target.value = "";
     if (!file) return;
     if (!file.type.startsWith("image/")) {
-      setMessages((m) => [...m, { role: "bot", text: "⚠️ Please choose an image file (JPEG, PNG, or WebP).", agents: [], time: timestamp() }]);
+      setMessages((m) => [...m, { role: "bot", text: "Please choose an image file (JPEG, PNG, or WebP).", agents: [], time: timestamp() }]);
       return;
     }
     if (file.size > MAX_IMAGE_BYTES) {
-      setMessages((m) => [...m, { role: "bot", text: "⚠️ That image is too large (max 8MB).", agents: [], time: timestamp() }]);
+      setMessages((m) => [...m, { role: "bot", text: "That image is too large (max 8MB).", agents: [], time: timestamp() }]);
       return;
     }
     // Replacing an unsent image? Its URL is safe to free immediately.
@@ -188,7 +189,7 @@ export default function ChatPanel({ compact = false, onBusy }) {
       setMessages((m) => [...m, botMsg]);
       if (settings.voiceEnabled || settings.screenReader) speak(res.reply);
     } catch (err) {
-      setMessages((m) => [...m, { role: "bot", text: `⚠️ ${err.message}`, agents: [], time: timestamp() }]);
+      setMessages((m) => [...m, { role: "bot", text: `${err.message}`, agents: [], time: timestamp() }]);
     } finally {
       setSending(false);
       setLive(null);
@@ -216,7 +217,7 @@ export default function ChatPanel({ compact = false, onBusy }) {
       setMessages((m) => [...m, botMsg]);
       if (settings.voiceEnabled || settings.screenReader) speak(res.reply);
     } catch (err) {
-      setMessages((m) => [...m, { role: "bot", text: `⚠️ ${err.message}`, agents: [], time: timestamp() }]);
+      setMessages((m) => [...m, { role: "bot", text: `${err.message}`, agents: [], time: timestamp() }]);
     } finally {
       setSending(false);
       setAnalyzingImage(false);
@@ -258,7 +259,7 @@ export default function ChatPanel({ compact = false, onBusy }) {
                 <Videos videos={m.answer.videos} compact={compact} />
                 {m.answer.proposals?.some((a) => a.status === "pending") && (
                   <div className="chat-task-note">
-                    📋 I've prepared {m.answer.proposals.filter((a) => a.status === "pending").length === 1 ? "a step" : `${m.answer.proposals.filter((a) => a.status === "pending").length} steps`} for you.{" "}
+                    <Glyph name="clipboard" /> I've prepared {m.answer.proposals.filter((a) => a.status === "pending").length === 1 ? "a step" : `${m.answer.proposals.filter((a) => a.status === "pending").length} steps`} for you.{" "}
                     <Link to="/coordinator">Check and confirm in the Care Coordinator →</Link>
                   </div>
                 )}
@@ -311,7 +312,7 @@ export default function ChatPanel({ compact = false, onBusy }) {
             title="Attach a photo for the Clinical agent to review"
             aria-label="Attach photo"
           >
-            📷
+            <Glyph name="camera" />
           </button>
         )}
         {voice.supported && (
@@ -321,7 +322,7 @@ export default function ChatPanel({ compact = false, onBusy }) {
             title="Speak"
             aria-label="Voice input"
           >
-            {voice.listening ? "⏹️" : "🎤"}
+            {voice.listening ? <Glyph name="stop" /> : <Glyph name="mic" />}
             {voice.listening && <span className="mic-pulse-ring" />}
           </button>
         )}
@@ -340,7 +341,7 @@ export default function ChatPanel({ compact = false, onBusy }) {
           whileHover={{ scale: 1.03 }}
           whileTap={{ scale: 0.96 }}
         >
-          {sending ? "…" : pendingImage ? "Send photo" : "Send"} ➤
+          {sending ? "…" : pendingImage ? "Send photo" : "Send"} <Glyph name="send" />
         </motion.button>
       </div>
     </div>

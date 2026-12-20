@@ -7,6 +7,8 @@ import { api } from "../api/client.js";
 import { EmptyState, ErrorNote } from "../components/ui.jsx";
 import { SkeletonList } from "../components/Skeleton.jsx";
 import VideoVisit from "../components/VideoVisit.jsx";
+import Glyph from "../components/Glyph.jsx";
+import Panes, { Paged } from "../components/Panes.jsx";
 
 const DEPARTMENTS = ["General", "Cardiology", "Orthopedics", "Physiotherapy", "Neurology", "Pediatrics", "Respiratory", "Maternity"];
 
@@ -80,12 +82,13 @@ export default function Appointments() {
 
       <ErrorNote message={error} />
 
-      <div className="grid cols-2">
+      <Panes side labels={["Book", "Your appointments"]}>
         <div className="card">
           <h3 className="card-title">Book an appointment</h3>
           <p className="card-sub">Choose a department and time</p>
           <form onSubmit={book}>
-            <label className="field">
+            <div className="field-row">
+              <label className="field">
               <span>Department</span>
               <select value={form.department} onChange={(e) => setForm({ ...form, department: e.target.value })}>
                 {DEPARTMENTS.map((d) => <option key={d}>{d}</option>)}
@@ -95,6 +98,7 @@ export default function Appointments() {
               <span>Reason</span>
               <input value={form.reason} onChange={(e) => setForm({ ...form, reason: e.target.value })} placeholder="e.g. Follow-up checkup" />
             </label>
+            </div>
             <label className="field">
               <span>Date & time</span>
               <input type="datetime-local" value={form.scheduled_for} onChange={(e) => setForm({ ...form, scheduled_for: e.target.value })} required />
@@ -106,9 +110,9 @@ export default function Appointments() {
                 onChange={(e) => setForm({ ...form, is_video: e.target.checked })}
                 style={{ width: "auto", marginRight: 8 }}
               />
-              📹 Video visit — meet the doctor online
+              <Glyph name="video" /> Video visit — meet the doctor online
             </label>
-            <button className="btn block" disabled={saving}>{saving ? "Booking…" : "📅 Book appointment"}</button>
+            <button className="btn block" disabled={saving}>{saving ? "Booking…" : <><Glyph name="calendar" /> Book appointment</>}</button>
           </form>
         </div>
 
@@ -116,12 +120,12 @@ export default function Appointments() {
           <h3 className="card-title">Your appointments</h3>
           <p className="card-sub">Scheduled and past visits</p>
           {loading ? <SkeletonList rows={3} bare /> : appts.length === 0 ? (
-            <EmptyState icon="📅" title="No appointments yet" hint="Book one on the left." />
+            <EmptyState icon="calendar" title="No appointments yet" hint="Book one on the left." />
           ) : (
-            appts.map((a) => (
+            <Paged items={appts} size={3} phone={3}>{(a) => (
               <div className="list-row" key={a.id}>
                 <div className="lead">
-                  <div className="dot">{a.is_video ? "📹" : "🏥"}</div>
+                  <div className="dot">{a.is_video ? <Glyph name="video" /> : <Glyph name="hospital" />}</div>
                   <div>
                     <div style={{ fontWeight: 700 }}>{a.department}{a.is_video ? " · video" : ""}</div>
                     <div className="muted" style={{ fontSize: ".82rem" }}>{a.reason || "General"} · {fmt(a.scheduled_for)}</div>
@@ -130,17 +134,17 @@ export default function Appointments() {
                 <div className="row">
                   <span className={"badge " + (a.status === "cancelled" ? "gray" : a.status === "completed" ? "green" : "")}>{a.status}</span>
                   {a.status === "scheduled" && a.is_video && (
-                    <button className="btn sm" onClick={() => setActiveVisit(a)}>📹 Join</button>
+                    <button className="btn sm" onClick={() => setActiveVisit(a)}><Glyph name="video" /> Join</button>
                   )}
                   {a.status === "scheduled" && (
                     <button className="btn danger sm" onClick={() => cancel(a.id)}>Cancel</button>
                   )}
                 </div>
               </div>
-            ))
+            )}</Paged>
           )}
         </div>
-      </div>
+      </Panes>
 
       {activeVisit && <VideoVisit appointment={activeVisit} onClose={() => setActiveVisit(null)} />}
     </div>

@@ -1,6 +1,8 @@
 // Central API client for the Sanadi AI backend.
 // Uses the Vite dev proxy (/api -> :8000) by default.
 
+import { cleanTitles } from "../utils/emoji.js";
+
 const BASE = import.meta.env.VITE_API_URL || "/api";
 export const API_BASE = BASE;
 
@@ -114,7 +116,7 @@ async function request(path, options = {}) {
     err.status = res.status;
     throw err;
   }
-  return data;
+  return cleanTitles(data);
 }
 
 // Streams a care-agent run: onEvent gets each live step ({type: "thinking"|"tool", ...}).

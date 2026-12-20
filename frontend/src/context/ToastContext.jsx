@@ -1,9 +1,10 @@
 import { createContext, useCallback, useContext, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import Glyph from "../components/Glyph.jsx";
 
 const ToastContext = createContext(null);
 
-const ICONS = { success: "✅", error: "⚠️", info: "ℹ️", warning: "⏰" };
+const ICONS = { success: "ok", error: "warning", info: "info", warning: "alarm" };
 
 export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([]);
@@ -41,7 +42,7 @@ export function ToastProvider({ children }) {
               transition={{ type: "spring", stiffness: 400, damping: 28 }}
               onClick={() => dismiss(t.id)}
             >
-              <span className="toast-icon">{ICONS[t.type]}</span>
+              <span className="toast-icon"><Glyph name={ICONS[t.type]} /></span>
               <span>{t.message}</span>
             </motion.div>
           ))}

@@ -10,8 +10,12 @@ import { flatNav } from "../nav.js";
 import { useLang, LANGUAGES } from "../context/LanguageContext.jsx";
 import { openAssistant } from "./assistant/AssistantWidget.jsx";
 import AccessibilityBar from "./AccessibilityBar.jsx";
+import Glyph from "./Glyph.jsx";
 
 const TITLES = {
+  "/coordinator": "AI Care Coordinator",
+  "/library": "Health Library",
+  "/scorecard": "How we test Sanad",
   "/check-in": "Daily Check-in",
   "/exercise": "Exercise",
   "/design-system": "Design system",
@@ -27,13 +31,21 @@ const TITLES = {
   "/body-map": "Body Map",
   "/monitoring": "AI Safety Monitor",
   "/privacy": "Security & Privacy",
-  "/scorecard": "Scorecard",
   "/learn": "Learning Hub",
   "/analytics": "Analytics",
   "/care": "Specialized Care",
   "/care/rehabilitation": "VR Rehabilitation",
   "/caregiver": "Primary Carer Portal",
+  "/caregiver/alerts": "Safety Alerts",
+  "/caregiver/understand": "Understand",
+  "/caregiver/calendar": "Calendar & Routine",
   "/provider": "Provider Portal",
+  "/provider/queue": "Appointment Queue",
+  "/provider/escalations": "Urgent Reviews",
+  "/provider/analytics": "Population Analytics",
+  "/home-care": "Home Care",
+  "/deliveries": "Medication Delivery",
+  "/care/memory": "Memory Care",
   "/accessibility": "Accessibility",
 };
 
@@ -147,11 +159,11 @@ export default function TopBar({ onMenu }) {
               >
                 <div className="dropdown-title">Notifications</div>
                 {notifications.length === 0 ? (
-                  <div className="muted" style={{ padding: "16px 4px", fontSize: ".85rem" }}>You're all caught up 🎉</div>
+                  <div className="muted" style={{ padding: "16px 4px", fontSize: ".85rem" }}>You're all caught up <Glyph name="party" /></div>
                 ) : (
                   notifications.map((n) => (
                     <div className="dropdown-item" key={n.id}>
-                      <span style={{ fontSize: "1.1rem" }}>{n.icon}</span>
+                      <span style={{ fontSize: "1.1rem" }}><Glyph name={n.icon} /></span>
                       <div>
                         <div style={{ fontWeight: 700, fontSize: ".85rem" }}>{n.title}</div>
                         <div className="muted" style={{ fontSize: ".78rem" }}>{n.body}</div>

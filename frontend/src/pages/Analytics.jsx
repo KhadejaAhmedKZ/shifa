@@ -1,6 +1,5 @@
 import { color as tokenColor } from "../styles/tokens.js";
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
@@ -36,23 +35,23 @@ export default function Analytics() {
 
       {loading ? <SkeletonStatGrid /> : (
         <div className="grid cols-4">
-          <StatCard icon="✅" value={`${Math.round(data.adherence_rate * 100)}%`} label="Medication adherence" accent={tokenColor["success"]} />
-          <StatCard icon="💊" value={data.active_medications} label="Active medications" accent={tokenColor["primary"]} />
-          <StatCard icon="🩺" value={data.recent_symptom_count} label="Symptom logs" accent={tokenColor["warning"]} />
-          <StatCard icon="📈" value={data.avg_recent_pain ?? "—"} label="Avg recent pain" accent={tokenColor["danger"]} />
+          <StatCard icon="ok" value={`${Math.round(data.adherence_rate * 100)}%`} label="Medication adherence" accent={tokenColor["success"]} />
+          <StatCard icon="pill" value={data.active_medications} label="Active medications" accent={tokenColor["primary"]} />
+          <StatCard icon="doctor" value={data.recent_symptom_count} label="Symptom logs" accent={tokenColor["warning"]} />
+          <StatCard icon="trend" value={data.avg_recent_pain ?? "—"} label="Avg recent pain" accent={tokenColor["danger"]} />
         </div>
       )}
 
-      <div className="grid" style={{ gridTemplateColumns: "1fr auto" }}>
+      <div className="grid analytics-main">
         <div className="card">
           <h3 className="card-title">Pain trend</h3>
           <p className="card-sub">Recent recorded pain levels (0–10)</p>
           {loading ? (
             <SkeletonCard />
           ) : trend.length === 0 ? (
-            <EmptyState icon="📊" title="Not enough data yet" hint="Log symptoms to see your trend." />
+            <EmptyState icon="chart" title="Not enough data yet" hint="Log symptoms to see your trend." />
           ) : (
-            <ResponsiveContainer width="100%" height={220}>
+            <ResponsiveContainer width="100%" height={200}>
               <AreaChart data={trend} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                 <defs>
                   <linearGradient id="painGradient" x1="0" y1="0" x2="0" y2="1">
@@ -81,14 +80,8 @@ export default function Analytics() {
             label={data ? `${Math.round(data.adherence_rate * 100)}%` : "—"}
             sublabel="Adherence"
           />
-        </div>
-      </div>
-
-      {data && (
-        <motion.div className="card" style={{ background: "var(--mint)" }} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-          <div className="row" style={{ gap: 14 }}>
-            <div style={{ fontSize: "2rem" }}>💡</div>
-            <div>
+          {data && (
+            <div className="analytics-insight">
               <div style={{ fontWeight: 700 }}>Insight</div>
               <div className="muted">
                 {data.adherence_rate >= 0.8
@@ -98,9 +91,11 @@ export default function Analytics() {
                   " Your recent pain levels are elevated — consider discussing this with your provider."}
               </div>
             </div>
-          </div>
-        </motion.div>
-      )}
+          )}
+        </div>
+      </div>
+
+      
     </div>
   );
 }

@@ -19,7 +19,7 @@ export function useNotifications(user) {
           if (nextAppt) {
             list.push({
               id: `appt-${nextAppt.id}`,
-              icon: "📅",
+              icon: "calendar",
               title: "Upcoming appointment",
               body: `${nextAppt.department} — ${new Date(nextAppt.scheduled_for).toLocaleDateString(undefined, { dateStyle: "medium" })}`,
             });
@@ -27,7 +27,7 @@ export function useNotifications(user) {
           if (dash.medications?.length && dash.adherence_rate < 0.85) {
             list.push({
               id: "adherence",
-              icon: "💊",
+              icon: "pill",
               title: "Medication reminder",
               body: `Adherence is at ${Math.round(dash.adherence_rate * 100)}% — don't forget today's doses.`,
             });
@@ -36,7 +36,7 @@ export function useNotifications(user) {
           if (worstSymptom) {
             list.push({
               id: `sym-${worstSymptom.id}`,
-              icon: "🩺",
+              icon: "doctor",
               title: "Elevated pain logged",
               body: worstSymptom.description,
             });
@@ -47,7 +47,7 @@ export function useNotifications(user) {
           if (!cancelled) {
             setItems(
               notes.slice(0, 8).map((n) => ({
-                id: n.id, icon: n.urgent ? "🚨" : "🔔", title: n.title, body: n.body,
+                id: n.id, icon: n.urgent ? "siren" : "bell", title: n.title, body: n.body,
               }))
             );
           }
@@ -57,7 +57,7 @@ export function useNotifications(user) {
             setItems(
               pop.high_risk_patients.slice(0, 8).map((p) => ({
                 id: `risk-${p.id}`,
-                icon: "⚠️",
+                icon: "warning",
                 title: "High-risk patient",
                 body: `${p.name} — ${Math.round(p.adherence_rate * 100)}% adherence, ${p.missed_doses} missed doses`,
               }))

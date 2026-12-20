@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import Glyph from "./Glyph.jsx";
 
-const ICONS = ["💊", "🩺", "❤️", "🧠", "🦴", "🩹"];
+const ICONS = ["pill", "doctor", "heart", "brain", "bone", "bandage"];
 
 function shuffledDeck() {
   const deck = [...ICONS, ...ICONS]
@@ -58,12 +59,12 @@ export default function MemoryGame() {
     <div className="care-tool-panel">
       <div className="row between mb">
         <span className="muted" style={{ fontSize: ".85rem" }}>Moves: {moves}</span>
-        <button className="btn ghost sm" onClick={reset}>🔄 Restart</button>
+        <button className="btn ghost sm" onClick={reset}><Glyph name="restart" /> Restart</button>
       </div>
 
       {allMatched ? (
         <div className="center" style={{ padding: 24 }}>
-          <div style={{ fontSize: "2.2rem" }}>🎉</div>
+          <div style={{ fontSize: "2.2rem" }}><Glyph name="party" /></div>
           <div style={{ fontWeight: 700, marginTop: 6 }}>Completed in {moves} moves!</div>
           <button className="btn sm mt" onClick={reset}>Play again</button>
         </div>
@@ -79,7 +80,7 @@ export default function MemoryGame() {
                 disabled={isUp}
                 aria-label={isUp ? c.icon : "Hidden card"}
               >
-                <span>{isUp ? c.icon : "❔"}</span>
+                <span><Glyph name={isUp ? c.icon : "question"} /></span>
               </button>
             );
           })}

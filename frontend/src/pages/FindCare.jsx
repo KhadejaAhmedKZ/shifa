@@ -4,6 +4,8 @@ import { motion } from "framer-motion";
 import { HOSPITALS, DOCTORS, SPECIALTIES } from "../data/directory.js";
 import { EmptyState } from "../components/ui.jsx";
 import BookVisitDialog from "../components/BookVisitDialog.jsx";
+import Glyph from "../components/Glyph.jsx";
+import { Paged } from "../components/Panes.jsx";
 
 function Stars({ rating }) {
   return (
@@ -64,23 +66,23 @@ export default function FindCare() {
 
       <div className="row wrap" style={{ gap: 10 }}>
         <div className="tabs" style={{ marginBottom: 0, borderBottom: "none" }}>
-          <button className={"tab" + (tab === "hospitals" ? " active" : "")} onClick={() => setTab("hospitals")}>🏥 Hospitals</button>
-          <button className={"tab" + (tab === "doctors" ? " active" : "")} onClick={() => setTab("doctors")}>👨‍⚕️ Doctors</button>
+          <button className={"tab" + (tab === "hospitals" ? " active" : "")} onClick={() => setTab("hospitals")}><Glyph name="hospital" /> Hospitals</button>
+          <button className={"tab" + (tab === "doctors" ? " active" : "")} onClick={() => setTab("doctors")}><Glyph name="doctor" /> Doctors</button>
         </div>
         <input
           type="search"
           aria-label="Search doctors and hospitals by name"
           className="clinical-search"
-          style={{ maxWidth: 240 }}
+          style={{ flex: "1 1 200px", maxWidth: 240 }}
           placeholder="Search by name…"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
-        <select aria-label="Specialty" value={specialty} onChange={(e) => setSpecialty(e.target.value)} style={{ maxWidth: 180 }}>
+        <select aria-label="Specialty" value={specialty} onChange={(e) => setSpecialty(e.target.value)} style={{ flex: "1 1 120px", maxWidth: 180, width: "auto" }}>
           {SPECIALTIES.map((s) => <option key={s}>{s}</option>)}
         </select>
         {tab === "hospitals" && (
-          <select aria-label="Sort hospitals by" value={sort} onChange={(e) => setSort(e.target.value)} style={{ maxWidth: 180 }}>
+          <select aria-label="Sort hospitals by" value={sort} onChange={(e) => setSort(e.target.value)} style={{ flex: "1 1 120px", maxWidth: 180, width: "auto" }}>
             <option value="rating">Best rated</option>
             <option value="distance">Nearest</option>
             <option value="wait">Shortest wait</option>
@@ -89,9 +91,8 @@ export default function FindCare() {
       </div>
 
       {tab === "hospitals" && (
-        hospitals.length === 0 ? <EmptyState icon="🏥" title="No hospitals match" hint="Try another specialty." /> : (
-          <div className="grid cols-2">
-            {hospitals.map((h, i) => (
+        hospitals.length === 0 ? <EmptyState icon="hospital" title="No hospitals match" hint="Try another specialty." /> : (
+          <Paged items={hospitals} size={4} phone={2} resetKey={`${query}|${specialty}|${sort}`} className="grid cols-2">{(h, i) => (
               <motion.div
                 key={h.id}
                 className="card"
@@ -103,7 +104,7 @@ export default function FindCare() {
                   <div>
                     <h3 className="card-title" style={{ marginBottom: 2 }}>{h.name}</h3>
                     <div className="muted" style={{ fontSize: ".82rem" }}>
-                      📍 {h.area} · {h.distanceKm} km away
+                      <Glyph name="pin" /> {h.area} · {h.distanceKm} km away
                     </div>
                   </div>
                   <Stars rating={h.rating} />
@@ -117,24 +118,22 @@ export default function FindCare() {
                   {h.perks.join(" · ")}
                 </div>
                 <div className="row between" style={{ flexWrap: "wrap", gap: 8 }}>
-                  <span className="badge green">⏱ ~{h.waitMins} min wait</span>
+                  <span className="badge green"><Glyph name="timer" /> ~{h.waitMins} min wait</span>
                   <button
                     className="btn sm"
                     onClick={() => bookAt(h.specialties[0] === "General" ? "General" : h.specialties[0], h.name)}
                   >
-                    📅 Book here
+                    <Glyph name="calendar" /> Book here
                   </button>
                 </div>
               </motion.div>
-            ))}
-          </div>
+            )}</Paged>
         )
       )}
 
       {tab === "doctors" && (
-        doctors.length === 0 ? <EmptyState icon="👨‍⚕️" title="No doctors match" hint="Try another specialty." /> : (
-          <div className="grid cols-2">
-            {doctors.map((d, i) => (
+        doctors.length === 0 ? <EmptyState icon="doctor" title="No doctors match" hint="Try another specialty." /> : (
+          <Paged items={doctors} size={4} phone={2} resetKey={`${query}|${specialty}`} className="grid cols-2">{(d, i) => (
               <motion.div
                 key={d.id}
                 className="card"
@@ -156,15 +155,14 @@ export default function FindCare() {
                 </div>
                 <div className="row wrap" style={{ gap: 6, margin: "12px 0" }}>
                   <span className="badge gray">{d.years} yrs experience</span>
-                  <span className="badge gray">🗣 {d.languages.join(", ")}</span>
+                  <span className="badge gray"><Glyph name="languages" /> {d.languages.join(", ")}</span>
                   <span className="badge gray">{d.reviews} reviews</span>
                 </div>
                 <button className="btn sm" onClick={() => bookAt(d.specialty, d.hospital, d.name)}>
-                  📅 Book with {d.name.split(" ")[0]} {d.name.split(" ").slice(-1)[0]}
+                  <Glyph name="calendar" /> Book with {d.name.split(" ")[0]} {d.name.split(" ").slice(-1)[0]}
                 </button>
               </motion.div>
-            ))}
-          </div>
+            )}</Paged>
         )
       )}
       <BookVisitDialog booking={booking} onClose={() => setBooking(null)} />

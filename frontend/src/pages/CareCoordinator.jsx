@@ -1,6 +1,6 @@
 import { appLocale } from "../i18n/translator.js";
 import { useEffect, useState } from "react";
-import { Activity, CalendarCheck, ChevronRight, CheckCircle2, ClipboardList, HeartHandshake, History, MessagesSquare, Network, Pill, RefreshCw, Send, ShieldCheck, Stethoscope, Users, Accessibility, ChartNoAxesCombined, Dumbbell, CircleAlert } from "lucide-react";
+import { Activity, CalendarCheck, ChevronRight, CheckCircle2, ClipboardList, HeartHandshake, MessagesSquare, Network, Pill, RefreshCw, Send, ShieldCheck, Stethoscope, Users, Accessibility, ChartNoAxesCombined, Dumbbell, CircleAlert } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useToast } from "../context/ToastContext.jsx";
@@ -13,22 +13,24 @@ import { openAssistant } from "../components/assistant/AssistantWidget.jsx";
 
 import { partitionActions, statusLabel } from "../utils/carePlan.js";
 import "./CareCoordinator.css";
+import Glyph from "../components/Glyph.jsx";
+import Panes, { Paged } from "../components/Panes.jsx";
 
 function Memories({ items, onForget }) {
   if (!items.length) return null;
   return (
-    <details className="card">
-      <summary style={{ cursor: "pointer", fontWeight: 700 }}>🧠 What Sanadi remembers about you ({items.length})</summary>
+    <section className="card">
+      <h2 className="card-title"><Glyph name="brain" /> What Sanadi remembers about you ({items.length})</h2>
       <p className="muted" style={{ fontSize: 12.5 }}>Used to make answers fit you. Only you can remove these.</p>
       <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 8 }}>
-        {items.map((m) => (
+        <Paged items={items} size={5} phone={5}>{(m) => (
           <li key={m.id} className="row between" style={{ gap: 10, alignItems: "center" }}>
             <span style={{ minWidth: 0 }}>{m.fact}</span>
             <button type="button" className="btn ghost sm" onClick={() => onForget(m)} aria-label={`Forget: ${m.fact}`}>Forget</button>
           </li>
-        ))}
+        )}</Paged>
       </ul>
-    </details>
+    </section>
   );
 }
 
@@ -123,6 +125,7 @@ export default function CareCoordinator() {
   const [agent, setAgent] = useState(null);
   const [records, setRecords] = useState([]);
   const [memories, setMemories] = useState([]);
+  const [pane, setPane] = useState(0);
   const [focus, setFocus] = useState("overview");
   const busy = running || busyId !== null;
   const { current, waiting, history } = partitionActions(agent?.proposals || [], records);
@@ -143,6 +146,7 @@ export default function CareCoordinator() {
 
   async function run(mode, topic = focus) {
     if (running || (mode === "ask" && !message.trim())) return;
+    setPane(0);
     setRunning(true);
     setError("");
     setAgent(null);
@@ -190,6 +194,8 @@ export default function CareCoordinator() {
       <div><h1>AI Care Coordinator</h1><p className="muted">One request for your whole care team.</p></div>
       <Link to="/scorecard">How we test Sanad</Link>
     </div>
+    <Panes value={pane} onChange={setPane} labels={["New request", `Waiting for your OK (${waiting.length})`, `Recent decisions (${history.length})`, "What Sanadi remembers"]}>
+    <div className="cc">
     <section className="card cc-compose">
       <form onSubmit={e => { e.preventDefault(); run("ask"); }}>
         <label htmlFor="cc-request">What do you need done?</label>
@@ -243,23 +249,21 @@ export default function CareCoordinator() {
     </div>}
     {agent?.reply && <AnswerCard answer={agent}/>}
     {!!agent?.signals?.length && <section className="card"><h2>What I found this week</h2>
-      {agent.signals.map(s => <p key={s.key}>{s.icon} {s.text}</p>)}</section>}
+      {agent.signals.map(s => <p key={s.key}><Glyph name={s.icon} /> {s.text}</p>)}</section>}
     {!urgent && current.length > 0 && <section className="cc-stack">
       <div className="cc-line cc-spread"><h2>Your plan</h2><button className="btn sm ghost" disabled={busy} onClick={load}><RefreshCw size={15}/> Check status</button></div>
       {current.map(render)}
     </section>}
     <Team entries={agent?.team || live?.team} steps={agent?.steps}/>
     {agent?.videos?.length > 0 && <Videos videos={agent.videos}/>}
-    {!urgent && waiting.length > 0 && <details className="cc-stack" open={!agent && !running}>
-      <summary>Waiting for your OK ({waiting.length})</summary>{waiting.map(render)}
-    </details>}
-    {!!history.length && <details className="cc-stack">
-      <summary><History size={17}/> Recent decisions ({history.length})</summary>
-      <button className="btn sm ghost" onClick={load}>Check status</button>{history.map(render)}
-    </details>}
-    <Memories items={memories} onForget={async m => {
+    </div>
+    {!urgent && waiting.length > 0 ? <div className="cc-stack"><Paged items={waiting} size={2} phone={1}>{render}</Paged></div> : null}
+    {history.length ? <div className="cc-stack"><Paged items={history} size={2} phone={1}>{render}</Paged>
+      <button className="btn sm ghost" onClick={load}><RefreshCw size={15}/> Check status</button></div> : null}
+    {memories.length ? <Memories items={memories} onForget={async m => {
       try { await api.agentForget(m.id); remember(); toast.success("Forgotten"); } catch(e) { toast.error(e.message); }
-    }}/>
+    }}/> : null}
+    </Panes>
     <div className="cc-line cc-spread muted"><small>Prototype · sample data · decision support only</small>
       <button type="button" className="linklike cc-line" onClick={() => openAssistant()}><MessagesSquare size={16}/> Ask Sanad</button></div>
   </div>;

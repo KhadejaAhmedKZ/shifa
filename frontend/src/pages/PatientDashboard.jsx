@@ -5,6 +5,8 @@ import { useAuth } from "../context/AuthContext.jsx";
 import { api } from "../api/client.js";
 import { StatCard, EmptyState, ErrorNote } from "../components/ui.jsx";
 import { SkeletonStatGrid, SkeletonList } from "../components/Skeleton.jsx";
+import Glyph from "../components/Glyph.jsx";
+import Panes, { Paged } from "../components/Panes.jsx";
 
 export default function PatientDashboard() {
   const { user } = useAuth();
@@ -48,23 +50,23 @@ export default function PatientDashboard() {
       </div>
 
       <div className="grid cols-4">
-        <StatCard icon="💊" value={dash.medications.length} label="Active medications" accent={color["primary"]} />
-        <StatCard icon="✅" value={`${Math.round(dash.adherence_rate * 100)}%`} label="Adherence" accent={color["success"]} />
-        <StatCard icon="📅" value={dash.appointments.length} label="Upcoming visits" accent={chart[6]} />
-        <StatCard icon="🩺" value={dash.recent_symptoms.length} label="Symptom logs" accent={color["warning"]} />
+        <StatCard icon="pill" value={dash.medications.length} label="Active medications" accent={color["primary"]} />
+        <StatCard icon="ok" value={`${Math.round(dash.adherence_rate * 100)}%`} label="Adherence" accent={color["success"]} />
+        <StatCard icon="calendar" value={dash.appointments.length} label="Upcoming visits" accent={chart[6]} />
+        <StatCard icon="doctor" value={dash.recent_symptoms.length} label="Symptom logs" accent={color["warning"]} />
       </div>
 
-      <div className="grid cols-2">
+      <Panes side labels={["Medications", "Appointments", "Symptoms"]}>
         <div className="card">
-          <h3 className="card-title">💊 Medications</h3>
+          <h3 className="card-title"><Glyph name="pill" /> Medications</h3>
           <p className="card-sub">Your current prescriptions</p>
           {dash.medications.length === 0 ? (
-            <EmptyState icon="💊" title="No medications yet" />
+            <EmptyState icon="pill" title="No medications yet" />
           ) : (
-            dash.medications.map((m) => (
+            <Paged items={dash.medications} size={4} phone={4}>{(m) => (
               <div className="list-row" key={m.id}>
                 <div className="lead">
-                  <div className="dot">💊</div>
+                  <div className="dot"><Glyph name="pill" /></div>
                   <div>
                     <div style={{ fontWeight: 700 }}>{m.name}</div>
                     <div className="muted" style={{ fontSize: ".85rem" }}>{m.dosage} · {m.schedule || "as needed"}</div>
@@ -72,20 +74,20 @@ export default function PatientDashboard() {
                 </div>
                 <span className="badge green">Active</span>
               </div>
-            ))
+            )}</Paged>
           )}
         </div>
 
         <div className="card">
-          <h3 className="card-title">📅 Upcoming appointments</h3>
+          <h3 className="card-title"><Glyph name="calendar" /> Upcoming appointments</h3>
           <p className="card-sub">Your scheduled visits</p>
           {dash.appointments.length === 0 ? (
-            <EmptyState icon="📅" title="No upcoming appointments" />
+            <EmptyState icon="calendar" title="No upcoming appointments" />
           ) : (
-            dash.appointments.map((a) => (
+            <Paged items={dash.appointments} size={4} phone={4}>{(a) => (
               <div className="list-row" key={a.id}>
                 <div className="lead">
-                  <div className="dot">🏥</div>
+                  <div className="dot"><Glyph name="hospital" /></div>
                   <div>
                     <div style={{ fontWeight: 700 }}>{a.department}</div>
                     <div className="muted" style={{ fontSize: ".85rem" }}>{a.reason || "General visit"}</div>
@@ -93,21 +95,19 @@ export default function PatientDashboard() {
                 </div>
                 <span className="badge">{fmt(a.scheduled_for)}</span>
               </div>
-            ))
+            )}</Paged>
           )}
         </div>
-      </div>
-
       <div className="card">
-        <h3 className="card-title">🩺 Recent symptoms</h3>
+        <h3 className="card-title"><Glyph name="doctor" /> Recent symptoms</h3>
         <p className="card-sub">Tracked check-ins and pain levels</p>
         {dash.recent_symptoms.length === 0 ? (
-          <EmptyState icon="🩺" title="No symptoms logged" hint="Log symptoms from the AI Assistant or Medications page." />
+          <EmptyState icon="doctor" title="No symptoms logged" hint="Log symptoms from the AI Assistant or Medications page." />
         ) : (
-          dash.recent_symptoms.map((s) => (
+          <Paged items={dash.recent_symptoms} size={3} phone={3}>{(s) => (
             <div className="list-row" key={s.id}>
               <div className="lead">
-                <div className="dot">📝</div>
+                <div className="dot"><Glyph name="note" /></div>
                 <div>
                   <div style={{ fontWeight: 600 }}>{s.description}</div>
                   <div className="muted" style={{ fontSize: ".8rem" }}>{fmt(s.logged_at)}</div>
@@ -119,9 +119,12 @@ export default function PatientDashboard() {
                 </span>
               )}
             </div>
-          ))
+          )}</Paged>
         )}
       </div>
+      </Panes>
+
+      
     </div>
   );
 }

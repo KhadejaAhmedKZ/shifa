@@ -6,8 +6,9 @@ import { api } from "../api/client.js";
 import { StatCard, Loader, ErrorNote } from "../components/ui.jsx";
 import RehabSkeleton from "../components/RehabSkeleton.jsx";
 import RehabCoach from "../components/RehabCoach.jsx";
-import ProgressRing from "../components/ProgressRing.jsx";
 import { useToast } from "../context/ToastContext.jsx";
+import Glyph from "../components/Glyph.jsx";
+import Panes, { Paged } from "../components/Panes.jsx";
 
 const SCENE_BG = {
   garden: "linear-gradient(160deg,#134e2b,#166534)",
@@ -18,15 +19,15 @@ const SCENE_BG = {
 };
 
 const ACHIEVEMENTS = [
-  { id: "first", icon: "🥇", label: "First Session", test: (p) => p.total_sessions >= 1 },
-  { id: "streak5", icon: "🔥", label: "5 Sessions", test: (p) => p.total_sessions >= 5 },
-  { id: "streak10", icon: "🏅", label: "10 Sessions", test: (p) => p.total_sessions >= 10 },
-  { id: "level3", icon: "⭐", label: "Level 3", test: (p) => p.level >= 3 },
-  { id: "level5", icon: "🌟", label: "Level 5", test: (p) => p.level >= 5 },
-  { id: "points100", icon: "💯", label: "100 Points", test: (p) => p.total_points >= 100 },
+  { id: "first", icon: "medal", label: "First Session", test: (p) => p.total_sessions >= 1 },
+  { id: "streak5", icon: "flame", label: "5 Sessions", test: (p) => p.total_sessions >= 5 },
+  { id: "streak10", icon: "award", label: "10 Sessions", test: (p) => p.total_sessions >= 10 },
+  { id: "level3", icon: "star", label: "Level 3", test: (p) => p.level >= 3 },
+  { id: "level5", icon: "star", label: "Level 5", test: (p) => p.level >= 5 },
+  { id: "points100", icon: "gauge", label: "100 Points", test: (p) => p.total_points >= 100 },
 ];
 
-const CONFETTI = ["🎉", "✨", "⭐", "🎊", "💫"];
+const CONFETTI = ["party", "sparkles", "star", "party", "sparkles"];
 
 function ConfettiBurst({ show }) {
   return (
@@ -47,7 +48,7 @@ function ConfettiBurst({ show }) {
               }}
               transition={{ duration: 1.1 + Math.random() * 0.6, ease: "easeOut" }}
             >
-              {CONFETTI[i % CONFETTI.length]}
+              <Glyph name={CONFETTI[i % CONFETTI.length]} />
             </motion.span>
           ))}
         </div>
@@ -170,7 +171,7 @@ export default function Rehab() {
       setScores({ accuracy: 0, rom: 0, posture: 0, overall: 0 });
       await loadProgress();
       setError("");
-      toast.success(`Session saved — you earned ${res.points} points! 🎉`);
+      toast.success(`Session saved — you earned ${res.points} points!`);
     } catch (e) { setError(e.message); }
   }
 
@@ -194,54 +195,20 @@ export default function Rehab() {
 
   return (
     <div className="grid" style={{ gap: 22 }}>
-      <motion.div
-        className="vr-hero"
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-      >
-        <div className="blob-field">
-          <div className="blob" style={{ width: 260, height: 260, background: tokenColor["accent"], top: -70, left: -40 }} />
-          <div className="blob" style={{ width: 220, height: 220, background: chart[4], bottom: -60, right: 0, animationDelay: "3s" }} />
-        </div>
-        <div style={{ position: "relative", zIndex: 1 }}>
-          <span className="badge" style={{ background: "rgba(255,255,255,.18)", color: tokenColor["on-dark"] }}>🥽 VR Control Center</span>
-          <h1 style={{ margin: "10px 0 6px", fontSize: "2rem" }}>Rehabilitation Session</h1>
-          <p style={{ margin: 0, opacity: .9, maxWidth: 520 }}>
-            A virtual physiotherapist demonstrates each move on one side while the camera tracks
-            your body on the other — with live accuracy, range-of-motion and posture scoring.
-          </p>
-          {!running && !done && (
-            <motion.button
-              className="btn lg gradient mt"
-              onClick={start}
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.97 }}
-              style={{ background: tokenColor["on-dark"], color: "var(--primary-600)" }}
-            >
-              ▶ Start VR Session
-            </motion.button>
-          )}
-        </div>
-        {progress && (
-          <div className="vr-hero-ring">
-            <ProgressRing value={levelPct} size={100} color={tokenColor["on-dark"]} label={`Lv ${progress.level}`} sublabel={`${levelPct}/100 pts`} />
-          </div>
-        )}
-      </motion.div>
+      <h1 className="sr-only">Rehabilitation session</h1>
 
       <ErrorNote message={error} />
 
       {progress && (
         <div className="grid cols-4">
-          <StatCard icon="⏱️" value={formatDuration(sessionSeconds)} label="Session duration" accent={tokenColor["accent"]} />
-          <StatCard icon="🔥" value={calories} label="Est. calories" accent={chart[5]} />
-          <StatCard icon="🦿" value={`${pct}%`} label="Mobility this rep" accent={tokenColor["success"]} />
-          <StatCard icon="🩹" value={progress.avg_pain ?? "—"} label="Avg pain" accent={tokenColor["danger"]} />
+          <StatCard icon="timer" value={formatDuration(sessionSeconds)} label="Session duration" accent={tokenColor["accent"]} />
+          <StatCard icon="flame" value={calories} label="Est. calories" accent={chart[5]} />
+          <StatCard icon="walk" value={`${pct}%`} label="Mobility this rep" accent={tokenColor["success"]} />
+          <StatCard icon="bandage" value={progress.avg_pain ?? "—"} label="Avg pain" accent={tokenColor["danger"]} />
         </div>
       )}
 
-      <div className="grid" style={{ gridTemplateColumns: "1.4fr 1fr" }}>
+      <Panes side className="rehab-main" labels={["Session", "Exercises and progress"]}>
         <div>
           <div
             className={"vr-stage" + (running ? " active" : "")}
@@ -249,8 +216,8 @@ export default function Rehab() {
           >
             <ConfettiBurst show={done} />
             <div className="vr-hud">
-              <span>🎯 {selected?.name}</span>
-              <span>{coachMode ? "🎥 Coach Mode" : "🎞️ Guided"} · ⚙️ {difficulty}</span>
+              <span><Glyph name="target" /> {selected?.name}</span>
+              <span>{coachMode ? <><Glyph name="video" /> Coach Mode</> : <><Glyph name="film" /> Guided</>} · <Glyph name="settings" /> {difficulty}</span>
             </div>
             <div className={"rehab-skeleton-wrap" + (coachMode ? " coach" : "")}>
               {coachMode && selected ? (
@@ -277,7 +244,7 @@ export default function Rehab() {
               )}
             </div>
             <div className="rep-block">
-              <span className="rep-label">{coachMode ? "3️⃣ Reps completed — keep going" : "Reps completed"}</span>
+              <span className="rep-label">{coachMode ? "Reps completed — keep going" : "Reps completed"}</span>
               <div className="rep-counter">{reps}<span>/{selected?.target_reps}</span></div>
             </div>
             <div style={{ width: "min(560px, 82%)" }}>
@@ -286,29 +253,29 @@ export default function Rehab() {
               </div>
             </div>
             <div style={{ marginTop: 12, opacity: .9, fontSize: ".95rem" }}>
-              {done ? "🎉 Great job — session complete!" : running ? "Follow the coach and copy the movement…" : "Press Start when you're ready"}
+              {done ? <><Glyph name="party" /> Great job — session complete!</> : running ? "Follow the coach and copy the movement…" : "Press Start when you're ready"}
             </div>
           </div>
 
           {done && (
             <motion.div className="card mt" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-              <h3 className="card-title">🏁 Session summary — {selected?.name}</h3>
+              <h3 className="card-title"><Glyph name="flag" /> Session summary — {selected?.name}</h3>
               <div className="grid cols-3" style={{ gap: 10, marginTop: 6 }}>
-                <StatCard icon="✅" value={`${reps}/${selected?.target_reps}`} label="Reps completed" accent={tokenColor["success"]} />
-                <StatCard icon="⏱️" value={formatDuration(sessionSeconds)} label="Time exercised" accent={tokenColor["accent"]} />
-                <StatCard icon="🔥" value={calories} label="Est. calories" accent={chart[5]} />
+                <StatCard icon="ok" value={`${reps}/${selected?.target_reps}`} label="Reps completed" accent={tokenColor["success"]} />
+                <StatCard icon="timer" value={formatDuration(sessionSeconds)} label="Time exercised" accent={tokenColor["accent"]} />
+                <StatCard icon="flame" value={calories} label="Est. calories" accent={chart[5]} />
                 {coachMode && scores.overall > 0 && <>
-                  <StatCard icon="🎯" value={`${scores.accuracy}%`} label="Accuracy" accent={tokenColor["success"]} />
-                  <StatCard icon="🦿" value={`${scores.rom}%`} label="Range of motion" accent={tokenColor["accent"]} />
-                  <StatCard icon="🧍" value={`${scores.posture}%`} label="Posture" accent={chart[4]} />
+                  <StatCard icon="target" value={`${scores.accuracy}%`} label="Accuracy" accent={tokenColor["success"]} />
+                  <StatCard icon="walk" value={`${scores.rom}%`} label="Range of motion" accent={tokenColor["accent"]} />
+                  <StatCard icon="person" value={`${scores.posture}%`} label="Posture" accent={chart[4]} />
                 </>}
               </div>
               <div className="meal-note" style={{ marginTop: 12 }}>
-                <strong>🧠 AI feedback:</strong> {summaryFeedback()}
+                <strong><Glyph name="brain" /> AI feedback:</strong> {summaryFeedback()}
               </div>
               {exercises.length > 1 && (
                 <p className="muted" style={{ fontSize: ".85rem", marginTop: 10 }}>
-                  👉 Recommended next: <strong>{(exercises[(exercises.findIndex((e) => e.id === selected?.id) + 1) % exercises.length] || {}).name}</strong>
+                  <Glyph name="pointer" /> Recommended next: <strong>{(exercises[(exercises.findIndex((e) => e.id === selected?.id) + 1) % exercises.length] || {}).name}</strong>
                 </p>
               )}
             </motion.div>
@@ -321,14 +288,14 @@ export default function Rehab() {
               disabled={running}
               title="Watch a virtual coach and copy the movement — the camera tracks your body and scores your form"
             >
-              {coachMode ? "🎥 Coach Mode: ON" : "🎥 Coach Mode: OFF"}
+              {coachMode ? <><Glyph name="video" /> Coach Mode: ON</> : <><Glyph name="video" /> Coach Mode: OFF</>}
             </button>
-            {!running && !done && <button className="btn lg" onClick={start}>▶ Start session</button>}
-            {running && <button className="btn danger lg" onClick={stop}>⏸ Pause</button>}
+            {!running && !done && <button className="btn lg" onClick={start}><Glyph name="play" /> Start session</button>}
+            {running && <button className="btn danger lg" onClick={stop}><Glyph name="pause" /> Pause</button>}
             {coachMode && running && (
               <div className="row" style={{ gap: 6 }}>
                 <button className="btn secondary sm" onClick={() => setPlaying((p) => !p)} title="Play / pause the coach">
-                  {playing ? "⏸ Coach" : "▶ Coach"}
+                  {playing ? <><Glyph name="pause" /> Coach</> : <><Glyph name="play" /> Coach</>}
                 </button>
                 {[0.5, 1, 1.5].map((sp) => (
                   <button key={sp} className={"btn sm " + (speed === sp ? "" : "secondary")} onClick={() => setSpeed(sp)}>{sp}×</button>
@@ -363,7 +330,7 @@ export default function Rehab() {
           </div>
         </div>
 
-        <div className="grid" style={{ gap: 18 }}>
+        <Panes labels={["Exercises", "Achievements", "Recent sessions"]}>
           <div className="card">
             <h3 className="card-title">Exercises</h3>
             <p className="card-sub">Choose your prescribed routine</p>
@@ -385,7 +352,7 @@ export default function Rehab() {
                 aria-label={`Select exercise: ${ex.name}`}
               >
                 <div className="lead">
-                  <div className="dot">{selected?.id === ex.id ? "✅" : "🏋️"}</div>
+                  <div className="dot">{selected?.id === ex.id ? <Glyph name="ok" /> : <Glyph name="dumbbell" />}</div>
                   <div>
                     <div style={{ fontWeight: 700 }}>{ex.name}</div>
                     <div className="muted" style={{ fontSize: ".8rem" }}>{ex.area} · {ex.target_reps} reps</div>
@@ -396,40 +363,42 @@ export default function Rehab() {
           </div>
 
           <div className="card">
-            <h3 className="card-title">🏆 Achievements</h3>
-            <p className="card-sub">{unlocked.length}/{ACHIEVEMENTS.length} unlocked</p>
+            <h3 className="card-title"><Glyph name="trophy" /> Achievements</h3>
+            <p className="card-sub">{unlocked.length}/{ACHIEVEMENTS.length} unlocked{progress ? ` · Level ${progress.level} · ${levelPct}/100 pts` : ""}</p>
             <div className="achievement-grid">
               {ACHIEVEMENTS.map((a) => {
                 const isUnlocked = unlocked.some((u) => u.id === a.id);
                 return (
                   <div key={a.id} className={"achievement-badge" + (isUnlocked ? " unlocked" : "")} title={a.label}>
-                    <span>{a.icon}</span>
+                    <span><Glyph name={a.icon} /></span>
                     <div className="muted" style={{ fontSize: ".68rem", marginTop: 4 }}>{a.label}</div>
                   </div>
                 );
               })}
             </div>
           </div>
-        </div>
-      </div>
 
-      {progress?.recent?.length > 0 && (
-        <div className="card">
+          {progress?.recent?.length > 0 ? (
+            <div className="card">
           <h3 className="card-title">Recent sessions</h3>
-          {progress.recent.map((s, i) => (
+          <Paged items={progress.recent} size={5} phone={4}>{(s, i) => (
             <div className="list-row" key={i}>
               <div className="lead">
-                <div className="dot">🥽</div>
+                <div className="dot"><Glyph name="headset" /></div>
                 <div>
                   <div style={{ fontWeight: 700 }}>{s.exercise}</div>
-                  <div className="muted" style={{ fontSize: ".8rem" }}>{s.reps} reps · {s.difficulty}{s.accuracy != null ? ` · 🎯 ${s.accuracy}%` : ""}</div>
+                  <div className="muted" style={{ fontSize: ".8rem" }}>{s.reps} reps · {s.difficulty}{s.accuracy != null ? ` · ${s.accuracy}%` : ""}</div>
                 </div>
               </div>
               <span className="badge green">+{s.points} pts</span>
             </div>
-          ))}
+          )}</Paged>
         </div>
-      )}
+          ) : null}
+        </Panes>
+      </Panes>
+
+      
     </div>
   );
 }

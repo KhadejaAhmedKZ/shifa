@@ -3,19 +3,20 @@ import { ShieldCheck, Send, Sparkles, Volume2, Target, RotateCcw } from "lucide-
 import { useAuth } from "../context/AuthContext.jsx";
 import { api } from "../api/client.js";
 import { useLang } from "../context/LanguageContext.jsx";
-import LangSwitch from "../components/LangSwitch.jsx";
 import { speechLang } from "../i18n/translator.js";
 import { exerciseStrings } from "../data/exerciseStrings.js";
 import { EXERCISE_LIST } from "../lib/exerciseEngine.js";
 import PoseCoach from "../components/exercise/PoseCoach.jsx";
 import { ErrorNote } from "../components/ui.jsx";
+import Glyph from "../components/Glyph.jsx";
+import Panes from "../components/Panes.jsx";
 
 const LEVEL = { squat: "beginner", curl: "beginner", lunge: "intermediate" };
 const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
 export default function Exercise() {
   const { user } = useAuth();
-  const [lang, setLang] = useLang();
+  const [lang] = useLang();
   const t = exerciseStrings(lang);
   const [selected, setSelected] = useState("squat");
   const [runKey, setRunKey] = useState(0);
@@ -52,7 +53,7 @@ export default function Exercise() {
       const res = await api.exerciseCoach({ patient_id: user.id, message, lang, history });
       setChat((c) => [...c, { role: "coach", text: res.reply }]);
     } catch (e) {
-      setChat((c) => [...c, { role: "coach", text: `⚠️ ${e.message}` }]);
+      setChat((c) => [...c, { role: "coach", text: `${e.message}` }]);
     } finally { setThinking(false); }
   }
 
@@ -75,7 +76,7 @@ export default function Exercise() {
           <h1>{t("title")}</h1>
           <p>{t("subtitle")}</p>
         </div>
-          <LangSwitch />
+          
       </div>
 
       <div className="checkin-banner"><ShieldCheck size={17} /> {t("disclaimer")}</div>
@@ -88,7 +89,7 @@ export default function Exercise() {
           return (
             <button key={ex.id} className={"card exercise-pick" + (on ? " on" : "")} aria-pressed={on} onClick={() => pick(ex.id)}>
               <div className="row between">
-                <span className="exercise-pick-icon">{ex.icon}</span>
+                <span className="exercise-pick-icon"><Glyph name={ex.icon} /></span>
                 <span className={"badge " + (on ? "green" : "gray")}>{on ? t("selected") : t(LEVEL[ex.id])}</span>
               </div>
               <div className="exercise-pick-name">{t(ex.id)}</div>
@@ -99,7 +100,7 @@ export default function Exercise() {
         })}
       </div>
 
-      <div className="grid cols-2 checkin-split">
+      <Panes side className="checkin-split" labels={[t(selected), t("coach")]}>
         <div className="grid" style={{ gap: 14, alignContent: "start" }}>
           {!summary ? (
             <PoseCoach key={`${selected}-${runKey}`} exerciseId={selected} t={t} lang={lang} onFinish={onFinish} />
@@ -127,27 +128,10 @@ export default function Exercise() {
             </div>
           )}
 
-          <div className="card">
-            <h3 className="card-title">{t("recent")}</h3>
-            {sessions.length === 0 ? (
-              <p className="muted" style={{ margin: "6px 0 0" }}>{t("noSessions")}</p>
-            ) : (
-              sessions.slice(0, 6).map((s) => (
-                <div key={s.id} className="exercise-row">
-                  <div>
-                    <div style={{ fontWeight: 700 }}>{t(s.exercise)}</div>
-                    <div className="muted" style={{ fontSize: ".78rem" }}>
-                      {new Date(s.completed_at + "Z").toLocaleString(({ ar: "ar-AE", ur: "ur-PK" })[lang], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}
-                    </div>
-                  </div>
-                  <div style={{ fontWeight: 700 }}>{s.reps}/{s.target_reps} <span className="muted" style={{ fontWeight: 400 }}>{t("reps")}</span></div>
-                  <span className={"badge " + (s.form_consistency >= 75 ? "green" : s.form_consistency >= 50 ? "amber" : "red")}>{t("form")} {s.form_consistency}%</span>
-                </div>
-              ))
-            )}
-          </div>
+          
         </div>
 
+        <Panes labels={[t("coach"), t("recent")]}>
         <div className="card exercise-coach">
           <h3 className="card-title"><Sparkles size={18} style={{ verticalAlign: "-3px" }} /> {t("coach")}</h3>
           <p className="card-sub">{t("coachSub")}</p>
@@ -174,7 +158,27 @@ export default function Exercise() {
             <button className="btn gradient" type="submit" disabled={thinking || !draft.trim()}><Send size={16} /> {t("send")}</button>
           </form>
         </div>
-      </div>
+        <div className="card">
+            <h3 className="card-title">{t("recent")}</h3>
+            {sessions.length === 0 ? (
+              <p className="muted" style={{ margin: "6px 0 0" }}>{t("noSessions")}</p>
+            ) : (
+              sessions.slice(0, 6).map((s) => (
+                <div key={s.id} className="exercise-row">
+                  <div>
+                    <div style={{ fontWeight: 700 }}>{t(s.exercise)}</div>
+                    <div className="muted" style={{ fontSize: ".78rem" }}>
+                      {new Date(s.completed_at + "Z").toLocaleString(({ ar: "ar-AE", ur: "ur-PK" })[lang], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}
+                    </div>
+                  </div>
+                  <div style={{ fontWeight: 700 }}>{s.reps}/{s.target_reps} <span className="muted" style={{ fontWeight: 400 }}>{t("reps")}</span></div>
+                  <span className={"badge " + (s.form_consistency >= 75 ? "green" : s.form_consistency >= 50 ? "amber" : "red")}>{t("form")} {s.form_consistency}%</span>
+                </div>
+              ))
+            )}
+          </div>
+        </Panes>
+      </Panes>
     </div>
   );
 }

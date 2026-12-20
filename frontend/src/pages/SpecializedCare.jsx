@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import { api } from "../api/client.js";
 import { Loader, ErrorNote } from "../components/ui.jsx";
+import Glyph from "../components/Glyph.jsx";
 
 export default function SpecializedCare() {
   const [modules, setModules] = useState([]);
@@ -45,12 +46,12 @@ export default function SpecializedCare() {
               aria-label={locked ? `${m.name} module — patient accounts only` : `Open ${m.name} module`}
             >
               <div>
-                <div className="care-icon">{m.icon}</div>
+                <div className="care-icon"><Glyph name={m.icon} /></div>
                 <h3>{m.name}</h3>
                 <p>{m.tagline}</p>
               </div>
               <span className="btn care-go sm" aria-hidden="true">
-                {locked ? "🔒 Patients only" : "Open module →"}
+                {locked ? <><Glyph name="lock" /> Patients only</> : "Open module →"}
               </span>
             </div>
           );

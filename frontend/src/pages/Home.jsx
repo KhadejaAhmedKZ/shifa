@@ -3,22 +3,16 @@ import { appLocale } from "../i18n/translator.js";
 import { useEffect, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ScanFace, Dumbbell, Heart, Moon, Footprints, GlassWater, Scale, Activity, Droplet, TrendingUp, CheckCircle2 } from "lucide-react";
+import { ChevronRight, Heart, Moon, Footprints, GlassWater, Scale, Activity, Droplet, TrendingUp, CheckCircle2 } from "lucide-react";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useLocalStorage } from "../hooks/useLocalStorage.js";
 import { api } from "../api/client.js";
 import ProgressRing from "../components/ProgressRing.jsx";
 import AnimatedCounter from "../components/AnimatedCounter.jsx";
+import Modal from "../components/Modal.jsx";
 import ProactiveCards from "../components/agent/ProactiveCards.jsx";
-import { SkeletonStatGrid, SkeletonCard } from "../components/Skeleton.jsx";
+import { SkeletonCard } from "../components/Skeleton.jsx";
 import { extractVital, computeHealthScore } from "../utils/wellness.js";
-
-// Sanadi AI's main longevity features — shown first on the dashboard.
-const LONGEVITY = [
-  { to: "/check-in", icon: ScanFace, title: "Daily Check-in", sub: "30-sec camera scan of heart & breathing rate, plus a posture check.", tag: "Daily" },
-  { to: "/exercise", icon: Dumbbell, title: "Exercise", sub: "Camera coach for squats, curls & lunges, plus your AI Coach.", tag: "Strength" },
-];
-
 
 // User-entered vitals — no simulated numbers. Empty until the patient types
 // their own values (tap a tile to edit).
@@ -97,6 +91,7 @@ export default function Home() {
   const [myVitals, setMyVitals] = useLocalStorage(`shifa_vitals_${user?.id ?? "anon"}`, {});
   const isPatient = user?.role === "patient";
 
+  const [numbersOpen, setNumbersOpen] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   useEffect(() => {
     if (!isPatient) { setLoading(false); return; }
@@ -144,10 +139,11 @@ export default function Home() {
         <div>
           <p className="eyebrow">{today}</p>
           <h1>Hello, {firstName}</h1>
-          <p className="muted">Here is your day at a glance.</p>
+          <p className="muted home-hero-sub">Here is your day at a glance.</p>
         </div>
         <div className="home-hero-actions">
           <Link to="/check-in" className="btn lg">Start today's check-in</Link>
+          <Link to="/exercise" className="btn secondary lg">Exercise</Link>
           <Link to="/coordinator" className="btn secondary lg">Care Coordinator</Link>
         </div>
       </motion.section>
@@ -155,11 +151,11 @@ export default function Home() {
       {isPatient && <ProactiveCards patientId={user.id} onChange={() => setReloadKey((k) => k + 1)} />}
 
       <section aria-labelledby="today-h">
-        <h2 id="today-h" className="section-title">Today</h2>
+        <h2 id="today-h" className="sr-only">Today</h2>
         {loading ? (
-          <div className="grid cols-3"><SkeletonCard /><SkeletonCard /><SkeletonCard /></div>
+          <div className="today-grid"><SkeletonCard /><SkeletonCard /><SkeletonCard /></div>
         ) : (
-          <div className="grid cols-3">
+          <div className="today-grid">
             <Link to="/appointments" className="today-card">
               <span className="today-label">Next visit</span>
               {nextVisit ? (
@@ -183,59 +179,50 @@ export default function Home() {
               )}
             </Link>
             <Link to="/dashboard" className="today-card today-score">
-              <ProgressRing value={healthScore} size={76} color="var(--success)" label={String(healthScore)} />
+              <ProgressRing value={healthScore} size={56} color="var(--success)" label={String(healthScore)} />
               <span>
                 <span className="today-label">Health score</span>
-                <span className="muted" style={{ display: "block" }}>From medicines, pain and activity</span>
+                <span className="muted today-score-sub">From medicines, pain and activity</span>
               </span>
             </Link>
+            {/* All nine numbers live in one dialog so the page fits a single screen. */}
+            <button type="button" className="today-card numbers-bar" aria-haspopup="dialog" onClick={() => setNumbersOpen(true)}>
+              <span className="numbers-title">Your numbers</span>
+              {stats.map((st) => (
+                <span key={st.label} className="numbers-item">
+                  <span className="muted">{st.label}</span>
+                  <strong>{st.value}{st.suffix || ""}</strong>
+                </span>
+              ))}
+              <span className="numbers-more"><span>View or add</span> <ChevronRight size={18} aria-hidden="true" /></span>
+            </button>
           </div>
         )}
       </section>
 
-      <section aria-labelledby="checks-h">
-        <h2 id="checks-h" className="section-title">Your longevity checks</h2>
-        <p className="muted section-sub">Short camera checks that compare you with your own usual, and alert your care team early.</p>
-        <div className="grid cols-2">
-          {LONGEVITY.map((f) => (
-            <Link key={f.to} to={f.to} className="check-card">
-              <span className="check-icon" aria-hidden="true"><f.icon size={28} strokeWidth={2} /></span>
-              <span>
-                <span className="check-title">{f.title}</span>
-                <span className="muted check-sub">{f.sub}</span>
-              </span>
-              <span className="check-tag">{f.tag}</span>
-            </Link>
+      <Modal open={numbersOpen} onClose={() => setNumbersOpen(false)} title="Your numbers">
+        <p className="muted section-sub">Tap a tile to log today's value. Nothing here is simulated.</p>
+        <div className="numbers-grid">
+          {SELF_VITALS.map(({ key: vitalKey, ...v }, i) => (
+            <EditableVital
+              key={vitalKey}
+              {...v}
+              delay={i * 0.03}
+              value={myVitals[vitalKey]}
+              onSave={(val) => setMyVitals({ ...myVitals, [vitalKey]: val })}
+            />
+          ))}
+          {stats.map((st) => (
+            <div key={st.label} className="stat-card">
+              <div className="stat-icon" style={{ background: st.accent + "1c", color: st.accent }} aria-hidden="true"><st.icon size={22} strokeWidth={2} /></div>
+              <div className="stat-value">
+                {st.raw ? st.value : <AnimatedCounter value={st.value} suffix={st.suffix || ""} decimals={0} />}
+              </div>
+              <div className="stat-label">{st.label}</div>
+            </div>
           ))}
         </div>
-      </section>
-
-      <section aria-labelledby="vitals-h">
-        <h2 id="vitals-h" className="section-title">Your numbers</h2>
-        <p className="muted section-sub">Tap a tile to log today's value. Nothing here is simulated.</p>
-        {loading ? <SkeletonStatGrid count={4} /> : (
-          <div className="grid cols-4">
-            {stats.map((s) => (
-              <div key={s.label} className="stat-card">
-                <div className="stat-icon" style={{ background: s.accent + "1c", color: s.accent }} aria-hidden="true"><s.icon size={22} strokeWidth={2} /></div>
-                <div className="stat-value">
-                  {s.raw ? s.value : <AnimatedCounter value={s.value} suffix={s.suffix || ""} decimals={s.decimals || 0} />}
-                </div>
-                <div className="stat-label">{s.label}</div>
-              </div>
-            ))}
-            {SELF_VITALS.map(({ key: vitalKey, ...v }, i) => (
-              <EditableVital
-                key={vitalKey}
-                {...v}
-                delay={(stats.length + i) * 0.04}
-                value={myVitals[vitalKey]}
-                onSave={(val) => setMyVitals({ ...myVitals, [vitalKey]: val })}
-              />
-            ))}
-          </div>
-        )}
-      </section>
+      </Modal>
     </div>
   );
 }

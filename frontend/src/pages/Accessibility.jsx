@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { useAccessibility } from "../context/AccessibilityContext.jsx";
 import { useVoice } from "../hooks/useVoice.js";
+import Glyph from "../components/Glyph.jsx";
+import Panes from "../components/Panes.jsx";
 
 function Toggle({ on, onClick, icon, title, desc }) {
   return (
     <div className="list-row">
       <div className="lead">
-        <div className="dot">{icon}</div>
+        <div className="dot"><Glyph name={icon} /></div>
         <div>
           <div style={{ fontWeight: 700 }}>{title}</div>
           <div className="muted" style={{ fontSize: ".85rem" }}>{desc}</div>
@@ -31,22 +33,23 @@ export default function Accessibility() {
         <p>Adapt Sanadi AI to your needs — powered by the Accessibility agent.</p>
       </div>
 
+      <Panes labels={["Display and voice", "Screen reader", "Face control", "Speech to text"]}>
       <div className="grid cols-2">
         <div className="card">
           <h3 className="card-title">Display</h3>
           <p className="card-sub">Make the interface easier to read</p>
-          <Toggle on={settings.largeText} onClick={() => toggle("largeText")} icon="🔠" title="Large text" desc="Increase text size across the app" />
-          <Toggle on={settings.highContrast} onClick={() => toggle("highContrast")} icon="◐" title="High contrast" desc="Dark, high-contrast color scheme" />
+          <Toggle on={settings.largeText} onClick={() => toggle("largeText")} icon="text" title="Large text" desc="Increase text size across the app" />
+          <Toggle on={settings.highContrast} onClick={() => toggle("highContrast")} icon="contrast" title="High contrast" desc="Dark, high-contrast color scheme" />
         </div>
 
         <div className="card">
           <h3 className="card-title">Voice</h3>
           <p className="card-sub">Hands-free interaction</p>
-          <Toggle on={settings.voiceEnabled} onClick={() => toggle("voiceEnabled")} icon="🔊" title="Read replies aloud" desc="Text-to-speech for AI responses" />
+          <Toggle on={settings.voiceEnabled} onClick={() => toggle("voiceEnabled")} icon="volume" title="Read replies aloud" desc="Text-to-speech for AI responses" />
 
           <div className="mt-lg">
             <button className="btn secondary" onClick={() => speak("Hello! This is Sanadi AI reading text aloud for you.")}>
-              ▶ Test text-to-speech
+              <Glyph name="play" /> Test text-to-speech
             </button>{" "}
             <button className="btn ghost" onClick={stopSpeaking}>Stop</button>
           </div>
@@ -54,7 +57,7 @@ export default function Accessibility() {
       </div>
 
       <div className="card">
-        <h3 className="card-title">📢 Screen Reader Mode</h3>
+        <h3 className="card-title"><Glyph name="megaphone" /> Screen Reader Mode</h3>
         <p className="card-sub">
           For blind and low-vision users — Sanadi AI speaks the interface aloud so you
           can use it without seeing the screen.
@@ -62,7 +65,7 @@ export default function Accessibility() {
         <Toggle
           on={settings.screenReader}
           onClick={() => toggle("screenReader")}
-          icon="📢"
+          icon="megaphone"
           title="Enable screen reader mode"
           desc="Announces pages and reads buttons, links and fields aloud"
         />
@@ -79,7 +82,7 @@ export default function Accessibility() {
       </div>
 
       <div className="card">
-        <h3 className="card-title">👁️ Hands-free Face Control</h3>
+        <h3 className="card-title"><Glyph name="eye" /> Hands-free Face Control</h3>
         <p className="card-sub">
           For limited hand/arm mobility — steer a pointer with your <b>head</b> and
           <b> blink</b> to tap. Runs entirely in your browser; the camera video never
@@ -88,7 +91,7 @@ export default function Accessibility() {
         <Toggle
           on={settings.faceControl}
           onClick={() => toggle("faceControl")}
-          icon="👁️"
+          icon="eye"
           title="Enable face control"
           desc="Head-move the pointer, blink to click (asks for camera access)"
         />
@@ -105,7 +108,7 @@ export default function Accessibility() {
       </div>
 
       <div className="card">
-        <h3 className="card-title">🎤 Speech-to-text</h3>
+        <h3 className="card-title"><Glyph name="mic" /> Speech-to-text</h3>
         <p className="card-sub">
           {voice.supported ? "Tap the mic and speak — your words appear below." : "Your browser doesn't support speech recognition."}
         </p>
@@ -115,7 +118,7 @@ export default function Accessibility() {
               className={"btn lg " + (voice.listening ? "danger" : "")}
               onClick={() => (voice.listening ? voice.stop() : voice.start())}
             >
-              {voice.listening ? "⏹ Stop listening" : "🎤 Start listening"}
+              {voice.listening ? <><Glyph name="stop" /> Stop listening</> : <><Glyph name="mic" /> Start listening</>}
             </button>
             <div className="card" style={{ flex: 1, minWidth: 240, background: "var(--surface-2)" }}>
               {heard || voice.transcript || <span className="muted">Your speech will appear here…</span>}
@@ -123,9 +126,10 @@ export default function Accessibility() {
           </div>
         )}
       </div>
+      </Panes>
 
       <div className="card center" style={{ background: "var(--mint)" }}>
-        💡 Tip: These settings are saved on this device and apply everywhere in Sanadi AI.
+        <Glyph name="idea" /> Tip: These settings are saved on this device and apply everywhere in Sanadi AI.
       </div>
     </div>
   );

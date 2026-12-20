@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { PoseLandmarker, FilesetResolver } from "@mediapipe/tasks-vision";
 import { Video, Square, Lock } from "lucide-react";
 import { EXERCISES, newState, emptyStats, summarise } from "../../lib/exerciseEngine.js";
+import Glyph from "../../components/Glyph.jsx";
 
 // MediaPipe Pose runs fully in the browser (WASM). Frames never leave the device.
 const WASM_URL = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35/wasm";
@@ -135,7 +136,7 @@ export default function PoseCoach({ exerciseId, t, lang, onFinish }) {
     <div className="card">
       <div className="row between" style={{ flexWrap: "wrap", gap: 10 }}>
         <div>
-          <h3 className="card-title">{ex.icon} {t(ex.id)}</h3>
+          <h3 className="card-title"><Glyph name={ex.icon} /> {t(ex.id)}</h3>
           <p className="card-sub">{t(`${ex.id}_frame`)}</p>
         </div>
         {ex.usesSide && (
@@ -151,7 +152,7 @@ export default function PoseCoach({ exerciseId, t, lang, onFinish }) {
         <canvas ref={canvasRef} className="checkin-canvas" />
         {state === "loading" && <div className="checkin-stage-msg pulse">{t("loading")}</div>}
         {state === "idle" && <div className="checkin-stage-msg"><Video size={34} /></div>}
-        {state === "error" && <div className="checkin-stage-msg">⚠️ {t("cameraError")}</div>}
+        {state === "error" && <div className="checkin-stage-msg"><Glyph name="warning" /> {t("cameraError")}</div>}
         {running && (
           <>
             <div className="exercise-reps"><b>{hud.reps}</b><span>/ {ex.targetReps} {t("reps")}</span></div>

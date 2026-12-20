@@ -5,6 +5,8 @@ import useCarerPatients from "../hooks/useCarerPatients.js";
 import { useToast } from "../context/ToastContext.jsx";
 import { api } from "../api/client.js";
 import { EmptyState, ErrorNote } from "../components/ui.jsx";
+import Glyph from "../components/Glyph.jsx";
+import Panes, { Paged } from "../components/Panes.jsx";
 
 const FLOW = ["requested", "confirmed", "dispatched", "out_for_delivery", "delivered"];
 const STEP_LABEL = { requested: "Requested", confirmed: "Confirmed", dispatched: "Dispatched", out_for_delivery: "Out for delivery", delivered: "Delivered" };
@@ -98,11 +100,12 @@ export default function Deliveries() {
       )}
       <ErrorNote message={error} />
 
-      <div className="grid cols-2" style={{ alignItems: "start" }}>
+      <Panes side labels={["Request a delivery", "Your deliveries"]}>
         <div className="card">
           <h3 className="card-title">Request a delivery</h3>
           <p className="card-sub">From your active prescriptions</p>
-          <label className="field"><span>Medication</span>
+          <div className="field-row">
+              <label className="field"><span>Medication</span>
             <select value={medId} onChange={(e) => setMedId(e.target.value)} style={field}>
               {meds.length === 0 && <option value="">No active medications</option>}
               {meds.map((m) => <option key={m.id} value={m.id}>{m.name}{m.dosage ? ` (${m.dosage})` : ""}</option>)}
@@ -113,11 +116,12 @@ export default function Deliveries() {
               {PHARMACIES.map((p) => <option key={p} value={p}>{p}</option>)}
             </select>
           </label>
+            </div>
           <label className="field"><span>Delivery address</span>
             <input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="e.g. Villa 12, Jumeirah 1, Dubai" style={field} />
           </label>
           <button className="btn" style={{ marginTop: 6 }} onClick={request} disabled={busy || meds.length === 0}>
-            {busy ? "Requesting…" : "🚚 Request delivery"}
+            {busy ? "Requesting…" : <><Glyph name="truck" /> Request delivery</>}
           </button>
         </div>
 
@@ -125,14 +129,14 @@ export default function Deliveries() {
           <h3 className="card-title">Your deliveries</h3>
           <p className="card-sub">Live status &amp; tracking</p>
           {deliveries.length === 0 ? (
-            <EmptyState icon="📦" title="No deliveries yet" hint="Request one on the left, or from Medications." />
-          ) : deliveries.map((d) => (
+            <EmptyState icon="package" title="No deliveries yet" hint="Request one on the left, or from Medications." />
+          ) : <Paged items={deliveries} size={2} phone={2}>{(d) => (
             <div key={d.id} style={{ padding: "14px 0", borderTop: "1px solid var(--border)" }}>
               <div className="row between" style={{ alignItems: "flex-start", gap: 10 }}>
                 <div>
                   <div style={{ fontWeight: 700 }}>{d.medication_name}</div>
-                  <div className="muted" style={{ fontSize: ".82rem" }}>🏥 {d.pharmacy} · 🔖 {d.tracking_code}</div>
-                  {d.address && <div className="muted" style={{ fontSize: ".8rem" }}>📍 {d.address}</div>}
+                  <div className="muted" style={{ fontSize: ".82rem" }}><Glyph name="hospital" /> {d.pharmacy} · <Glyph name="tag" /> {d.tracking_code}</div>
+                  {d.address && <div className="muted" style={{ fontSize: ".8rem" }}><Glyph name="pin" /> {d.address}</div>}
                 </div>
                 <span className="badge" style={{ background: "var(--surface2, #eef2f7)" }}>{d.status === "delivered" ? "Delivered" : d.eta}</span>
               </div>
@@ -144,9 +148,9 @@ export default function Deliveries() {
                 </div>
               )}
             </div>
-          ))}
+          )}</Paged>}
         </div>
-      </div>
+      </Panes>
     </div>
   );
 }

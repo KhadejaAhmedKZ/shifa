@@ -1,8 +1,7 @@
 import { Link } from "react-router-dom";
 import { ScanFace, Armchair, Sparkles, Lock, AlertTriangle, Users, ArrowLeft } from "lucide-react";
 import { useLang } from "../context/LanguageContext.jsx";
-import LangSwitch from "../components/LangSwitch.jsx";
-import { speechLang } from "../i18n/translator.js";
+import Panes from "../components/Panes.jsx";
 
 const COPY = {
   en: {
@@ -62,7 +61,7 @@ const COPY = {
 };
 
 export default function HowItWorks() {
-  const [lang, setLang] = useLang();
+  const [lang] = useLang();
   const c = COPY[lang] || COPY.en;
   return (
     <div className="grid checkin" style={{ gap: 20 }} dir={lang === "en" ? "ltr" : "rtl"} lang={lang}>
@@ -71,9 +70,10 @@ export default function HowItWorks() {
           <h1>{c.title}</h1>
           <p>{c.sub}</p>
         </div>
-          <LangSwitch />
+          
       </div>
 
+      <Panes labels={[c.title, c.privacyTitle]}>
       <div className="grid cols-2">
         {c.cards.map((card) => (
           <div className="card" key={card.title}>
@@ -98,6 +98,7 @@ export default function HowItWorks() {
           <ul className="checkin-list">{c.limits.map((p) => <li key={p}>{p}</li>)}</ul>
         </div>
       </div>
+      </Panes>
 
       <Link className="btn secondary" to="/check-in" style={{ justifySelf: "start" }}><ArrowLeft size={16} /> {c.back}</Link>
     </div>

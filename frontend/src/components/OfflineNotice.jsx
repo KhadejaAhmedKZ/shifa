@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import Glyph from "./Glyph.jsx";
 
 export default function OfflineNotice() {
   const [online, setOnline] = useState(navigator.onLine);
@@ -18,7 +19,7 @@ export default function OfflineNotice() {
 
   return (
     <div className="offline-banner">
-      📡 You're offline — some features (AI chat, live data) won't work until your connection returns.
+      <Glyph name="offline" /> You're offline — some features (AI chat, live data) won't work until your connection returns.
     </div>
   );
 }

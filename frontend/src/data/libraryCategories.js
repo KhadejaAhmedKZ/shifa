@@ -1,15 +1,15 @@
 // Grouping and search for the Health Library page (plain JS so node tests can use it).
 
 export const CATEGORIES = [
-  { id: "emergency", label: "Emergencies", emoji: "🚨", color: "#dc2626" },
-  { id: "heart", label: "Heart & blood", emoji: "❤️", color: "#e11d48" },
-  { id: "diabetes", label: "Diabetes & sugar", emoji: "🩸", color: "#9333ea" },
-  { id: "medicines", label: "Medicines", emoji: "💊", color: "#0891b2" },
-  { id: "mind", label: "Mind & memory", emoji: "🧠", color: "#7c3aed" },
-  { id: "move", label: "Bones & moving", emoji: "🦴", color: "#ea580c" },
-  { id: "senses", label: "Eyes & ears", emoji: "👁️", color: "#2563eb" },
-  { id: "lungs", label: "Lungs & infections", emoji: "🫁", color: "#0d9488" },
-  { id: "everyday", label: "Everyday health", emoji: "🌿", color: "#16a34a" },
+  { id: "emergency", label: "Emergencies", icon: "siren", color: "#dc2626" },
+  { id: "heart", label: "Heart & blood", icon: "heart", color: "#e11d48" },
+  { id: "diabetes", label: "Diabetes & sugar", icon: "droplet", color: "#9333ea" },
+  { id: "medicines", label: "Medicines", icon: "pill", color: "#0891b2" },
+  { id: "mind", label: "Mind & memory", icon: "brain", color: "#7c3aed" },
+  { id: "move", label: "Bones & moving", icon: "bone", color: "#ea580c" },
+  { id: "senses", label: "Eyes & ears", icon: "eye", color: "#2563eb" },
+  { id: "lungs", label: "Lungs & infections", icon: "wind", color: "#0d9488" },
+  { id: "everyday", label: "Everyday health", icon: "leaf", color: "#16a34a" },
 ];
 
 const BY_ID = Object.fromEntries(CATEGORIES.map((c) => [c.id, c]));

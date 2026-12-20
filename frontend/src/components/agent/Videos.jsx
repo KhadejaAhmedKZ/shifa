@@ -1,6 +1,7 @@
 // Official explainer videos (shared by the AI chat and the Care Coordinator).
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import Glyph from "../Glyph.jsx";
 
 // Official explainer video: thumbnail first, the player loads only when tapped.
 function VideoCard({ v }) {
@@ -22,7 +23,7 @@ function VideoCard({ v }) {
             <img src={`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`} alt="" loading="lazy"
               style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
             <span style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%,-50%)", width: 64, height: 64,
-              borderRadius: "50%", background: "rgba(0,0,0,.65)", color: "#fff", display: "grid", placeItems: "center", fontSize: 26 }}>▶</span>
+              borderRadius: "50%", background: "rgba(0,0,0,.65)", color: "#fff", display: "grid", placeItems: "center", fontSize: 26 }}><Glyph name="play" /></span>
           </button>
         )}
       </div>
@@ -39,7 +40,7 @@ export default function Videos({ videos, compact = false }) {
   if (!videos?.length) return null;
   return (
     <div className="card">
-      <h2 className="card-title" style={{ marginBottom: 4 }}>🎬 Watch a short explainer</h2>
+      <h2 className="card-title" style={{ marginBottom: 4 }}><Glyph name="film" /> Watch a short explainer</h2>
       <p className="muted" style={{ fontSize: 12.5, marginTop: 0 }}>
         From official health organisations, matched to the sources above.{" "}
         <Link to="/library">See all videos in the Health Library →</Link>

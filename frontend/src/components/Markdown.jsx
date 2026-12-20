@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { glyphText } from "./Glyph.jsx";
 
 // Minimal, dependency-free markdown renderer. Builds React elements directly
 // (never dangerouslySetInnerHTML), so there's no HTML-injection surface even
@@ -21,7 +22,7 @@ function renderInline(text, keyPrefix) {
     lastIndex = regex.lastIndex;
   }
   if (lastIndex < text.length) nodes.push(text.slice(lastIndex));
-  return nodes;
+  return nodes.flatMap((n, k) => (typeof n === "string" ? glyphText(n, `${keyPrefix}-e${k}`) : n));
 }
 
 function CodeBlock({ code, lang }) {

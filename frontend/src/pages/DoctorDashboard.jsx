@@ -3,7 +3,7 @@ import { appLocale } from "../i18n/translator.js";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, PieChart, Pie, Cell, Legend, LineChart, Line, ScatterChart, Scatter, ZAxis, RadialBarChart, RadialBar, PolarAngleAxis, Area, AreaChart } from "recharts";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, PieChart, Pie, Cell, Legend, LineChart, Line, ScatterChart, Scatter, ZAxis, RadialBarChart, RadialBar, PolarAngleAxis } from "recharts";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { useToast } from "../context/ToastContext.jsx";
@@ -17,6 +17,8 @@ import BodyFigure, { intensityColor } from "../components/BodyFigure.jsx";
 import { ErrorNote, EmptyState } from "../components/ui.jsx";
 import { SkeletonList } from "../components/Skeleton.jsx";
 import BreakGlass from "../components/doctor/BreakGlass.jsx";
+import Glyph from "../components/Glyph.jsx";
+import Panes, { Paged } from "../components/Panes.jsx";
 
 const RISK_COLORS = [color["success"], color["danger"]];
 const POLL_MS = 20000;
@@ -88,7 +90,7 @@ export default function DoctorDashboard() {
         setEscalations((prev) => {
           const prevIds = new Set(prev.map((e) => e.id));
           const fresh = esc.find((e) => !prevIds.has(e.id) && e.status === "open");
-          if (fresh) toast.error(`🚨 Urgent review requested for ${fresh.patient_name}`);
+          if (fresh) toast.error(`Urgent review requested for ${fresh.patient_name}`);
           return esc;
         });
         // Escalations change risk scores — keep the triage ranking current.
@@ -130,7 +132,7 @@ export default function DoctorDashboard() {
       const res = await api.aiSummary(patient.id);
       setSummary({ patient, text: res.summary });
     } catch (e) {
-      setSummary({ patient, text: `⚠️ ${e.message}` });
+      setSummary({ patient, text: `${e.message}` });
     } finally {
       setSummaryLoading(false);
     }
@@ -217,11 +219,11 @@ export default function DoctorDashboard() {
         <ErrorNote message={error} />
         <div className="card">
           {queue.length === 0 ? (
-            <EmptyState icon="📅" title="Nothing scheduled" />
-          ) : queue.map((a) => (
+            <EmptyState icon="calendar" title="Nothing scheduled" />
+          ) : <Paged items={queue} size={5} phone={4}>{(a) => (
             <div className="list-row" key={a.id}>
               <div className="lead">
-                <div className="dot">{a.is_video ? "📹" : "🏥"}</div>
+                <div className="dot">{a.is_video ? <Glyph name="video" /> : <Glyph name="hospital" />}</div>
                 <div>
                   <div style={{ fontWeight: 700 }}>{a.patient_name}</div>
                   <div className="muted" style={{ fontSize: ".8rem" }}>{a.department}{a.reason ? ` — ${a.reason}` : ""}</div>
@@ -237,7 +239,7 @@ export default function DoctorDashboard() {
               </div>
               <span className="badge">{new Date(a.scheduled_for).toLocaleString(appLocale(), { dateStyle: "medium", timeStyle: "short" })}</span>
             </div>
-          ))}
+          )}</Paged>}
         </div>
       </div>
     );
@@ -251,11 +253,11 @@ export default function DoctorDashboard() {
         <ErrorNote message={error} />
         <div className="card">
           {openEscalations.length === 0 ? (
-            <EmptyState icon="✅" title="No urgent reviews" hint="Requests from Primary Carers appear here." />
-          ) : openEscalations.map((e) => (
+            <EmptyState icon="ok" title="No urgent reviews" hint="Requests from Primary Carers appear here." />
+          ) : <Paged items={openEscalations} size={5} phone={4}>{(e) => (
             <div className="list-row" key={e.id} style={{ alignItems: "flex-start" }}>
               <div className="lead" style={{ alignItems: "flex-start" }}>
-                <div className="dot">🚑</div>
+                <div className="dot"><Glyph name="ambulance" /></div>
                 <div>
                   <button
                     style={{ background: "none", border: "none", padding: 0, cursor: "pointer", textAlign: "left", color: "inherit", fontWeight: 800 }}
@@ -269,12 +271,12 @@ export default function DoctorDashboard() {
               </div>
               <div className="row" style={{ gap: 6 }}>
                 {e.status === "open" && (
-                  <button className="btn ghost sm" onClick={() => handleEscalation(e.id, "acknowledged")}>👀 Acknowledge</button>
+                  <button className="btn ghost sm" onClick={() => handleEscalation(e.id, "acknowledged")}><Glyph name="eye" /> Acknowledge</button>
                 )}
                 <button className="btn danger sm" onClick={() => handleEscalation(e.id, "resolved")}>✓ Mark reviewed</button>
               </div>
             </div>
-          ))}
+          )}</Paged>}
         </div>
       </div>
     );
@@ -313,12 +315,13 @@ export default function DoctorDashboard() {
             <div style={{ color: "var(--danger)" }}><strong>{population.high_risk_patients.length}</strong><span>High-risk</span></div>
           </div>
         )}
+        <Panes labels={["Adherence and risk", "Risk and visits", "Risk levels"]}>
         <div className="grid cols-2">
           <div className="card">
             <h3 className="card-title">Adherence by patient</h3>
             <p className="card-sub">Medication adherence rate</p>
-            {adherenceChartData.length === 0 ? <EmptyState icon="📊" title="No patients yet" /> : (
-              <ResponsiveContainer width="100%" height={220}>
+            {adherenceChartData.length === 0 ? <EmptyState icon="chart" title="No patients yet" /> : (
+              <ResponsiveContainer width="100%" height={205}>
                 <BarChart data={adherenceChartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={gridColor} />
                   <XAxis dataKey="name" tick={{ fontSize: 11 }} stroke={gridColor} />
@@ -332,8 +335,8 @@ export default function DoctorDashboard() {
           <div className="card">
             <h3 className="card-title">Population risk</h3>
             <p className="card-sub">Adherence-based risk distribution</p>
-            {riskData.length === 0 ? <EmptyState icon="🥧" title="No data yet" /> : (
-              <ResponsiveContainer width="100%" height={220}>
+            {riskData.length === 0 ? <EmptyState icon="pie" title="No data yet" /> : (
+              <ResponsiveContainer width="100%" height={205}>
                 <PieChart>
                   <Pie data={riskData} dataKey="value" nameKey="name" innerRadius={55} outerRadius={80} paddingAngle={3}>
                     {riskData.map((_, i) => <Cell key={i} fill={RISK_COLORS[i]} />)}
@@ -341,6 +344,43 @@ export default function DoctorDashboard() {
                   <Legend />
                   <Tooltip contentStyle={{ borderRadius: 12, border: "none" }} />
                 </PieChart>
+              </ResponsiveContainer>
+            )}
+          </div>
+        </div>
+        <div className="grid cols-2">
+          <div className="card">
+            <h3 className="card-title">Adherence vs risk</h3>
+            <p className="card-sub">Each dot is a patient — lower adherence tends to mean higher risk</p>
+            {scatterData.length === 0 ? <EmptyState icon="microscope" title="No patients yet" /> : (
+              <ResponsiveContainer width="100%" height={205}>
+                <ScatterChart margin={{ top: 10, right: 16, left: -18, bottom: 6 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke={gridColor} />
+                  <XAxis type="number" dataKey="adherence" name="Adherence" unit="%" domain={[0, 100]} tick={{ fontSize: 11 }} stroke={gridColor} />
+                  <YAxis type="number" dataKey="risk" name="Risk" domain={[0, 100]} tick={{ fontSize: 11 }} stroke={gridColor} />
+                  <ZAxis range={[90, 90]} />
+                  <Tooltip cursor={{ strokeDasharray: "3 3" }} formatter={(v, n) => [n === "Adherence" ? `${v}%` : v, n]} labelFormatter={() => ""} contentStyle={{ borderRadius: 12, border: "none" }} />
+                  <Scatter data={scatterData}>
+                    {scatterData.map((d, i) => <Cell key={i} fill={d.fill} />)}
+                  </Scatter>
+                </ScatterChart>
+              </ResponsiveContainer>
+            )}
+          </div>
+          <div className="card">
+            <h3 className="card-title">Appointment load by department</h3>
+            <p className="card-sub">Next 14 days — video vs in-person</p>
+            {deptData.length === 0 ? <EmptyState icon="calendar" title="Nothing scheduled" /> : (
+              <ResponsiveContainer width="100%" height={205}>
+                <BarChart data={deptData} margin={{ top: 10, right: 12, left: -20, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke={gridColor} />
+                  <XAxis dataKey="department" tick={{ fontSize: 11 }} stroke={gridColor} />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 11 }} stroke={gridColor} />
+                  <Tooltip contentStyle={{ borderRadius: 12, border: "none" }} />
+                  <Legend />
+                  <Bar dataKey="video" stackId="a" fill={color["primary"]} name="Video" radius={[0, 0, 0, 0]} />
+                  <Bar dataKey="in-person" stackId="a" fill={color["secondary"]} name="In-person" radius={[6, 6, 0, 0]} />
+                </BarChart>
               </ResponsiveContainer>
             )}
           </div>
@@ -360,49 +400,13 @@ export default function DoctorDashboard() {
             </BarChart>
           </ResponsiveContainer>
         </div>
-        <div className="grid cols-2">
-          <div className="card">
-            <h3 className="card-title">Adherence vs risk</h3>
-            <p className="card-sub">Each dot is a patient — lower adherence tends to mean higher risk</p>
-            {scatterData.length === 0 ? <EmptyState icon="🔬" title="No patients yet" /> : (
-              <ResponsiveContainer width="100%" height={240}>
-                <ScatterChart margin={{ top: 10, right: 16, left: -18, bottom: 6 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke={gridColor} />
-                  <XAxis type="number" dataKey="adherence" name="Adherence" unit="%" domain={[0, 100]} tick={{ fontSize: 11 }} stroke={gridColor} />
-                  <YAxis type="number" dataKey="risk" name="Risk" domain={[0, 100]} tick={{ fontSize: 11 }} stroke={gridColor} />
-                  <ZAxis range={[90, 90]} />
-                  <Tooltip cursor={{ strokeDasharray: "3 3" }} formatter={(v, n) => [n === "Adherence" ? `${v}%` : v, n]} labelFormatter={() => ""} contentStyle={{ borderRadius: 12, border: "none" }} />
-                  <Scatter data={scatterData}>
-                    {scatterData.map((d, i) => <Cell key={i} fill={d.fill} />)}
-                  </Scatter>
-                </ScatterChart>
-              </ResponsiveContainer>
-            )}
-          </div>
-          <div className="card">
-            <h3 className="card-title">Appointment load by department</h3>
-            <p className="card-sub">Next 14 days — video vs in-person</p>
-            {deptData.length === 0 ? <EmptyState icon="📅" title="Nothing scheduled" /> : (
-              <ResponsiveContainer width="100%" height={240}>
-                <BarChart data={deptData} margin={{ top: 10, right: 12, left: -20, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke={gridColor} />
-                  <XAxis dataKey="department" tick={{ fontSize: 11 }} stroke={gridColor} />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 11 }} stroke={gridColor} />
-                  <Tooltip contentStyle={{ borderRadius: 12, border: "none" }} />
-                  <Legend />
-                  <Bar dataKey="video" stackId="a" fill={color["primary"]} name="Video" radius={[0, 0, 0, 0]} />
-                  <Bar dataKey="in-person" stackId="a" fill={color["secondary"]} name="In-person" radius={[6, 6, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            )}
-          </div>
-        </div>
+        </Panes>
         {population?.high_risk_patients?.length > 0 && (
           <div className="card" style={{ background: "var(--danger-100)", borderColor: "var(--danger)" }}>
-            <h3 className="card-title">⚠️ High-risk patients (adherence &lt; 70%)</h3>
+            <h3 className="card-title"><Glyph name="warning" /> High-risk patients (adherence &lt; 70%)</h3>
             {population.high_risk_patients.map((p) => (
               <div className="list-row" key={p.id}>
-                <div className="lead"><div className="dot">🚩</div><div style={{ fontWeight: 700 }}>{p.name}</div></div>
+                <div className="lead"><div className="dot"><Glyph name="flag" /></div><div style={{ fontWeight: 700 }}>{p.name}</div></div>
                 <span className="badge red">{Math.round(p.adherence_rate * 100)}% · {p.missed_doses} missed</span>
               </div>
             ))}
@@ -423,7 +427,7 @@ export default function DoctorDashboard() {
             style={{ background: "var(--danger-100)", borderColor: "var(--danger)", padding: 12, cursor: "pointer", textAlign: "left", width: "100%" }}
           >
             <div style={{ fontWeight: 800, fontSize: ".85rem" }}>
-              🚨 {openEscalations.length} urgent review{openEscalations.length > 1 ? "s" : ""} requested
+              <Glyph name="siren" /> {openEscalations.length} urgent review{openEscalations.length > 1 ? "s" : ""} requested
             </div>
             <div className="muted" style={{ fontSize: ".76rem", marginTop: 2 }}>Tap to review →</div>
           </button>
@@ -441,7 +445,7 @@ export default function DoctorDashboard() {
 
         {drift.length > 0 && (
           <div className="card" style={{ padding: 12 }}>
-            <div style={{ fontWeight: 800, fontSize: ".86rem", marginBottom: 6 }}>📷 Check-in drift alerts</div>
+            <div style={{ fontWeight: 800, fontSize: ".86rem", marginBottom: 6 }}><Glyph name="camera" /> Check-in drift alerts</div>
             {drift.map((d) => (
               <button
                 key={d.patient_id}
@@ -466,7 +470,7 @@ export default function DoctorDashboard() {
 
         <div className="clinical-list">
           {filteredPatients.length === 0 ? (
-            <EmptyState icon="👥" title="No patients found" />
+            <EmptyState icon="users" title="No patients found" />
           ) : filteredPatients.map((p) => {
             const risk = RISK_STYLES[p.risk_level] || RISK_STYLES.stable;
             const active = selectedPatient?.id === p.id;
@@ -486,7 +490,7 @@ export default function DoctorDashboard() {
                   </span>
                 </span>
                 <span className="clinical-list-pct" style={p.risk_score >= 50 ? { color: "var(--danger)" } : undefined}>
-                  {p.risk_score > 0 ? `⚠ ${p.risk_score}` : `${Math.round(p.adherence_rate * 100)}%`}
+                  {p.risk_score > 0 ? <><Glyph name="warning" /> {p.risk_score}</> : `${Math.round(p.adherence_rate * 100)}%`}
                 </span>
               </button>
             );
@@ -508,7 +512,7 @@ export default function DoctorDashboard() {
                 <p>Select a patient on the left for their AI summary, trends, labs, body map and notes. The appointment queue, urgent reviews and population analytics now live in the sidebar.</p>
               </div>
               <div className="card center" style={{ padding: 40 }}>
-                <div style={{ fontSize: "2.4rem" }}>🩺</div>
+                <div style={{ fontSize: "2.4rem" }}><Glyph name="doctor" /></div>
                 <p className="muted" style={{ marginTop: 8 }}>No patient selected yet — pick one from the roster to begin.</p>
               </div>
             </motion.div>
@@ -522,24 +526,24 @@ export default function DoctorDashboard() {
                 <button className="btn ghost sm" onClick={() => setSelectedPatient(null)}>← Back to overview</button>
               </div>
 
-              <CheckinTrendCard patientId={selectedPatient.id} patientName={selectedPatient.name} />
+              
 
               <div className="tabs">
-                <button className={"tab" + (detailTab === "summary" ? " active" : "")} onClick={() => setDetailTab("summary")}>🧠 AI Summary</button>
-                <button className={"tab" + (detailTab === "trends" ? " active" : "")} onClick={() => setDetailTab("trends")}>📈 Trends</button>
-                <button className={"tab" + (detailTab === "insights" ? " active" : "")} onClick={() => setDetailTab("insights")}>🔍 Case Insights</button>
-                <button className={"tab" + (detailTab === "labs" ? " active" : "")} onClick={() => setDetailTab("labs")}>🧪 Labs</button>
-                <button className={"tab" + (detailTab === "body" ? " active" : "")} onClick={() => setDetailTab("body")}>🧍 Body Map</button>
-                <button className={"tab" + (detailTab === "notes" ? " active" : "")} onClick={() => setDetailTab("notes")}>📝 Clinical Notes</button>
-                <button className={"tab" + (detailTab === "schedule" ? " active" : "")} onClick={() => setDetailTab("schedule")}>📅 Schedule</button>
-                <button className={"tab" + (detailTab === "market" ? " active" : "")} onClick={() => setDetailTab("market")}>🏠 Home Care</button>
+                <button className={"tab" + (detailTab === "summary" ? " active" : "")} onClick={() => setDetailTab("summary")}><Glyph name="brain" /> AI Summary</button>
+                <button className={"tab" + (detailTab === "trends" ? " active" : "")} onClick={() => setDetailTab("trends")}><Glyph name="trend" /> Trends</button>
+                <button className={"tab" + (detailTab === "insights" ? " active" : "")} onClick={() => setDetailTab("insights")}><Glyph name="search" /> Case Insights</button>
+                <button className={"tab" + (detailTab === "labs" ? " active" : "")} onClick={() => setDetailTab("labs")}><Glyph name="lab" /> Labs</button>
+                <button className={"tab" + (detailTab === "body" ? " active" : "")} onClick={() => setDetailTab("body")}><Glyph name="person" /> Body Map</button>
+                <button className={"tab" + (detailTab === "notes" ? " active" : "")} onClick={() => setDetailTab("notes")}><Glyph name="note" /> Clinical Notes</button>
+                <button className={"tab" + (detailTab === "schedule" ? " active" : "")} onClick={() => setDetailTab("schedule")}><Glyph name="calendar" /> Schedule</button>
+                <button className={"tab" + (detailTab === "market" ? " active" : "")} onClick={() => setDetailTab("market")}><Glyph name="home" /> Home Care</button>
               </div>
 
               {detailTab === "summary" && (
                 <div className="card">
                   <p className="card-sub" style={{ marginTop: 0 }}>Generated by the Clinical agent</p>
                   {summaryLoading ? (
-                    <div className="pulse muted">🧠 Generating summary…</div>
+                    <div className="pulse muted"><Glyph name="brain" /> Generating summary…</div>
                   ) : (
                     <div style={{ whiteSpace: "pre-wrap", lineHeight: 1.6 }}>{summary?.text}</div>
                   )}
@@ -547,16 +551,16 @@ export default function DoctorDashboard() {
               )}
 
               {detailTab === "trends" && (
-                <div className="grid" style={{ gap: 20 }}>
+                <Panes labels={["Pain", "Medicine doses", "Adherence", "Daily check-ins"]}>
                   <div className="card">
                     <h3 className="card-title">Pain trajectory</h3>
                     <p className="card-sub">Reported pain levels over recent check-ins</p>
                     {!analytics?.pain_series?.length ? (
-                      <EmptyState icon="📈" title="No pain data recorded yet" />
+                      <EmptyState icon="trend" title="No pain data recorded yet" />
                     ) : (
                       <ResponsiveContainer
                         width="100%"
-                        height={220}
+                        height={205}
                         role="img"
                         aria-label={`Pain trend chart: from ${analytics.pain_series[0].pain}/10 on ${analytics.pain_series[0].date} to ${analytics.pain_series[analytics.pain_series.length - 1].pain}/10 on ${analytics.pain_series[analytics.pain_series.length - 1].date}`}
                       >
@@ -574,11 +578,11 @@ export default function DoctorDashboard() {
                     <h3 className="card-title">Medication doses — last 14 days</h3>
                     <p className="card-sub">Taken vs missed, per day</p>
                     {!analytics?.dose_series?.length ? (
-                      <EmptyState icon="💊" title="No dose logs yet" />
+                      <EmptyState icon="pill" title="No dose logs yet" />
                     ) : (
                       <ResponsiveContainer
                         width="100%"
-                        height={220}
+                        height={205}
                         role="img"
                         aria-label={`Medication adherence chart over ${analytics.dose_series.length} days, overall adherence ${Math.round((analytics.adherence_rate ?? 0) * 100)} percent`}
                       >
@@ -609,14 +613,15 @@ export default function DoctorDashboard() {
                       </div>
                     </div>
                   </div>
-                </div>
+                <CheckinTrendCard patientId={selectedPatient.id} patientName={selectedPatient.name} />
+                </Panes>
               )}
 
               {detailTab === "insights" && (
                 <div className="card">
                   <div className="row between" style={{ flexWrap: "wrap", gap: 10 }}>
                     <div>
-                      <h3 className="card-title">🔍 Learning from past cases</h3>
+                      <h3 className="card-title"><Glyph name="search" /> Learning from past cases</h3>
                       <p className="card-sub">
                         AI compares this patient with anonymized outcomes from your panel — what worked, what failed, and how to avoid repeating it
                       </p>
@@ -624,25 +629,25 @@ export default function DoctorDashboard() {
                     {insights && <span className="badge">{insights.cases_analyzed} cases analyzed</span>}
                   </div>
                   {insightsLoading ? (
-                    <div className="pulse muted" style={{ padding: "16px 0" }}>🔍 Comparing outcomes across the panel…</div>
+                    <div className="pulse muted" style={{ padding: "16px 0" }}><Glyph name="search" /> Comparing outcomes across the panel…</div>
                   ) : insights ? (
                     <div style={{ lineHeight: 1.65 }}><Markdown text={insights.insights} /></div>
                   ) : (
                     <button className="btn" onClick={loadInsights} style={{ marginTop: 8 }}>
-                      🔍 Analyze similar cases
+                      <Glyph name="search" /> Analyze similar cases
                     </button>
                   )}
                 </div>
               )}
 
               {detailTab === "labs" && (
-                <div className="grid" style={{ gap: 20 }}>
+                <Panes labels={["Lab results", "Add a result"]}>
                   <div className="card">
-                    <h3 className="card-title">🧪 Lab results</h3>
+                    <h3 className="card-title"><Glyph name="lab" /> Lab results</h3>
                     <p className="card-sub">Visible to {selectedPatient.name} in their Lab Results page</p>
                     {labs.length === 0 ? (
-                      <EmptyState icon="🧪" title="No results on file" />
-                    ) : labs.map((l) => (
+                      <EmptyState icon="lab" title="No results on file" />
+                    ) : <Paged items={labs} size={4} phone={4}>{(l) => (
                       <div className="lab-row" key={l.id}>
                         <div>
                           <div className="test">{l.test_name}</div>
@@ -652,7 +657,7 @@ export default function DoctorDashboard() {
                         <div className="range">ref {l.reference_range || "—"}</div>
                         <span className={"badge " + (l.status === "high" ? "red" : l.status === "low" ? "amber" : "green")}>{l.status}</span>
                       </div>
-                    ))}
+                    )}</Paged>}
                   </div>
                   <div className="card">
                     <h3 className="card-title">Add a result</h3>
@@ -684,7 +689,7 @@ export default function DoctorDashboard() {
                       <button className="btn" disabled={labSaving}>{labSaving ? "Saving…" : "Add"}</button>
                     </form>
                   </div>
-                </div>
+                </Panes>
               )}
 
               {detailTab === "body" && (
@@ -696,8 +701,8 @@ export default function DoctorDashboard() {
                         <button className={"tab" + (bodySide === "back" ? " active" : "")} onClick={() => setBodySide("back")}>Back</button>
                       </div>
                       <div className="tabs" style={{ marginBottom: 0, borderBottom: "none" }}>
-                        <button className={"tab" + (bodySex === "female" ? " active" : "")} onClick={() => setBodySex("female")}>♀</button>
-                        <button className={"tab" + (bodySex === "male" ? " active" : "")} onClick={() => setBodySex("male")}>♂</button>
+                        <button className={"tab" + (bodySex === "female" ? " active" : "")} aria-label="Female" title="Female" onClick={() => setBodySex("female")}><Glyph name="female" /></button>
+                        <button className={"tab" + (bodySex === "male" ? " active" : "")} aria-label="Male" title="Male" onClick={() => setBodySex("male")}><Glyph name="male" /></button>
                       </div>
                     </div>
                     <BodyFigure
@@ -719,7 +724,7 @@ export default function DoctorDashboard() {
                     {(bodyRegion
                       ? bodyMap.history.filter((h) => h.region === bodyRegion)
                       : bodyMap.history
-                    ).slice(0, 8).map((h) => (
+                    ).slice(0, 5).map((h) => (
                       <div className="list-row" key={h.id}>
                         <div className="lead">
                           <span style={{ width: 11, height: 11, borderRadius: 99, background: intensityColor(h.intensity), flexShrink: 0 }} />
@@ -739,7 +744,7 @@ export default function DoctorDashboard() {
                       </div>
                     ))}
                     {bodyMap.history.length === 0 && (
-                      <EmptyState icon="🧍" title="No body-map reports yet" />
+                      <EmptyState icon="person" title="No body-map reports yet" />
                     )}
                   </div>
                 </div>
@@ -755,7 +760,7 @@ export default function DoctorDashboard() {
                         onClick={() => (voice.listening ? voice.stop() : voice.start())}
                         title="Dictate notes hands-free"
                       >
-                        {voice.listening ? "⏹ Stop dictation" : "🎙️ Dictate"}
+                        {voice.listening ? <><Glyph name="stop" /> Stop dictation</> : <><Glyph name="mic" /> Dictate</>}
                       </button>
                     )}
                   </div>
@@ -767,7 +772,7 @@ export default function DoctorDashboard() {
                   <textarea
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    placeholder="Type clinical notes here, or tap 🎙️ Dictate…"
+                    placeholder="Type clinical notes here, or tap Dictate…"
                     style={{ minHeight: 220, resize: "vertical" }}
                   />
                 </div>
@@ -777,34 +782,34 @@ export default function DoctorDashboard() {
                 <div className="card">
                   <p className="card-sub" style={{ marginTop: 0 }}>Upcoming visits for {selectedPatient.name}</p>
                   {patientQueue.length === 0 ? (
-                    <EmptyState icon="📅" title="No upcoming appointments" />
+                    <EmptyState icon="calendar" title="No upcoming appointments" />
                   ) : (
-                    patientQueue.map((a) => (
+                    <Paged items={patientQueue} size={5} phone={4}>{(a) => (
                       <div className="list-row" key={a.id}>
-                        <div className="lead"><div className="dot">{a.is_video ? "📹" : "🏥"}</div><div>{a.department} {a.reason ? `— ${a.reason}` : ""}</div></div>
+                        <div className="lead"><div className="dot">{a.is_video ? <Glyph name="video" /> : <Glyph name="hospital" />}</div><div>{a.department} {a.reason ? `— ${a.reason}` : ""}</div></div>
                         <div className="row">
                           <span className="badge">{new Date(a.scheduled_for).toLocaleString(appLocale(), { dateStyle: "medium", timeStyle: "short" })}</span>
                           {a.is_video && (
-                            <button className="btn sm" onClick={() => setActiveVisit(a)}>📹 Join</button>
+                            <button className="btn sm" onClick={() => setActiveVisit(a)}><Glyph name="video" /> Join</button>
                           )}
                         </div>
                       </div>
-                    ))
+                    )}</Paged>
                   )}
                 </div>
               )}
 
               {detailTab === "market" && (
-                <div className="grid" style={{ gap: 20 }}>
+                <Panes side labels={["External treatments", "Medication deliveries"]}>
                   <div className="card">
-                    <h3 className="card-title">🏠 External treatments</h3>
+                    <h3 className="card-title"><Glyph name="home" /> External treatments</h3>
                     <p className="card-sub">Out-of-hospital care booked for {selectedPatient.name}</p>
                     {market.bookings.length === 0 ? (
-                      <EmptyState icon="🗓️" title="No external bookings" />
-                    ) : market.bookings.map((b) => (
+                      <EmptyState icon="calendar" title="No external bookings" />
+                    ) : <Paged items={market.bookings} size={4} phone={4}>{(b) => (
                       <div className="list-row" key={b.id}>
                         <div className="lead">
-                          <div className="dot">🏠</div>
+                          <div className="dot"><Glyph name="home" /></div>
                           <div>
                             <div style={{ fontWeight: 700, fontSize: ".9rem" }}>{b.service_type} · {b.provider}</div>
                             <div className="muted" style={{ fontSize: ".78rem" }}>
@@ -814,17 +819,17 @@ export default function DoctorDashboard() {
                         </div>
                         <span className={"badge " + (b.status === "confirmed" ? "green" : b.status === "cancelled" ? "red" : "gray")}>{b.status}</span>
                       </div>
-                    ))}
+                    )}</Paged>}
                   </div>
                   <div className="card">
-                    <h3 className="card-title">🚚 Medication deliveries</h3>
+                    <h3 className="card-title"><Glyph name="truck" /> Medication deliveries</h3>
                     <p className="card-sub">Home-delivery status for prescribed medications</p>
                     {market.deliveries.length === 0 ? (
-                      <EmptyState icon="📦" title="No deliveries" />
-                    ) : market.deliveries.map((d) => (
+                      <EmptyState icon="package" title="No deliveries" />
+                    ) : <Paged items={market.deliveries} size={4} phone={4}>{(d) => (
                       <div className="list-row" key={d.id}>
                         <div className="lead">
-                          <div className="dot">💊</div>
+                          <div className="dot"><Glyph name="pill" /></div>
                           <div>
                             <div style={{ fontWeight: 700, fontSize: ".9rem" }}>{d.medication_name}</div>
                             <div className="muted" style={{ fontSize: ".78rem" }}>{d.pharmacy} · {d.tracking_code}</div>
@@ -832,9 +837,9 @@ export default function DoctorDashboard() {
                         </div>
                         <span className={"badge " + (d.status === "delivered" ? "green" : d.status === "cancelled" ? "red" : "amber")}>{d.status_label || d.status}</span>
                       </div>
-                    ))}
+                    )}</Paged>}
                   </div>
-                </div>
+                </Panes>
               )}
             </motion.div>
           )}

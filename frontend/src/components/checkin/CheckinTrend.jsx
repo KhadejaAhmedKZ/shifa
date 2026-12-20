@@ -5,6 +5,7 @@ import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianG
 import { TrendingUp, TrendingDown, Minus, ShieldCheck } from "lucide-react";
 import { api } from "../../api/client.js";
 import { strings } from "../../data/checkinStrings.js";
+import Glyph from "../Glyph.jsx";
 
 const DIR_ICON = { up: TrendingUp, down: TrendingDown, steady: Minus };
 
@@ -97,7 +98,7 @@ export default function CheckinTrendCard({ patientId, patientName }) {
     <div className="card">
       <div className="row between" style={{ flexWrap: "wrap", gap: 8 }}>
         <div>
-          <h3 className="card-title">📷 Daily Check-in trend</h3>
+          <h3 className="card-title"><Glyph name="camera" /> Daily Check-in trend</h3>
           <p className="card-sub">
             {patientName ? `${patientName} · ` : ""}camera wellness estimates vs their own baseline
             {last ? ` · last check-in ${new Date(last.created_at + "Z").toLocaleString(appLocale(), { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}` : ""}
@@ -110,13 +111,13 @@ export default function CheckinTrendCard({ patientId, patientName }) {
         )}
       </div>
 
-      {error && <p className="muted">⚠️ {error}</p>}
+      {error && <p className="muted"><Glyph name="warning" /> {error}</p>}
       {!data && !error && <p className="muted pulse">Loading…</p>}
       {data && (
         <>
           {alerts.map((a) => (
             <div key={a.metric} className={"checkin-alert" + (a.concerning ? " concern" : "")}>
-              {a.concerning ? "⚠️" : "ℹ️"} {a.message_en}
+              {a.concerning ? <Glyph name="warning" /> : <Glyph name="info" />} {a.message_en}
             </div>
           ))}
           <TrendChart checkins={data.checkins} analysis={data.analysis} t={t} />

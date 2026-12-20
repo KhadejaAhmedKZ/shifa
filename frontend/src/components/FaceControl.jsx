@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useAccessibility } from "../context/AccessibilityContext.jsx";
 import { useFaceControl } from "../hooks/useFaceControl.js";
+import Glyph from "./Glyph.jsx";
 
 export default function FaceControl() {
   const { settings, toggle } = useAccessibility();
@@ -40,7 +41,7 @@ export default function FaceControl() {
         title="Hands-free face control"
         aria-label="Activate hands-free face control"
       >
-        👁️ <span>Face Control</span>
+        <Glyph name="eye" /> <span>Face Control</span>
       </button>
     );
   }
@@ -66,7 +67,7 @@ export default function FaceControl() {
       {/* Control panel */}
       <div className="fc-panel" role="dialog" aria-label="Face control">
         <div className="fc-panel-head">
-          <strong>👁️ Face Control</strong>
+          <strong><Glyph name="eye" /> Face Control</strong>
           <span className="row" style={{ gap: 6 }}>
             <span className={"fc-status " + status}>
               {status === "loading" && "Starting…"}
@@ -79,7 +80,7 @@ export default function FaceControl() {
 
         {status === "error" ? (
           <div className="fc-error">
-            ⚠️ {error}
+            <Glyph name="warning" /> {error}
             <div className="muted" style={{ fontSize: ".8rem", marginTop: 6 }}>
               Allow camera access in your browser, then re-activate.
             </div>

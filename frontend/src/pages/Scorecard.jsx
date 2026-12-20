@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { CheckCircle2, XCircle } from "lucide-react";
 import { appLocale } from "../i18n/translator.js";
 import report from "../data/agentScorecard.json";
+import Panes, { Paged } from "../components/Panes.jsx";
 
 const ENGINE = { "gemini-care-agent": "Gemini", "rules-only": "Local checks", "record-tools": "Record checks", "claude-care-agent": "Claude" };
 
@@ -34,6 +35,9 @@ export default function Scorecard() {
 
   return (
     <div className="grid" style={{ gap: 18 }}>
+      
+
+      <Panes labels={["Results", "By area", "Every question we asked"]}>
       <section className="card">
         <p className="eyebrow">How we test Sanad</p>
         <h1 style={{ margin: "4px 0 8px" }}>Sanad's scorecard</h1>
@@ -55,7 +59,6 @@ export default function Scorecard() {
           </div>
         </div>
       </section>
-
       <section className="card" aria-labelledby="by-area">
         <h2 id="by-area" className="card-title">By area</h2>
         <ul className="score-cats">
@@ -75,7 +78,7 @@ export default function Scorecard() {
         <h2 id="every-q" className="card-title">Every question we asked</h2>
         <p className="muted" style={{ marginTop: -4, fontSize: 13.5 }}>Tap one to see what Sanad did and how it was checked.</p>
         <div className="score-list">
-          {scenarios.map((s, i) => (
+          <Paged items={scenarios} size={6} phone={5}>{(s, i) => (
             <details key={i} className="score-item">
               <summary>
                 {s.ok
@@ -98,9 +101,10 @@ export default function Scorecard() {
                 <blockquote dir="auto">{s.reply.replace(/##\s*/g, "").replace(/\[\d+\]/g, "").slice(0, 400)}{s.reply.length > 400 ? "…" : ""}</blockquote>
               </div>
             </details>
-          ))}
+          )}</Paged>
         </div>
       </section>
+      </Panes>
 
       <p className="muted" style={{ fontSize: 13 }}>
         Sanad gives general guidance and is not a doctor. Read more on <Link to="/privacy">Security &amp; Privacy</Link>.

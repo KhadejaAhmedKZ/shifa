@@ -152,7 +152,7 @@ function kneeAngles(lms) {
 
 export const EXERCISES = {
   squat: {
-    id: "squat", icon: "🏋️", usesSide: false, targetReps: CONFIG.squat.targetReps, angleKey: "kneeAngle",
+    id: "squat", icon: "dumbbell", usesSide: false, targetReps: CONFIG.squat.targetReps, angleKey: "kneeAngle",
     required: () => LEGS,
     read(lms) {
       if (!lms || lms.length < 29) return { status: "none", input: null, angle: null };
@@ -170,7 +170,7 @@ export const EXERCISES = {
     notes: (s) => [s.partial >= 2 && "note_depth", tracking(s) && "note_farther", s.tooFast >= 2 && "note_slow"].filter(Boolean),
   },
   curl: {
-    id: "curl", icon: "💪", usesSide: true, targetReps: CONFIG.curl.targetReps, angleKey: "elbowAngle",
+    id: "curl", icon: "arm", usesSide: true, targetReps: CONFIG.curl.targetReps, angleKey: "elbowAngle",
     required: armIdx,
     read(lms, side) {
       const idx = armIdx(side);
@@ -187,7 +187,7 @@ export const EXERCISES = {
     notes: (s) => [s.partial >= 2 && "note_curl", s.returnHints >= 2 && "note_extend", tracking(s) && "note_farther"].filter(Boolean),
   },
   lunge: {
-    id: "lunge", icon: "🦵", usesSide: false, targetReps: CONFIG.lunge.targetReps, angleKey: "kneeAngle",
+    id: "lunge", icon: "walk", usesSide: false, targetReps: CONFIG.lunge.targetReps, angleKey: "kneeAngle",
     required: () => LEGS,
     read(lms) {
       const ok = quality(lms, LEGS) >= CONFIG.lunge.visibility;

@@ -11,6 +11,8 @@ import BodyFigure, { intensityColor } from "../components/BodyFigure.jsx";
 import Markdown from "../components/Markdown.jsx";
 import { ErrorNote } from "../components/ui.jsx";
 import BookVisitDialog from "../components/BookVisitDialog.jsx";
+import Glyph from "../components/Glyph.jsx";
+import Panes from "../components/Panes.jsx";
 
 const PAIN_TYPES = ["sharp", "dull", "burning", "throbbing"];
 const LEGEND = [
@@ -32,6 +34,7 @@ export default function BodyMap() {
   const navigate = useNavigate();
   const [booking, setBooking] = useState(null); // book in a dialog — stay on the body map
 
+  const [pane, setPane] = useState(1); // phone tabs: 0 history, 1 figure, 2 questions
   const [side, setSide] = useState("front");
   const [sex, setSex] = useLocalStorage(`shifa_bodysex_${user?.id ?? "anon"}`, "female");
   const [latest, setLatest] = useState({});
@@ -55,6 +58,7 @@ export default function BodyMap() {
 
   function selectRegion(region) {
     setSelected(region);
+    setPane(2);
     setResult(null);
     setAiText("");
     const prev = latest[region];
@@ -105,7 +109,7 @@ export default function BodyMap() {
 
       <ErrorNote message={error} />
 
-      <div className="bodymap-shell">
+      <Panes side className="bodymap-shell" labels={["History", "Body map", "Assessment"]} value={pane} onChange={setPane}>
         {/* LEFT: legend + recent */}
         <div className="grid" style={{ gap: 16, alignContent: "start" }}>
           <div className="card" style={{ padding: 16 }}>
@@ -148,8 +152,8 @@ export default function BodyMap() {
               <button className={"tab" + (side === "back" ? " active" : "")} onClick={() => setSide("back")}>Back</button>
             </div>
             <div className="tabs" style={{ marginBottom: 0, borderBottom: "none" }}>
-              <button className={"tab" + (sex === "female" ? " active" : "")} onClick={() => setSex("female")}>♀ Female</button>
-              <button className={"tab" + (sex === "male" ? " active" : "")} onClick={() => setSex("male")}>♂ Male</button>
+              <button className={"tab" + (sex === "female" ? " active" : "")} onClick={() => setSex("female")}><Glyph name="female" /> Female</button>
+              <button className={"tab" + (sex === "male" ? " active" : "")} onClick={() => setSex("male")}><Glyph name="male" /> Male</button>
             </div>
           </div>
           <BodyFigure side={side} sex={sex} latest={latest} selected={selected} onSelect={selectRegion} />
@@ -162,7 +166,7 @@ export default function BodyMap() {
         <div className="grid" style={{ gap: 16, alignContent: "start" }}>
           {!selected ? (
             <div className="card center" style={{ padding: 28 }}>
-              <div style={{ fontSize: "2rem" }}>👆</div>
+              <div style={{ fontSize: "2rem" }}><Glyph name="pointer" /></div>
               <p className="muted" style={{ margin: "8px 0 0" }}>Select a body area to start an assessment.</p>
             </div>
           ) : (
@@ -181,6 +185,7 @@ export default function BodyMap() {
                   style={{ accentColor: intensityColor(Number(form.intensity)) }}
                 />
               </label>
+              <div className="field-row">
               <label className="field">
                 <span>Type of pain</span>
                 <select value={form.pain_type} onChange={(e) => setForm({ ...form, pain_type: e.target.value })}>
@@ -191,6 +196,7 @@ export default function BodyMap() {
                 <span>When did it start?</span>
                 <input value={form.started} onChange={(e) => setForm({ ...form, started: e.target.value })} placeholder="e.g. 2 days ago" />
               </label>
+            </div>
               <label className="field">
                 <span>What makes it worse?</span>
                 <input value={form.worse_with} onChange={(e) => setForm({ ...form, worse_with: e.target.value })} placeholder="e.g. walking, climbing stairs" />
@@ -217,7 +223,7 @@ export default function BodyMap() {
                 />
               </label>
               <button className="btn block" onClick={save} disabled={saving}>
-                {saving ? "Saving…" : "💾 Save assessment"}
+                {saving ? "Saving…" : <><Glyph name="save" /> Save assessment</>}
               </button>
 
               {regionHistory.length > 1 && (
@@ -246,38 +252,38 @@ export default function BodyMap() {
               >
                 {result.emergency ? (
                   <>
-                    <h3 className="card-title">🚨 Please read this first</h3>
+                    <h3 className="card-title"><Glyph name="siren" /> Please read this first</h3>
                     <p style={{ lineHeight: 1.6, margin: 0 }}>{result.emergency}</p>
                   </>
                 ) : (
                   <>
                     <h3 className="card-title">Recommended specialist</h3>
                     <div className="row" style={{ gap: 10, margin: "6px 0 10px" }}>
-                      <div className="stat-icon" style={{ background: "var(--primary-100)" }}>👨‍⚕️</div>
+                      <div className="stat-icon" style={{ background: "var(--primary-100)" }}><Glyph name="doctor" /></div>
                       <div>
                         <div style={{ fontWeight: 800 }}>{result.specialist}</div>
                         <div className="muted" style={{ fontSize: ".8rem" }}>{result.specialist_why}</div>
                       </div>
                     </div>
                     {aiLoading ? (
-                      <div className="pulse muted" style={{ padding: "8px 0" }}>🧠 Preparing your assessment…</div>
+                      <div className="pulse muted" style={{ padding: "8px 0" }}><Glyph name="brain" /> Preparing your assessment…</div>
                     ) : aiText ? (
                       <div style={{ lineHeight: 1.6, fontSize: ".92rem" }}><Markdown text={aiText} /></div>
                     ) : (
-                      <button className="btn secondary block" onClick={getAi}>🧠 Get AI preliminary assessment</button>
+                      <button className="btn secondary block" onClick={getAi}><Glyph name="brain" /> Get AI preliminary assessment</button>
                     )}
                     <div className="row" style={{ gap: 8, marginTop: 12 }}>
                       <button
                         className="btn sm"
                         onClick={() => navigate("/find-care", { state: { specialty: result.specialist } })}
                       >
-                        🏥 Find a specialist
+                        <Glyph name="hospital" /> Find a specialist
                       </button>
                       <button
                         className="btn secondary sm"
                         onClick={() => setBooking({ department: result.specialist, place: `${selected} assessment` })}
                       >
-                        📅 Book appointment
+                        <Glyph name="calendar" /> Book appointment
                       </button>
                     </div>
                   </>
@@ -286,7 +292,7 @@ export default function BodyMap() {
             )}
           </AnimatePresence>
         </div>
-      </div>
+      </Panes>
       <BookVisitDialog booking={booking} onClose={() => setBooking(null)} />
     </div>
   );

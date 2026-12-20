@@ -26,7 +26,7 @@ const ORG = [
 ];
 function orgBadge(title, url) {
   const hit = ORG.find(([rx]) => rx.test(title) || rx.test(url));
-  return hit ? { tag: hit[1], color: hit[2] } : { tag: "📚", color: "var(--color-primary)" };
+  return hit ? { tag: hit[1], color: hit[2] } : { tag: "", color: "var(--color-primary)" };
 }
 
 function lang() {

@@ -5,6 +5,8 @@ import useCarerPatients from "../hooks/useCarerPatients.js";
 import { useToast } from "../context/ToastContext.jsx";
 import { api } from "../api/client.js";
 import { EmptyState, ErrorNote } from "../components/ui.jsx";
+import Glyph from "../components/Glyph.jsx";
+import Panes, { Paged } from "../components/Panes.jsx";
 
 const STATUS_BADGE = { confirmed: "green", requested: "amber", completed: "gray", cancelled: "red" };
 const fmtSlot = (iso) =>
@@ -99,7 +101,7 @@ export default function HomeCare() {
       )}
       <ErrorNote message={error} />
 
-      <div className="grid cols-2" style={{ alignItems: "start" }}>
+      <Panes side labels={["Book a service", "Your bookings"]}>
         {/* booking form */}
         <div className="card">
           <h3 className="card-title">Book a service</h3>
@@ -111,7 +113,7 @@ export default function HomeCare() {
             </select>
           </label>
 
-          <div className="grid" style={{ gap: 8, marginTop: 8 }}>
+          <div className="grid cols-2 choice-grid">
             {providers.map((p) => (
               <button key={p.name} onClick={() => setProviderName(p.name)}
                 className="card" style={{
@@ -120,12 +122,13 @@ export default function HomeCare() {
                   boxShadow: providerName === p.name ? "0 0 0 2px var(--accent)33" : undefined,
                 }}>
                 <div style={{ fontWeight: 700 }}>{p.name}</div>
-                <div className="muted" style={{ fontSize: ".82rem" }}>📍 {p.location} · 💳 {p.price}</div>
+                <div className="muted" style={{ fontSize: ".82rem" }}><Glyph name="pin" /> {p.location} · <Glyph name="card" /> {p.price}</div>
               </button>
             ))}
           </div>
 
-          <label className="field" style={{ marginTop: 12 }}><span>Available time</span>
+          <div className="field-row">
+              <label className="field" style={{ marginTop: 12 }}><span>Available time</span>
             <select value={slot} onChange={(e) => setSlot(e.target.value)} style={field}>
               <option value="">Select a slot…</option>
               {slots.map((s) => <option key={s} value={s}>{fmtSlot(s)}</option>)}
@@ -134,8 +137,9 @@ export default function HomeCare() {
           <label className="field"><span>Notes (optional)</span>
             <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="e.g. knee rehab follow-up" style={field} />
           </label>
+            </div>
           <button className="btn" style={{ marginTop: 6 }} onClick={book} disabled={busy || !provider}>
-            {busy ? "Booking…" : "📅 Book & add to care plan"}
+            {busy ? "Booking…" : <><Glyph name="calendar" /> Book & add to care plan</>}
           </button>
         </div>
 
@@ -144,13 +148,13 @@ export default function HomeCare() {
           <h3 className="card-title">Your bookings</h3>
           <p className="card-sub">Upcoming &amp; past external care</p>
           {bookings.length === 0 ? (
-            <EmptyState icon="🗓️" title="No bookings yet" hint="Book a service on the left." />
-          ) : bookings.map((b) => (
+            <EmptyState icon="calendar" title="No bookings yet" hint="Book a service on the left." />
+          ) : <Paged items={bookings} size={3} phone={3}>{(b) => (
             <div key={b.id} style={{ padding: "13px 0", borderTop: "1px solid var(--border)" }}>
               <div className="row between" style={{ alignItems: "flex-start", gap: 10 }}>
                 <div>
                   <div style={{ fontWeight: 700 }}>{b.service_type} · {b.provider}</div>
-                  <div className="muted" style={{ fontSize: ".82rem" }}>{fmtSlot(b.scheduled_for)} · 📍 {b.location} · {b.price}</div>
+                  <div className="muted" style={{ fontSize: ".82rem" }}>{fmtSlot(b.scheduled_for)} · <Glyph name="pin" /> {b.location} · {b.price}</div>
                   {b.notes && <div className="muted" style={{ fontSize: ".8rem", marginTop: 2 }}>“{b.notes}”</div>}
                 </div>
                 <span className={"badge " + (STATUS_BADGE[b.status] || "gray")}>{b.status}</span>
@@ -173,9 +177,9 @@ export default function HomeCare() {
                 )
               )}
             </div>
-          ))}
+          )}</Paged>}
         </div>
-      </div>
+      </Panes>
     </div>
   );
 }
