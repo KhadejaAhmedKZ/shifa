@@ -24,3 +24,13 @@ test("meta version leaves out frame-ancestors (ignored in meta) and adds the API
   assert.ok(!meta.includes("frame-ancestors"));
   assert.match(meta, /connect-src 'self' https:\/\/api\.example\.com/);
 });
+
+test("face scan can load the model and WebAssembly built into its own file", () => {
+  // VitalLens fetches these from data:/blob: addresses; without them every scan
+  // fails with "Failed to fetch".
+  const d = cspDirectives();
+  assert.ok(d["connect-src"].includes("data:"));
+  assert.ok(d["connect-src"].includes("blob:"));
+  assert.ok(d["worker-src"].includes("blob:"));
+  assert.ok(!d["script-src"].includes("data:"));
+});

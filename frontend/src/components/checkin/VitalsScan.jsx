@@ -103,10 +103,12 @@ export default function VitalsScan({ t, onDone, onSkip }) {
     const r = run.current;
     setError(""); setSummary(null); setLive(null); setFace(false); setUsedFallback(false);
     setPhase("preparing");
+    let gotCamera = false;
     try {
       r.stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false,
       });
+      gotCamera = true;
       videoRef.current.srcObject = r.stream;
       await videoRef.current.play().catch(() => {});
 
@@ -133,7 +135,8 @@ export default function VitalsScan({ t, onDone, onSkip }) {
       }, 250);
     } catch (e) {
       await teardown();
-      setError(e?.name === "NotAllowedError" || e?.name === "NotFoundError" ? t("cameraError") : `${t("cameraError")} (${e?.message || e})`);
+      // Only blame the camera when the camera itself failed, not the scan software.
+      setError(gotCamera ? `${t("scanError")} (${e?.message || e})` : t("cameraError"));
       setPhase("error");
     }
   }
