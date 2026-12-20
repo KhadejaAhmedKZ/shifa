@@ -745,3 +745,14 @@ body:has(.home) .fc-launcher { bottom: 32px; inset-inline: auto 108px; }
 /* Safety Monitor: the box takes the camera's own shape, so the whole frame shows. */
 .monitor-stage.live { aspect-ratio: var(--cam); height: auto; width: 100%; margin-inline: auto; }
 @media (min-width: 861px) { .monitor-stage.live { max-width: calc(clamp(260px, 100vh - 430px, 560px) * var(--cam)); } }
+/* Phones and small tablets open straight on the form, with the demo accounts in view. */
+@media (max-width: 900px) {
+  .auth-wrap { grid-template-columns: minmax(0, 1fr); }
+  .auth-wrap > .auth-hero { display: none; }
+  .auth-card { padding: 24px 20px; min-height: 100vh; min-height: 100dvh; }
+  .auth-card { align-items: flex-start; }
+  .auth-card .inner { display: flex; flex-direction: column; margin-inline: auto; }
+  .auth-card .inner::before { content: "Sanadi AI"; order: -3; color: var(--color-primary-text); font: 700 1.05rem var(--font-display); margin-bottom: 6px; }
+  .auth-card .inner:has(> .demo-pick) > h2 { order: -2; }
+  .auth-card .inner > .demo-pick { order: -1; margin: 12px 0 18px; padding: 0 0 18px; border-top: 0; border-bottom: 1px solid var(--color-border); }
+}
