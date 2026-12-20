@@ -4,13 +4,6 @@
 export const SCAN_SECONDS = 30;
 // Below this confidence we do not save the reading — we ask for a retry.
 export const RETRY_CONFIDENCE = 0.7;
-// An unclear scan keeps going up to this long before we ask for a retry.
-export const MAX_SCAN_SECONDS = 50;
-// Our own measurement (lib/pulse.js) was right 23 times in 24 at 60-70% on
-// simulated scans, and always above that.
-const PULSE_CONFIDENCE = 0.6;
-// Below RETRY_CONFIDENCE, VitalLens still counts when our measurement agrees.
-const AGREED_CONFIDENCE = 0.5, AGREED_PULSE = 0.4;
 // A camera estimate is never certain — we never show more than 98%.
 export const MAX_CONFIDENCE = 0.98;
 const capConf = (c) => (c == null ? null : Math.min(MAX_CONFIDENCE, Math.max(0, c)));
@@ -42,24 +35,20 @@ export function readSample(result, atSeconds) {
   };
 }
 
-// Only the most recent readings count: the first ones of a scan can be far off.
-const SETTLED_SECONDS = 12;
-// One value for the settled end of the scan: the confidence-weighted
-// median, so a few wild readings cannot drag the number. Readings that jump
-// around lower the confidence, whatever the engine says about itself.
-const STEADY = { heart_rate: 8, respiratory_rate: 4, hrv_sdnn: 25 };
-function settle(samples, key) {
+// Confidence-weighted average over the settled (second) half of the scan.
+function settle(samples, key, scanSeconds) {
   const all = samples.filter((s) => s[key]);
   if (!all.length) return null;
-  const pool = all.filter((s) => s.t >= all[all.length - 1].t - SETTLED_SECONDS);
+  const late = all.filter((s) => s.t >= scanSeconds / 2);
+  const pool = late.length ? late : all.slice(-3);
   const known = pool.filter((s) => s[key].confidence != null);
-  if (!known.length) return { value: pool[pool.length - 1][key].value, confidence: null };
-  const sorted = known.map((s) => ({ v: s[key].value, w: Math.max(s[key].confidence, 0.01) })).sort((x, y) => x.v - y.v);
-  const half = sorted.reduce((x, s) => x + s.w, 0) / 2;
-  let sum = 0;
-  const value = sorted.find((s) => (sum += s.w) >= half).v;
-  const steady = sorted.filter((s) => Math.abs(s.v - value) <= STEADY[key]).length / sorted.length;
-  const confidence = (known.reduce((x, s) => x + s[key].confidence, 0) / known.length) * Math.min(1, steady / 0.6);
+  if (!known.length) {
+    const last = pool[pool.length - 1][key];
+    return { value: last.value, confidence: null };
+  }
+  const wSum = known.reduce((a, s) => a + Math.max(s[key].confidence, 0.01), 0);
+  const value = known.reduce((a, s) => a + s[key].value * Math.max(s[key].confidence, 0.01), 0) / wSum;
+  const confidence = known.reduce((a, s) => a + s[key].confidence, 0) / known.length;
   return { value, confidence };
 }
 
@@ -110,69 +99,30 @@ function hrvFromHeartRates(samples, hrConfidence) {
   return { value, confidence: Math.min(0.75, (hrConfidence ?? 0.8) * 0.8) };
 }
 
-// Two methods this far apart (beats per minute) cannot both be right.
-export const MAX_DISAGREEMENT = 10;
-// A known slip: each heartbeat counted twice, or every second one missed.
-const doubled = (pulse, hr) => [2, 0.5].some((k) => Math.abs(hr.value / pulse.value / k - 1) < 0.07);
-const agrees = (pulse, hr) => Math.abs(pulse.value - hr.value) <= MAX_DISAGREEMENT;
-
-// VitalLens can be very sure and still wrong, so a number our own measurement
-// cannot confirm is capped here. The server ignores readings under 60% for
-// baselines and alerts.
-export const UNCONFIRMED_CONFIDENCE = 0.55;
-
 /**
  * Summarise a finished scan.
- * `pulse` is our own on-device measurement (lib/pulse.js). It double-checks
- * VitalLens, and replaces the library's fallback, whose "confidence" is always 1.
- * Pass null when that measurement was tried and found nothing.
- * @returns {{heart_rate, respiratory_rate, hrv_sdnn, source, ok, reason, unconfirmed}}
- *   reason: null | "no_face" | "low_confidence" | "disagree"
+ * @returns {{heart_rate, respiratory_rate, hrv_sdnn, source, ok, reason}}
+ *   reason: null | "no_face" | "low_confidence"
  */
-export function summariseScan(samples, { source = "vitallens", pulse } = {}) {
-  if (source === "pos-fallback") {
-    const hr = pulse ? fmt(pulse) : null;
-    const reason = !hr ? "no_face" : hr.confidence < PULSE_CONFIDENCE ? "low_confidence" : null;
-    return { heart_rate: hr, respiratory_rate: null, hrv_sdnn: reason ? null : fmt(hrvFromWaveform(pulse.wave, pulse.fps)), source, ok: !reason, reason };
-  }
-  const heart_rate = fmt(settle(samples, "heart_rate"));
-  const respiratory_rate = fmt(settle(samples, "respiratory_rate"));
+export function summariseScan(samples, { source = "vitallens", scanSeconds = SCAN_SECONDS } = {}) {
+  const heart_rate = fmt(settle(samples, "heart_rate", scanSeconds));
+  const respiratory_rate = fmt(settle(samples, "respiratory_rate", scanSeconds));
   // HRV: the engine's own value if it gave one, else from the pulse waveform,
   // else a coarser estimate from the heart-rate readings.
-  let hrv = settle(samples, "hrv_sdnn");
+  let hrv = settle(samples, "hrv_sdnn", scanSeconds);
   if (!hrv) {
     const waves = samples.filter((s) => s.wave);
     const lastWave = waves.length ? waves[waves.length - 1].wave : null;
     hrv = lastWave ? hrvFromWaveform(lastWave.data, lastWave.fps) : null;
   }
-  if (!hrv && pulse?.confidence >= RETRY_CONFIDENCE) hrv = hrvFromWaveform(pulse.wave, pulse.fps);
-  // Only the settled half: the first readings of a scan can be far off.
-  if (!hrv && heart_rate) hrv = hrvFromHeartRates(samples.filter((s) => s.t >= samples[samples.length - 1].t - 15), heart_rate.confidence);
+  if (!hrv && heart_rate) hrv = hrvFromHeartRates(samples, heart_rate.confidence);
   const hrv_sdnn = fmt(hrv);
 
-  if (heart_rate && pulse?.confidence >= RETRY_CONFIDENCE && !agrees(pulse, heart_rate) && doubled(pulse, heart_rate)) {
-    const ours = { value: round1(pulse.value), confidence: UNCONFIRMED_CONFIDENCE };
-    return { heart_rate: ours, respiratory_rate: null, hrv_sdnn: null, source, ok: true, reason: null, unconfirmed: true };
-  }
-  const confirmed = !!heart_rate && pulse?.confidence >= AGREED_PULSE && agrees(pulse, heart_rate);
   let reason = null;
   if (!heart_rate) reason = "no_face";
-  else if (pulse?.confidence >= RETRY_CONFIDENCE && !agrees(pulse, heart_rate)) reason = "disagree";
-  else if (!(heart_rate.confidence >= (confirmed ? AGREED_CONFIDENCE : RETRY_CONFIDENCE))) reason = "low_confidence";
+  else if (heart_rate.confidence != null && heart_rate.confidence < RETRY_CONFIDENCE) reason = "low_confidence";
 
-  if (!reason && pulse !== undefined && !confirmed) {
-    const capped = { ...heart_rate, confidence: Math.min(heart_rate.confidence, UNCONFIRMED_CONFIDENCE) };
-    return { heart_rate: capped, respiratory_rate: null, hrv_sdnn: null, source, ok: true, reason, unconfirmed: true };
-  }
   return { heart_rate, respiratory_rate, hrv_sdnn, source, ok: reason === null, reason };
-}
-
-/** The number to show while scanning: the latest one, once three in a row agree. */
-export function liveReading(samples) {
-  const last = samples.filter((s) => s.heart_rate).slice(-3);
-  const v = last.map((s) => s.heart_rate.value);
-  const settled = last.length === 3 && Math.max(...v) - Math.min(...v) <= 8 && last[2].t >= 8 && last[2].heart_rate.confidence >= RETRY_CONFIDENCE;
-  return settled ? last[2] : null;
 }
 
 // Shape the summary for POST /checkin. Low-confidence secondary vitals are
