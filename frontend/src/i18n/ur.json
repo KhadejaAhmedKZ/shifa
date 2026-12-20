@@ -2053,5 +2053,6 @@
  "Heart & blood": "دل اور خون",
  "Bones & moving": "ہڈیاں اور حرکت",
  "Less certain: only one of our two checks found this number. Compare it with a watch, or scan again in brighter light.": "کم یقینی: ہمارے دو میں سے صرف ایک طریقے نے یہ نمبر پایا۔ اسے گھڑی سے ملائیں، یا زیادہ روشنی میں دوبارہ اسکین کریں۔",
- "VitalLens' readings jumped around, so this number comes from our own on-device check. It estimates heart rate only.": "VitalLens کی ریڈنگز بدلتی رہیں، اس لیے یہ نمبر ہماری اپنی ڈیوائس پر ہونے والی جانچ سے ہے۔ یہ صرف دل کی دھڑکن کا اندازہ لگاتی ہے۔"
+ "VitalLens' readings jumped around, so this number comes from our own on-device check. It estimates heart rate only.": "VitalLens کی ریڈنگز بدلتی رہیں، اس لیے یہ نمبر ہماری اپنی ڈیوائس پر ہونے والی جانچ سے ہے۔ یہ صرف دل کی دھڑکن کا اندازہ لگاتی ہے۔",
+ "Less certain: the reading jumped between two rates during the scan, so this is only the more likely one. Keep still and scan again, or compare it with a watch.": "کم یقینی: اسکین کے دوران ریڈنگ دو نمبروں کے درمیان بدلی، اس لیے یہ صرف زیادہ ممکنہ نمبر ہے۔ ساکت رہیں اور دوبارہ اسکین کریں، یا گھڑی سے ملائیں۔"
 }

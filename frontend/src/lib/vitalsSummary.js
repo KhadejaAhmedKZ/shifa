@@ -123,6 +123,23 @@ function erratic(samples) {
   return v.length >= 4 && Math.max(...v) - Math.min(...v) > MAX_WANDER;
 }
 
+// A known slip: VitalLens suddenly halves (every second beat missed) or doubles.
+// Returns the more likely of the two rates, or null when there was no such jump.
+// Neither can be proven, so this is only a best guess: the one in the usual
+// resting range, else the one that was steady first.
+const usual = (bpm) => bpm >= 60 && bpm <= 110;
+function afterJump(samples) {
+  const hr = samples.filter((s) => s.heart_rate && s.t >= 8);
+  const mid = (xs) => xs.map((s) => s.heart_rate.value).sort((a, b) => a - b)[xs.length >> 1];
+  const steady = (xs, m) => xs.length >= 3 && xs.filter((s) => Math.abs(s.heart_rate.value - m) <= 6).length >= 0.8 * xs.length;
+  for (let i = 3; i <= hr.length - 2; i++) {
+    const a = hr.slice(0, i), b = hr.slice(i), before = mid(a), after = mid(b);
+    const jump = [2, 0.5].some((k) => Math.abs(after / before / k - 1) < 0.1);
+    if (jump && steady(a, before) && b.every((s) => Math.abs(s.heart_rate.value - after) <= 10)) return usual(after) && !usual(before) ? after : before;
+  }
+  return null;
+}
+
 /**
  * Summarise a finished scan. Whenever a face was measured there is a number;
  * its confidence says how far to trust it, and `unconfirmed` adds a warning.
@@ -140,11 +157,19 @@ export function summariseScan(samples, { source = "vitallens", pulse } = {}) {
   const none = { respiratory_rate: null, hrv_sdnn: null };
   if (!theirs && !ours) return { heart_rate: null, ...none, source, ok: false, reason: "no_face", unconfirmed: false };
 
+  // Our own check can make the same slip, so it settles this only when it found
+  // a rate unrelated to both.
+  const likely = afterJump(samples);
+  const unrelated = ignored && ![0.5, 1, 2].some((k) => Math.abs(ours.value / likely / k - 1) < 0.1);
+  if (likely != null && !unrelated) {
+    return { heart_rate: { value: round1(likely), confidence: UNCONFIRMED_CONFIDENCE }, ...none, source, ok: true, reason: null, unconfirmed: true, jumped: true };
+  }
+
   const unchecked = pulse === undefined && theirs?.confidence >= RETRY_CONFIDENCE;
   if (unchecked || (theirs && ours && ours.confidence >= AGREED_PULSE && agrees(ours, theirs))) {
     const wave = samples.filter((s) => s.wave).pop()?.wave || (pulse && { data: pulse.wave, fps: pulse.fps });
     const hrv = settle(samples, "hrv_sdnn") || (wave && hrvFromWaveform(wave.data, wave.fps)) || hrvFromHeartRates(samples.slice(-10), theirs.confidence);
-    return { heart_rate: theirs, respiratory_rate: fmt(settle(samples, "respiratory_rate")), hrv_sdnn: fmt(hrv), source, ok: true, reason: null, unconfirmed: !(theirs.confidence >= AGREED_CONFIDENCE) };
+    return { heart_rate: theirs, respiratory_rate: fmt(settle(samples, "respiratory_rate")), hrv_sdnn: fmt(hrv), source, ok: true, reason: null, unconfirmed: !unchecked && (erratic(samples) || !(theirs.confidence >= AGREED_CONFIDENCE)) };
   }
   if (!theirs) {
     const sure = ours.confidence >= PULSE_CONFIDENCE;
@@ -158,7 +183,12 @@ export function summariseScan(samples, { source = "vitallens", pulse } = {}) {
 
 /** The number to show while scanning: ours once it is clear, else VitalLens once three in a row agree. */
 export function liveReading(samples, pulse) {
-  if (pulse?.confidence >= PULSE_CONFIDENCE) return { heart_rate: pulse };
+  if (pulse?.confidence >= PULSE_CONFIDENCE) {
+    const s = summariseScan(samples, { pulse });
+    return s.unconfirmed && !s.jumped ? null : { heart_rate: s.heart_rate };
+  }
+  const likely = afterJump(samples);
+  if (likely != null) return { heart_rate: { value: likely, confidence: UNCONFIRMED_CONFIDENCE } };
   const last = samples.filter((s) => s.heart_rate).slice(-3);
   const v = last.map((s) => s.heart_rate.value);
   const settled = last.length === 3 && Math.max(...v) - Math.min(...v) <= 8 && last[2].t >= 8 && last[2].heart_rate.confidence >= RETRY_CONFIDENCE;

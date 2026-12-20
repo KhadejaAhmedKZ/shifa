@@ -311,7 +311,7 @@ export default function VitalsScan({ t, onDone, onSkip }) {
               <VitalTile t={t} label={t("breathing")} unit={t("brpm")} metric={summary.respiratory_rate} />
               <VitalTile t={t} label={t("hrv")} unit={t("ms")} metric={summary.hrv_sdnn} emptyText={t("hrvUnavailable")} />
             </div>
-            {summary.unconfirmed && <div className="card checkin-note"><Glyph name="info" /> {t("unconfirmed")}</div>}
+            {summary.unconfirmed && <div className="card checkin-note"><Glyph name="info" /> {t(summary.jumped ? "jumpedNote" : "unconfirmed")}</div>}
             {summary.source === "pos-fallback" && <div className="card checkin-note"><Glyph name="info" /> {t(summary.ignored ? "ignoredNote" : "fallbackNote")}</div>}
             {summary.source === "demo" && <div className="card checkin-note"><Glyph name="lab" /> {t("simulated")}</div>}
             <div className="checkin-disclaimer"><ShieldCheck size={15} /> {t("disclaimer")}</div>

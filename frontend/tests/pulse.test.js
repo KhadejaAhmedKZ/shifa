@@ -108,3 +108,21 @@ test("VitalLens wandering 41 to 64 to 60 (a real scan) does not beat a clear own
   const s = summariseScan(api([41, 42, 41, 43, 59, 62, 64, 62, 60, 59], 0.9), { pulse: estimatePulse(scan(88)) });
   near(s.heart_rate.value, 88); assert.equal(s.ignored, true); assert.equal(s.unconfirmed, false);
 });
+test("a sudden halving or doubling is a best guess, always marked unsure", () => {
+  const cases = [
+    [[97, 98, 96, 94, 94, 96, 50, 49, 49, 50, 51], 96, 51], // from a real scan
+    [[63, 64, 63, 63, 126, 127, 126], 63, 126],
+    [[126, 125, 126, 127, 63, 63, 64], 63, 126],
+  ];
+  // Our own check may find nothing, make the same slip, or be right.
+  for (const [values, want, slip] of cases) for (const pulse of [null, estimatePulse(scan(slip)), estimatePulse(scan(want))]) {
+    near(liveReading(api(values, 0.88), pulse).heart_rate.value, want);
+    const s = summariseScan(api(values, 0.88), { pulse });
+    near(s.heart_rate.value, want); assert.ok(s.unconfirmed || s.ignored);
+    if (s.unconfirmed) assert.ok(s.heart_rate.confidence < 0.6);
+  }
+});
+test("a steady slow pulse of 50 is left alone", () => {
+  const s = summariseScan(api([50, 51, 50, 49, 50, 51]), { pulse: estimatePulse(scan(50)) });
+  near(s.heart_rate.value, 50); assert.equal(s.unconfirmed, false);
+});
