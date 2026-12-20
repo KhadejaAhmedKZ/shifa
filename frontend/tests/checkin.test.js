@@ -77,11 +77,12 @@ test("HRV is measured from the pulse waveform", () => {
   assert.equal(hrvFromWaveform([1, 2, 3], 30), null);
 });
 
-test("low confidence asks for a retry and is not shaped as trustworthy", () => {
+test("low confidence is shown, but marked unsure and kept under the alert limit", () => {
   const samples = [readSample(vital(88, 0.3), 20), readSample(vital(61, 0.35), 28)];
   const s = summariseScan(samples);
-  assert.equal(s.ok, false);
-  assert.equal(s.reason, "low_confidence");
+  assert.equal(s.ok, true);
+  assert.equal(s.unconfirmed, true);
+  assert.ok(s.heart_rate.confidence < 0.6);
 });
 
 test("no face → no_face", () => {
@@ -95,11 +96,11 @@ test("payload never contains blood pressure and drops shaky secondary vitals", (
       heart_rate: { value: 72, confidence: 0.9 },
       respiratory_rate: { value: 22, confidence: 0.2 },
     } }, 25),
-  ], { source: "pos-fallback" });
+  ]);
   const p = toCheckinPayload(s);
   assert.equal(p.heart_rate, 72);
   assert.equal(p.respiratory_rate, null);
-  assert.equal(p.source, "pos-fallback");
+  assert.equal(p.source, "vitallens");
   assert.ok(!Object.keys(p).some((k) => /pressure|bp|systolic|diastolic/i.test(k)));
 });
 
