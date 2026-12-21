@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import logging
 
+from backend.ai.lazy import LazyClient
 from backend.config import settings
 from backend.utils.language import instruction as lang_instruction
 
@@ -25,15 +26,15 @@ class GeminiClient:
         self._model = settings.gemini_model
         self._client = None
         if settings.gemini_api_key:
-            try:
-                from google import genai
-
-                self._client = genai.Client(api_key=settings.gemini_api_key)
-            except Exception as exc:  # pragma: no cover - defensive
-                logger.warning("Could not initialise Gemini client: %s", exc)
-                self._client = None
+            self._client = LazyClient(self._build)
         else:
             logger.warning("GEMINI_API_KEY not set — running in offline mode.")
+
+    @staticmethod
+    def _build():
+        from google import genai
+
+        return genai.Client(api_key=settings.gemini_api_key)
 
     @property
     def online(self) -> bool:

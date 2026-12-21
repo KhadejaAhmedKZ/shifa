@@ -22,7 +22,6 @@ import logging
 import re
 from datetime import datetime, timedelta
 
-import anthropic
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -462,6 +461,8 @@ class CareAgent:
 
     # ------------------------------------------------------------ Claude
     async def _run_claude(self, context: str, message: str) -> dict | None:
+        import anthropic  # slow to load, so not at start-up
+
         client = ai._claude
         red = privacy.current()  # item 20: identifiers never leave in clear
         messages: list = [{"role": "user", "content": red.mask(context)}]

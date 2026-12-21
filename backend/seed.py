@@ -3,6 +3,7 @@
 Run from the project root:  python -m backend.seed
 """
 import json
+from functools import lru_cache
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -282,6 +283,12 @@ def _seed_history(db, patient: User) -> None:
     print(f"  ↳ history: {len(spec['pain'])} symptoms, {days * per_day} dose logs, {len(spec.get('rehab', []))} rehab sessions")
 
 
+@lru_cache
+def _demo_hash(password: str) -> str:
+    """The demo accounts share one public password, so hash it once: hashing is slow on purpose."""
+    return hash_password(password)
+
+
 def seed() -> None:
     init_db()
     db = SessionLocal()
@@ -294,7 +301,7 @@ def seed() -> None:
             patient = User(
                 name=rec["name"],
                 email=rec["email"],
-                hashed_password=hash_password(rec["password"]),
+                hashed_password=_demo_hash(rec["password"]),
                 role=UserRole.patient,
                 conditions=rec.get("conditions"),
                 accessibility_needs=rec.get("accessibility_needs"),
@@ -337,7 +344,7 @@ def _seed_staff(db) -> None:
         provider = User(
             name="Dr. Layla Hassan",
             email="doctor@example.com",
-            hashed_password=hash_password("demo1234"),
+            hashed_password=_demo_hash("demo1234"),
             role=UserRole.provider,
         )
         db.add(provider)
@@ -349,7 +356,7 @@ def _seed_staff(db) -> None:
         caregiver = User(
             name="Omar Ahmed",
             email="care@example.com",
-            hashed_password=hash_password("demo1234"),
+            hashed_password=_demo_hash("demo1234"),
             role=UserRole.caregiver,
         )
         db.add(caregiver)

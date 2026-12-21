@@ -104,7 +104,9 @@ def login(payload: LoginRequest, request: Request, response: Response, db: Sessi
     return finish_password_step(db, user, request, response)
 
 
-_DUMMY_HASH = hash_password("timing-equaliser-not-a-real-password")
+# A fixed hash of a made-up password that no account uses. Stored ready-made because
+# hashing it at start-up slowed the server's wake-up; a test keeps its cost current.
+_DUMMY_HASH = "$bcrypt-sha256$v=2,t=2b,r=12$O9y7tGfQGGW4DJUoW8kKLu$BevZbmBwqQ2JJFnQ5HHfww7uX4i0nce"
 
 
 def finish_password_step(db: Session, user: User, request: Request, response: Response) -> Token:

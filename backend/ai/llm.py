@@ -24,10 +24,9 @@ import re
 
 import time
 
-import anthropic
-
 from backend.ai import privacy
 from backend.ai.gemini_client import gemini
+from backend.ai.lazy import LazyClient, preload
 from backend.config import settings
 from backend.utils.language import instruction as lang_instruction
 
@@ -44,17 +43,24 @@ CLAUDE_PAUSE_SECONDS = 30 * 60
 class HybridAI:
     def __init__(self) -> None:
         self.claude_model = settings.claude_model
-        self._claude: anthropic.AsyncAnthropic | None = None
+        self._claude = None  # an anthropic.AsyncAnthropic, built on first use
         if settings.anthropic_api_key:
-            # The SDK retries 408/409/429/5xx itself; keep it short so a slow
-            # provider falls back to Gemini instead of making the user wait.
-            self._claude = anthropic.AsyncAnthropic(
-                api_key=settings.anthropic_api_key, timeout=60.0, max_retries=1
-            )
+            self._claude = LazyClient(self._build_claude)
         else:
             logger.warning("ANTHROPIC_API_KEY not set — text answers will use Gemini only.")
 
         self._claude_paused_until = 0.0  # set when credit runs out or the key is refused
+
+    @staticmethod
+    def _build_claude():
+        import anthropic
+
+        # The SDK retries 408/409/429/5xx itself; keep it short so a slow
+        # provider falls back to Gemini instead of making the user wait.
+        return anthropic.AsyncAnthropic(api_key=settings.anthropic_api_key, timeout=60.0, max_retries=1)
+
+    def preload(self) -> None:
+        preload(self._claude, gemini._client)
 
     # ---------- status ----------
     @property
@@ -92,6 +98,8 @@ class HybridAI:
         """One Claude request. Returns the reply text, or None to fall back."""
         if not self.claude_online:
             return None
+        import anthropic  # slow to load, so not at start-up
+
         system_text = ((system or "") + lang_instruction()).strip()
         try:
             response = await self._claude.beta.messages.create(

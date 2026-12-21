@@ -60,10 +60,18 @@ async def lifespan(app: FastAPI):
     from backend.services import retention
 
     cleaner = asyncio.create_task(retention.run_forever(SessionLocal))
+    loader = asyncio.create_task(_load_ai_later())
     yield
+    loader.cancel()
     scanner.cancel()
     cleaner.cancel()
     logger.info("Sanadi AI shutting down.")
+
+
+async def _load_ai_later(delay: float = 15) -> None:
+    """Load the AI libraries once the first visitors have been answered."""
+    await asyncio.sleep(delay)
+    await asyncio.to_thread(ai.preload)
 
 
 def _maybe_seed() -> None:
